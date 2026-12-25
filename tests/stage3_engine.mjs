@@ -505,22 +505,32 @@ const brief = (u) => ({ pos: [u.x, u.y], sup: u.suppression, mor: u.morale, st: 
 // ================= 12. Техника и отряды без штатной численности =================
 {
   let eff = 0, killed = 0, crewOk = true, noKillNoLoss = true;
+  const crewBad = [];
   for (let seed = 1; seed <= 80; seed++) {
     const g = mk({ rf_dsh1: [10, AY], zsu_ptrk: [12, AY] }, { seed });
+    const before = U(g, "zsu_ptrk").composition.personnel.current;
     const ev = turn(g, [{ unitId: "rf_dsh1", type: "fire", target: { unitId: "zsu_ptrk" }, weapon: "rpg7_pg7vl" }], []);
     const hit = ev.find((e) => e.type === "hit");
     const t = U(g, "zsu_ptrk");
     const btr = t.composition.equipment.find((e) => e.id === "btr");
+    const after = t.composition.personnel.current;
     if (hit && hit.data.effect) {
       eff++;
-      if (btr.present < 1) { killed++; if (t.composition.personnel.current !== 5) crewOk = false; }
-      else if (t.composition.personnel.current !== 7) noKillNoLoss = false;
+      if (btr.present < 1) {
+        killed++;
+        // Шаг 4: потери внутри подбитой машины — бросок; выбывают погибшие и тяжелораненые, легкораненые остаются в строю.
+        const loss = ev.find((e) => e.type === "losses" && e.unitId === "zsu_ptrk" && e.data.vehicleCasualties);
+        const vc = loss ? loss.data.vehicleCasualties : null;
+        const ok = !!vc && before - after === vc.outOfAction && vc.kia + vc.woundedHeavy === vc.outOfAction
+          && vc.woundedLight >= 0 && (t.lightWounded || 0) === vc.woundedLight && (t.lightWounded || 0) <= after;
+        if (!ok) { crewOk = false; if (crewBad.length < 3) crewBad.push({ seed, before, after, vc, lightWounded: t.lightWounded }); }
+      } else if (hit.data.targetChannel === "vehicle" && after !== before) noKillNoLoss = false;
     }
   }
   const rate = killed / eff;
   info("техника: эффект и потеря машины", { eff, killed, rate });
   check("техника: при успешном эффекте машина теряется примерно в 50 % случаев (0,3…0,7)", eff >= 20 && rate > 0.3 && rate < 0.7, { eff, killed, rate });
-  check("экипаж при потере техники: −2 чел.; без потери машины потерь людей нет", crewOk && noKillNoLoss, { crewOk, noKillNoLoss });
+  check("экипаж при потере техники: выбывшие = бросок vehicleCasualties (погибшие + тяжелораненые), легкораненые в lightWounded; без потери машины при канале vehicle потерь людей нет", crewOk && noKillNoLoss, { crewOk, noKillNoLoss, crewBad });
 }
 {
   const unknown = [];

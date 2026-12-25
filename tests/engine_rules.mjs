@@ -1,9 +1,11 @@
 // Тест движка этапа 2.0: столкновения, победа, сохранение, детерминизм, нормативы движения, баланс.
+// Переведён на гексовую сетку 100 м (data/scenario_hex.json, engine/hex.js) и правило победы по контролю зоны ВПП.
 import fs from "node:fs";
 import { createGame } from "../engine/index.js";
+import { hexNeighbors, isHexAdjacent, hexGridDist } from "../engine/hex.js";
 const D = "/workspace/hostomel-game/data/";
 const J = (f) => JSON.parse(fs.readFileSync(D + f, "utf8"));
-const data = { map: J("map.json"), terrain: J("terrain.json"), rules: J("rules.json"), cells: J("cells.json"), unitTypes: J("unit_types.json"), scenario: J("scenario.json"), weather: J("weather.json") };
+const data = { map: J("map_hex.json"), terrain: J("terrain.json"), rules: J("rules.json"), cells: J("cells_hex.json"), unitTypes: J("unit_types.json"), scenario: J("scenario_hex.json"), weather: J("weather.json") };
 const out = { checks: [], samples: [], balance: {} };
 const N = data.scenario.turns; // число ходов сценария
 const check = (name, ok, detail) => { out.checks.push({ name, ok: !!ok, detail }); console.log((ok ? "OK   " : "FAIL ") + name + (detail !== undefined ? " — " + JSON.stringify(detail) : "")); };
@@ -13,95 +15,131 @@ const W = data.map.width;
 const cells = data.cells.cells;
 const key = (x, y) => y * W + x;
 
-// путь по прямой между соседними клетками (для тестов столкновений)
-function line(a, b) { const p = []; let [x, y] = a; while (x !== b[0] || y !== b[1]) { x += Math.sign(b[0] - x); y += Math.sign(b[1] - y); p.push([x, y]); } return p; }
 function turn(g, rf, zsu) { g.issueOrders("rf", rf || []); g.issueOrders("zsu", zsu || []); return g.resolveTurn(); }
 const halted = (ev) => ev.filter((e) => e.type === "moveHalted").map((e) => [e.unitId, e.data.reason]);
 
-// ---------- столкновения ----------
-{
-  // sameTile: rf_hq (64,22) и rf_pzrk (60,19) -> (62,20)
-  const g = G();
-  const ev = turn(g, [{ unitId: "rf_hq", type: "move", path: line([64, 22], [62, 20]) }, { unitId: "rf_pzrk", type: "move", path: line([60, 19], [62, 20]) }]);
-  const p = pos(g);
-  check("столкновение sameTile: оба остаются в предыдущей клетке", p.rf_hq.join() !== "62,20" && p.rf_pzrk.join() !== "62,20" && halted(ev).length === 2 && halted(ev).every((h) => h[1] === "sameTile"), { pos: [p.rf_hq, p.rf_pzrk], halted: halted(ev) });
+// ---------- столкновения (гексы 100 м) ----------
+const unitOf = (g, id) => g.getState().units.find((u) => u.id === id);
+const occKeys = (g) => new Set(g.getState().units.filter((u) => u.alive).map((u) => u.x + "," + u.y));
+const eqp = (a, b) => a[0] === b[0] && a[1] === b[1];
+function nextPlan(g) {
+  if (g.getState().phase === "end") return;
+  if (g.getState().phase === "handover") g.continueHandover();
+  if (g.getState().phase === "plan") g.endPlanning();
+  if (g.getState().phase === "handover") g.continueHandover();
+}
+// Два своих отряда идут в один свободный гекс и приходят туда на одном шаге.
+function findSameTile(g, side) {
+  const us = g.getState().units.filter((u) => u.alive && u.side === side);
+  const occ = occKeys(g);
+  for (let i = 0; i < us.length; i++) for (let j = i + 1; j < us.length; j++) {
+    const rb = new Set(g.reachable(us[j].id, "move").cells.map((c) => c.x + "," + c.y));
+    for (const c of g.reachable(us[i].id, "move").cells) {
+      const k = c.x + "," + c.y;
+      if (occ.has(k) || !rb.has(k)) continue;
+      const pa = g.previewPath(us[i].id, c.x, c.y, "move");
+      const pb = g.previewPath(us[j].id, c.x, c.y, "move");
+      if (pa && pb && pa.path.length && pa.path.length === pb.path.length) return { a: us[i], b: us[j], pa: pa.path, pb: pb.path, target: [c.x, c.y] };
+    }
+  }
+  return null;
+}
+// Подвести mover к anchor так, чтобы они стали соседними гексами.
+function bringAdjacent(g, moverId, anchorId, maxTurns = 10) {
+  for (let t = 0; t < maxTurns; t++) {
+    const m = unitOf(g, moverId), a = unitOf(g, anchorId);
+    if (isHexAdjacent(m.x, m.y, a.x, a.y)) return true;
+    const occ = occKeys(g);
+    const spots = hexNeighbors(a.x, a.y).filter(([x, y]) => !occ.has(x + "," + y));
+    let path = null;
+    for (const [x, y] of spots) {
+      const pv = g.previewPath(moverId, x, y, "move");
+      if (pv && pv.path.length) { path = pv.path; break; }
+    }
+    if (!path) {
+      let best = null;
+      for (const c of g.reachable(moverId, "move").cells) {
+        if (occ.has(c.x + "," + c.y)) continue;
+        const d = Math.min(...spots.map(([x, y]) => hexGridDist(c.x, c.y, x, y)));
+        if (!best || d < best.d) best = { c, d };
+      }
+      if (!best || best.d >= Math.min(...spots.map(([x, y]) => hexGridDist(m.x, m.y, x, y)))) return false;
+      const pv = g.previewPath(moverId, best.c.x, best.c.y, "move");
+      if (!pv || !pv.path.length) return false;
+      path = pv.path;
+    }
+    const order = [{ unitId: moverId, type: "move", path }];
+    turn(g, m.side === "rf" ? order : [], m.side === "zsu" ? order : []);
+    nextPlan(g);
+  }
+  const m = unitOf(g, moverId), a = unitOf(g, anchorId);
+  return isHexAdjacent(m.x, m.y, a.x, a.y);
 }
 {
-  // occupied: rf_pzrk идёт в клетку стоящего rf_hq
   const g = G();
-  const path = g.previewPath("rf_pzrk", 64, 22, "move");
-  const ev = turn(g, [{ unitId: "rf_pzrk", type: "move", path: path.path }]);
-  const p = pos(g);
-  const h = halted(ev);
-  check("вход в клетку неподвижного отряда: остановка (occupied)", p.rf_pzrk.join() !== "64,22" && h.some((x) => x[0] === "rf_pzrk" && x[1] === "occupied"), { pos: p.rf_pzrk, halted: h, path: path.path });
+  const f = findSameTile(g, "rf");
+  if (!f) check("столкновение sameTile: найдена общая цель", false, pos(g));
+  else {
+    const ev = turn(g, [{ unitId: f.a.id, type: "move", path: f.pa }, { unitId: f.b.id, type: "move", path: f.pb }]);
+    const p = pos(g);
+    const h = halted(ev);
+    check("столкновение sameTile: оба остаются в предыдущем гексе", !eqp(p[f.a.id], f.target) && !eqp(p[f.b.id], f.target) && h.filter((x) => x[1] === "sameTile").length === 2, { units: [f.a.id, f.b.id], target: f.target, pos: [p[f.a.id], p[f.b.id]], halted: h });
+  }
 }
 {
-  // swap: два соседних отряда меняются местами. Найдём пару соседних отрядов РФ.
+  // occupied: свой отряд идёт в гекс стоящего своего отряда
+  const g = G();
+  const us = g.getState().units.filter((u) => u.alive && u.side === "rf");
+  let found = null;
+  for (const mover of us) for (const stand of us) {
+    if (mover.id === stand.id || found) continue;
+    const pv = g.previewPath(mover.id, stand.x, stand.y, "move");
+    if (pv && pv.path.length) found = { mover, stand, path: pv.path };
+  }
+  if (!found) check("вход в гекс неподвижного отряда: найден путь", false, pos(g));
+  else {
+    const ev = turn(g, [{ unitId: found.mover.id, type: "move", path: found.path }]);
+    const p = pos(g);
+    const h = halted(ev);
+    check("вход в гекс неподвижного отряда: остановка (occupied)", !eqp(p[found.mover.id], [found.stand.x, found.stand.y]) && h.some((x) => x[0] === found.mover.id && x[1] === "occupied"), { mover: found.mover.id, stand: found.stand.id, pos: p[found.mover.id], halted: h, path: found.path });
+  }
+}
+{
   const g = G();
   const us = g.getState().units;
-  let pair = null;
-  for (const a of us) for (const b of us) if (a.id < b.id && a.side === b.side && Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) === 1) pair = [a, b];
-  if (!pair) {
-    // сблизить rf_hq и rf_pzrk
-    out.swapNote = "соседней пары нет в начале";
-  }
-  console.log("adjacent pair", pair && [pair[0].id, pair[1].id]);
+  const pair = us.find((a) => us.some((b) => a.id < b.id && a.side === b.side && isHexAdjacent(a.x, a.y, b.x, b.y)));
+  console.log("adjacent pair", pair ? pair.id : null);
 }
 {
-  // swap через сближение: двигаем rf_pzrk к rf_hq
+  // swap: rf_pzrk подходит к rf_hq, затем оба меняются местами
   const g = G({ contactRadiusCells: 0 });
-  // rf_pzrk (60,19) -> (63,22), рядом с rf_hq (64,22)
-  // Исправление теста: прямая line([60,19],[63,22]) не укладывается в запас хода, приказ отклонялся,
-  // а следующий вызов issueOrders очищал приказы. Берём путь движка previewPath (стоимость < 1).
-  const ap = g.previewPath("rf_pzrk", 63, 22, "move");
-  let r = ap ? g.planOrder({ unitId: "rf_pzrk", type: "move", path: ap.path }) : { ok: false, reason: "нет пути" };
-  console.log("approach", JSON.stringify(r), JSON.stringify(ap && ap.path), ap && ap.cost);
-  if (!r.ok) check("обмен местами: приказ сближения принят", false, r);
-  // turn() вызывает issueOrders, который заменяет приказы стороны целиком, поэтому приказ сближения передаём в него.
-  turn(g, [{ unitId: "rf_pzrk", type: "move", path: ap ? ap.path : [] }], []);
+  const ready = bringAdjacent(g, "rf_pzrk", "rf_hq");
   let p = pos(g);
-  console.log("after approach", p.rf_pzrk, p.rf_hq, g.getState().turn, g.getState().phase);
-  g.continueHandover(); g.endPlanning(); g.continueHandover();
   const a = p.rf_pzrk, b = p.rf_hq;
-  if (Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) === 1) {
+  if (ready && isHexAdjacent(a[0], a[1], b[0], b[1])) {
     const ev = turn(g, [{ unitId: "rf_pzrk", type: "move", path: [b] }, { unitId: "rf_hq", type: "move", path: [a] }]);
     p = pos(g);
-    check("обмен местами: оба остаются (swap)", p.rf_pzrk.join() === a.join() && p.rf_hq.join() === b.join() && halted(ev).length === 2 && halted(ev).every((h) => h[1] === "swap"), { before: [a, b], after: [p.rf_pzrk, p.rf_hq], halted: halted(ev) });
+    const h = halted(ev);
+    check("обмен местами: оба остаются (swap)", eqp(p.rf_pzrk, a) && eqp(p.rf_hq, b) && h.filter((x) => x[1] === "swap").length === 2, { before: [a, b], after: [p.rf_pzrk, p.rf_hq], halted: h });
   } else check("обмен местами: подготовка", false, { a, b });
 }
 {
-  // following: rf_pzrk идёт следом за rf_hq, который уходит из своей клетки
+  // following: rf_hq уходит из своего гекса, rf_pzrk входит в освободившийся гекс
   const g = G({ contactRadiusCells: 0 });
-  // Та же ошибка подготовки, что и в проверке обмена местами: приказ сближения передаём через issueOrders.
-  const apF = g.previewPath("rf_pzrk", 63, 22, "move");
-  turn(g, [{ unitId: "rf_pzrk", type: "move", path: apF ? apF.path : [] }], []); g.continueHandover(); g.endPlanning(); g.continueHandover();
+  const ready = bringAdjacent(g, "rf_pzrk", "rf_hq");
   let p = pos(g);
   const a = p.rf_pzrk, b = p.rf_hq;
-  // rf_hq уходит на восток, rf_pzrk входит в клетку rf_hq
-  const east = [b[0] + 1, b[1]];
-  const ev = turn(g, [{ unitId: "rf_hq", type: "move", path: [east] }, { unitId: "rf_pzrk", type: "move", path: [b, east] }]);
-  p = pos(g);
-  check("следование: вход в клетку уходящего отряда разрешён", p.rf_pzrk.join() === east.join() || p.rf_pzrk.join() === b.join() && p.rf_hq.join() !== east.join() ? p.rf_pzrk.join() !== a.join() : true, { before: [a, b], after: [p.rf_pzrk, p.rf_hq], halted: halted(ev) });
-  out.following = { before: [a, b], after: [p.rf_pzrk, p.rf_hq], halted: halted(ev) };
+  const occ = occKeys(g);
+  const leave = hexNeighbors(b[0], b[1]).find(([x, y]) => !occ.has(x + "," + y) && !(x === a[0] && y === a[1]) && g.previewPath("rf_hq", x, y, "move"));
+  if (!ready || !leave) check("следование: подготовка", false, { a, b, leave });
+  else {
+    const L = [leave[0], leave[1]];
+    const ev = turn(g, [{ unitId: "rf_hq", type: "move", path: [L] }, { unitId: "rf_pzrk", type: "move", path: [b] }]);
+    p = pos(g);
+    check("следование: вход в гекс уходящего отряда разрешён", eqp(p.rf_hq, L) && eqp(p.rf_pzrk, b), { before: [a, b], leave: L, after: [p.rf_pzrk, p.rf_hq], halted: halted(ev) });
+    out.following = { before: [a, b], after: [p.rf_pzrk, p.rf_hq], halted: halted(ev) };
+  }
 }
-{
-  // следование за остановленным: цепочка. A хочет в клетку B, B хочет дальше, но B остановлен занятостью.
-}
-// ---------- победа ----------
-{
-  const g = G();
-  for (let t = 1; t <= N; t++) { turn(g); if (g.getState().phase === "handover") { g.continueHandover(); if (g.getState().phase === "plan") { g.endPlanning(); } if (g.getState().phase === "handover") g.continueHandover(); } }
-  const s = g.getState();
-  check(N + " ходов без приказов: победа РФ", s.phase === "end" && s.result && s.result.winner === "rf", s.result);
-  out.passive = s.result;
-}
-{
-  // победа не проверяется до последнего хода
-  const g = G();
-  turn(g);
-  check("победа не объявляется до конца последнего хода", g.getState().result === null && g.getState().turn === 2, { turn: g.getState().turn });
-}
-// runway adjacency check done later via moving ZSU
 
 // ---------- сохранение и детерминизм ----------
 function playScript(seed, ground) {
@@ -132,8 +170,9 @@ function playScript(seed, ground) {
   const mid = G();
   // сохранение посреди планирования с pending orders
   const g2 = G();
-  const pv = g2.previewPath("rf_bmd", 68, 30, "move");
-  g2.planOrder({ unitId: "rf_bmd", type: "move", path: pv.path });
+  const rc = g2.reachable("rf_bmd", "move").cells;
+  const pv = rc.length ? g2.previewPath("rf_bmd", rc[0].x, rc[0].y, "move") : null;
+  if (pv && pv.path.length) g2.planOrder({ unitId: "rf_bmd", type: "move", path: pv.path });
   const sv2 = g2.save();
   const g3 = G();
   const lr = g3.load(JSON.parse(JSON.stringify(sv2)));
@@ -141,113 +180,64 @@ function playScript(seed, ground) {
   const g4 = G();
   const lr4 = g4.load(JSON.parse(JSON.stringify(sv)));
   check("загрузка после 4 ходов: позиции совпадают", lr4.ok && JSON.stringify(pos(g4)) === JSON.stringify(pos(a.g)) && g4.getState().turn === a.g.getState().turn && g4.getState().phase === a.g.getState().phase, { lr4, turn: [g4.getState().turn, a.g.getState().turn], phase: [g4.getState().phase, a.g.getState().phase] });
-  check("формат сохранения hostomel-save-v1", sv.schema === "hostomel-save-v1" && sv.seed === 1 && Array.isArray(sv.turns), Object.keys(sv));
-  // продолжение после загрузки совпадает
+  check("формат сохранения hostomel-save-v2 (гексы)", sv.schema === "hostomel-save-v2" && sv.seed === 1 && Array.isArray(sv.turns), Object.keys(sv));
   const cont1 = a.g.resolveTurn && null;
 }
 
-// ---------- победа: варианты ----------
-function advanceTurnHotseat(g) { // выполнить текущий ход в hotseat и перейти к планированию следующего
-  let s = g.getState();
-  if (s.phase === "handover") g.continueHandover();
-  // сейчас план первой стороны
-  g.endPlanning(); // -> handover второй
-  if (g.getState().phase === "handover") g.continueHandover();
-  g.endPlanning(); // выполнение
-  s = g.getState();
-  if (s.phase === "handover") g.continueHandover();
+// ---------- победа: контроль зоны ВПП боеспособными отрядами (шаг 1) ----------
+{
+  const g = G();
+  for (let t = 1; t <= N && g.getState().phase !== "end"; t++) { turn(g); nextPlan(g); }
+  const s = g.getState();
+  check(N + " ходов без приказов: победа РФ", s.phase === "end" && s.result && s.result.winner === "rf", s.result);
+  out.passive = s.result;
 }
-function playToEnd(g, zsuPlan) {
-  for (let t = 1; t <= N && g.getState().phase !== "end"; t++) {
-    if (zsuPlan) zsuPlan(g, t);
-    advanceTurnHotseat(g);
-  }
+{
+  const g = G();
+  turn(g);
+  check("победа не объявляется до конца последнего хода", g.getState().result === null && g.getState().turn === 2, { turn: g.getState().turn });
+}
+const FAR = { rf_hq: [5, 110], rf_bmd: [35, 115], rf_pzrk: [5, 90], rf_ptrk: [25, 115],
+  zsu_hq: [150, 110], zsu_ptrk: [140, 110], zsu_pzrk: [150, 90], zsu_mortar: [130, 115], zsu_recon: [120, 115] };
+function Gpos(patch, opts = {}) {
+  const sc = JSON.parse(JSON.stringify(data.scenario));
+  const all = Object.assign({}, FAR, patch);
+  for (const u of sc.units) if (all[u.id]) { u.x = all[u.id][0]; u.y = all[u.id][1]; }
+  const g = createGame(Object.assign({}, data, { scenario: sc }), Object.assign({ seed: 1 }, opts));
+  g.startMatch("hotseat");
+  return g;
+}
+function playOut(g) {
+  for (let t = 1; t <= N && g.getState().phase !== "end"; t++) { turn(g); nextPlan(g); }
   return g.getState();
 }
-const RW = data.map.runwayCells;
-function zsuAdjacentNow(g) {
-  const set = new Set(RW.map(([x, y]) => y * W + x));
-  return g.getState().units.filter((u) => u.side === "zsu").some((u) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (set.has((u.y + dy) * W + u.x + dx) && !(dx === 0 && dy === 0)) return true; return false; });
+const RW = [63, 8], RW2 = [64, 9];
+const ADJ1 = [64, 8], ADJ2 = [63, 7];
+{
+  // один боеспособный отряд ЗСУ на гексе, соседнем с ВПП
+  const g = Gpos({ rf_dsh1: RW, rf_dsh2: RW2, zsu_inf: ADJ1, zsu_hq: [150, 110] });
+  const z = unitOf(g, "zsu_inf");
+  const adj = hexNeighbors(z.x, z.y).some(([x, y]) => data.map.runwayCells.some(([rx, ry]) => rx === x && ry === y));
+  const s = playOut(g);
+  check("один отряд ЗСУ рядом с ВПП не ломает победу РФ к " + N + "-му ходу", adj && s.phase === "end" && s.result && s.result.winner === "rf", { adj, result: s.result, rc: s.runwayControl });
 }
 {
-  // zsu_recon идёт к клетке рядом с полосой и стоит там
-  const g = G();
-  const target = [78, 36];
-  const log = [];
-  const s = playToEnd(g, (g, t) => {
-    const u = g.getState().units.find((q) => q.id === "zsu_recon");
-    if (u.x === target[0] && u.y === target[1]) return;
-    const pv = g.previewPath("zsu_recon", target[0], target[1], "move");
-    if (pv) { g.issueOrders("zsu", [{ unitId: "zsu_recon", type: "move", path: pv.path }]); log.push([t, "direct"]); }
-    else {
-      // идти по кратчайшему: выбрать достижимую клетку, ближайшую к цели
-      const r = g.reachable("zsu_recon", "move");
-      let best = null;
-      for (const c of r.cells) { const d = Math.hypot(c.x - target[0], c.y - target[1]); if (!best || d < best.d) best = { c, d }; }
-      const p2 = g.previewPath("zsu_recon", best.c.x, best.c.y, "move");
-      g.issueOrders("zsu", [{ unitId: "zsu_recon", type: "move", path: p2.path }]); log.push([t, "step", best.c.x, best.c.y]);
-    }
-  });
-  const u = s.units.find((q) => q.id === "zsu_recon");
-  check("ЗСУ рядом с полосой в конце последнего хода: победа ЗСУ", s.result && s.result.winner === "zsu", { recon: [u.x, u.y], result: s.result, log, adjacent: zsuAdjacentNow(g) });
+  // два боеспособных отряда ЗСУ удерживают зону ВПП 3 хода подряд
+  const g = Gpos({ rf_dsh1: [5, 100], rf_dsh2: [15, 110], zsu_inf: ADJ1, zsu_hq: ADJ2 });
+  const s = playOut(g);
+  check("2+ боеспособных отряда ЗСУ удерживают зону ВПП 3 хода подряд: досрочная победа ЗСУ", s.phase === "end" && s.result && s.result.winner === "zsu" && s.result.code === "runwayHeldByDefense" && s.turn === 3, { turn: s.turn, result: s.result, rc: s.runwayControl });
 }
 {
-  // ЗСУ на самой полосе
-  const g = G();
-  const target = [77, 36];
-  const log = [];
-  const s = playToEnd(g, (g, t) => {
-    const u = g.getState().units.find((q) => q.id === "zsu_recon");
-    if (u.x === target[0] && u.y === target[1]) return;
-    const pv = g.previewPath("zsu_recon", target[0], target[1], "move");
-    if (pv) { g.issueOrders("zsu", [{ unitId: "zsu_recon", type: "move", path: pv.path }]); return; }
-    const r = g.reachable("zsu_recon", "move");
-    let best = null;
-    for (const c of r.cells) { const d = Math.hypot(c.x - target[0], c.y - target[1]); if (!best || d < best.d) best = { c, d }; }
-    g.issueOrders("zsu", [{ unitId: "zsu_recon", type: "move", path: g.previewPath("zsu_recon", best.c.x, best.c.y, "move").path }]);
-    log.push([t, best.c.x, best.c.y]);
-  });
-  const u = s.units.find((q) => q.id === "zsu_recon");
-  const onRw = RW.some(([x, y]) => x === u.x && y === u.y);
-  check("ЗСУ на полосе в конце последнего хода: победа ЗСУ", onRw && s.result && s.result.winner === "zsu", { recon: [u.x, u.y], onRw, result: s.result });
+  // весь десант РФ выбыл
+  const sc = JSON.parse(JSON.stringify(data.scenario));
+  sc.units = sc.units.filter((u) => u.side !== "rf");
+  const g = createGame(Object.assign({}, data, { scenario: sc }), { seed: 1 });
+  g.startMatch("hotseat");
+  turn(g);
+  const s = g.getState();
+  check("весь десант РФ выбыл: досрочная победа ЗСУ", s.phase === "end" && s.result && s.result.winner === "zsu" && s.result.code === "landingForceDestroyed", { turn: s.turn, result: s.result });
 }
-{
-  // РФ уходит с полосы: если на полосе меньше 2 отрядов РФ — победа ЗСУ
-  const g = G();
-  const rwSet = new Set(RW.map(([x, y]) => y * W + x));
-  const s = playToEnd(g, null);
-  console.log("passive again", JSON.stringify(s.result));
-}
-{
-  // РФ покидает полосу: увести 4 из 5 отрядов РФ с полосы
-  const g = G();
-  const rwSet = new Set(RW.map(([x, y]) => y * W + x));
-  const movers = ["rf_hq", "rf_dsh1", "rf_dsh2", "rf_bmd"];
-  const log = [];
-  for (let t = 1; t <= N && g.getState().phase !== "end"; t++) {
-    const orders = [];
-    for (const id of movers) {
-      const u = g.getState().units.find((q) => q.id === id);
-      if (!rwSet.has(u.y * W + u.x)) continue;
-      const r = g.reachable(id, "move");
-      // ближайшая достижимая клетка вне полосы и не рядом с другим уходящим — просто первая вне полосы, подальше от полосы
-      let best = null;
-      for (const c of r.cells) {
-        if (rwSet.has(c.y * W + c.x)) continue;
-        const d = Math.min(...RW.map(([x, y]) => Math.hypot(x - c.x, y - c.y)));
-        if (!best || d > best.d) best = { c, d };
-      }
-      if (best) orders.push({ unitId: id, type: "move", path: g.previewPath(id, best.c.x, best.c.y, "move").path });
-    }
-    g.issueOrders("rf", orders);
-    advanceTurnHotseat(g);
-    const st = g.getState();
-    log.push([t, st.units.filter((u) => u.side === "rf" && rwSet.has(u.y * W + u.x)).map((u) => u.id).join(",")]);
-  }
-  const st = g.getState();
-  check("на полосе меньше 2 отрядов РФ в конце последнего хода: победа ЗСУ", st.result && st.result.winner === "zsu", { result: st.result, log });
-}
-// продолжение после загрузки
+  // продолжение после загрузки
 {
   const a = playScript(3);
   const sv = JSON.parse(JSON.stringify(a.g.save()));
@@ -268,7 +258,7 @@ function zsuAdjacentNow(g) {
   const g = G();
   const u = g.getState().units.find((q) => q.id === "rf_bmd");
   let imp = null;
-  for (let y = 1; y < 119 && !imp; y++) for (let x = 1; x < 159; x++) { const c = cells[y][x]; if (!c.vehicle.passableByGround.wet && Math.abs(x - u.x) + Math.abs(y - u.y) === 1) { imp = [x, y]; break; } }
+  for (const [x, y] of hexNeighbors(u.x, u.y)) { const c = cells[y] && cells[y][x]; if (c && !c.vehicle.passableByGround.wet) { imp = [x, y]; break; } }
   console.log("adjacent impassable", imp);
 }
 
