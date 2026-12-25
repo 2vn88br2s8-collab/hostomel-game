@@ -1,0 +1,423 @@
+{
+  "schema": "frago-extra-weapons-v1",
+  "note": "Дополнительные образцы вооружения и систем для пресетов ОШС и редактора батальона. Не заменяет и не изменяет data/weapons.json; объединяется с ним на этапе загрузки в редакторе или движке.",
+  "weapons": [
+    {
+      "id": "kpvt_145",
+      "name": "14,5-мм пулемёт КПВТ (на БТР-70/80)",
+      "category": "hmg",
+      "sides": [
+        "zsu",
+        "rf"
+      ],
+      "hitClass": "autocannon",
+      "ammoClasses": [
+        "ap_145"
+      ],
+      "gameMaxRangeM": {
+        "value": 1500,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "ammoLoad": {
+        "unitName": "патрон",
+        "bkRounds": 500,
+        "roundKg": 0.2,
+        "carryBk": 1,
+        "spendPerFireTurn": 40,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "weaponIcon": "mg"
+    },
+    {
+      "id": "zsu_btr4_30mm",
+      "name": "30-мм пушка ЗТМ-1 / БМ «Парус» (БТР-4Е)",
+      "category": "autocannon",
+      "sides": [
+        "zsu"
+      ],
+      "hitClass": "autocannon",
+      "ammoClasses": [
+        "ap_30",
+        "he_30"
+      ],
+      "gameMaxRangeM": {
+        "value": 2000,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "ammoLoad": {
+        "unitName": "выстрел",
+        "bkRounds": 350,
+        "roundKg": 0.858,
+        "carryBk": 1,
+        "spendPerFireTurn": 20,
+        "tag": "assumption",
+        "source": [
+          "formats_proposal_v4.md"
+        ]
+      },
+      "weaponIcon": "mg"
+    },
+    {
+      "id": "spg9",
+      "name": "73-мм станковый гранатомёт СПГ-9 «Копьё»",
+      "category": "at_unguided",
+      "sides": [
+        "zsu",
+        "rf"
+      ],
+      "hitClass": "at_unguided",
+      "ammoClasses": [
+        "pg9",
+        "og9"
+      ],
+      "gameMaxRangeM": {
+        "value": 1300,
+        "tag": "confirmed",
+        "source": [
+          "UVMA",
+          "docs/orbat_doctrine.md"
+        ]
+      },
+      "ammoLoad": {
+        "unitName": "выстрел",
+        "bkRounds": 12,
+        "roundKg": 4.4,
+        "carryBk": 0.5,
+        "spendPerFireTurn": 1,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "weaponIcon": "rpg"
+    },
+    {
+      "id": "rpk74",
+      "name": "5,45-мм ручной пулемёт РПК-74",
+      "category": "small_arms",
+      "sides": [
+        "zsu",
+        "rf"
+      ],
+      "hitClass": "small_arms",
+      "ammoClasses": [
+        "ball_545"
+      ],
+      "gameMaxRangeM": {
+        "value": 800,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "ammoLoad": {
+        "unitName": "патрон",
+        "bkRounds": 1500,
+        "roundKg": 0.0105,
+        "carryBk": 0.3,
+        "spendPerFireTurn": 60,
+        "tag": "confirmed",
+        "source": [
+          "formats_proposal_v4.md [ГОР]"
+        ]
+      },
+      "weaponIcon": "mg"
+    },
+    {
+      "id": "gp25",
+      "name": "40-мм подствольный гранатомёт ГП-25 «Костёр»",
+      "category": "gl",
+      "sides": [
+        "zsu",
+        "rf"
+      ],
+      "hitClass": "agl",
+      "ammoClasses": [
+        "vog25"
+      ],
+      "gameMaxRangeM": {
+        "value": 400,
+        "tag": "confirmed",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "ammoLoad": {
+        "unitName": "выстрел",
+        "bkRounds": 10,
+        "roundKg": 0.25,
+        "carryBk": 1,
+        "spendPerFireTurn": 2,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "weaponIcon": "gl"
+    },
+    {
+      "id": "metis",
+      "name": "ПТРК 9К115 «Метис»",
+      "category": "atgm",
+      "sides": [
+        "zsu",
+        "rf"
+      ],
+      "hitClass": "atgm",
+      "ammoClasses": [
+        "atgm_9m115"
+      ],
+      "gameMaxRangeM": {
+        "value": 1000,
+        "tag": "confirmed",
+        "source": [
+          "docs/orbat_doctrine.md [UVMA]"
+        ]
+      },
+      "ammoLoad": {
+        "unitName": "ракета",
+        "bkRounds": 4,
+        "roundKg": 6.3,
+        "carryBk": 1,
+        "spendPerFireTurn": 1,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "weaponIcon": "atgm"
+    },
+    {
+      "id": "mk19",
+      "name": "40-мм автоматический гранатомёт Mk 19",
+      "category": "agl",
+      "sides": [
+        "zsu"
+      ],
+      "hitClass": "agl",
+      "ammoClasses": [
+        "hedp_40"
+      ],
+      "gameMaxRangeM": {
+        "value": 1500,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "ammoLoad": {
+        "unitName": "выстрел",
+        "bkRounds": 96,
+        "roundKg": 0.34,
+        "carryBk": 0.5,
+        "spendPerFireTurn": 16,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "weaponIcon": "gl"
+    },
+    {
+      "id": "browning_m2",
+      "name": "12,7-мм пулемёт M2 Browning",
+      "category": "hmg",
+      "sides": [
+        "zsu"
+      ],
+      "hitClass": "hmg",
+      "ammoClasses": [
+        "ball_50bmg"
+      ],
+      "gameMaxRangeM": {
+        "value": 1500,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "ammoLoad": {
+        "unitName": "патрон",
+        "bkRounds": 300,
+        "roundKg": 0.115,
+        "carryBk": 1,
+        "spendPerFireTurn": 40,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "weaponIcon": "mg"
+    },
+    {
+      "id": "mortar60",
+      "name": "60-мм миномёт (М60-16 «Камертон» / M224)",
+      "category": "mortar",
+      "sides": [
+        "zsu"
+      ],
+      "hitClass": "mortar",
+      "ammoClasses": [
+        "he_60"
+      ],
+      "gameMaxRangeM": {
+        "value": 3000,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "ammoLoad": {
+        "unitName": "мина",
+        "bkRounds": 24,
+        "roundKg": 1.5,
+        "carryBk": 0.5,
+        "spendPerFireTurn": 4,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "weaponIcon": "mortar"
+    },
+    {
+      "id": "fpv_strike",
+      "name": "Ударный БпАК / FPV-дрон (камикадзе / сброс)",
+      "category": "uav_strike",
+      "sides": [
+        "zsu",
+        "rf"
+      ],
+      "hitClass": "uav_strike",
+      "ammoClasses": [
+        "fpv_drone"
+      ],
+      "gameMaxRangeM": {
+        "value": 6000,
+        "tag": "assumption",
+        "source": [
+          "справочный документ",
+          "DESIGN"
+        ]
+      },
+      "ammoLoad": {
+        "unitName": "борт",
+        "bkRounds": 8,
+        "roundKg": 2.2,
+        "carryBk": 0.5,
+        "spendPerFireTurn": 1,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "weaponIcon": "uav"
+    },
+    {
+      "id": "uav_recon",
+      "name": "Разведывательный БпАК (мультиротор / крыло)",
+      "category": "uav_recon",
+      "sides": [
+        "zsu",
+        "rf"
+      ],
+      "hitClass": "recon",
+      "ammoClasses": [
+        "battery_pack"
+      ],
+      "gameMaxRangeM": {
+        "value": 8000,
+        "tag": "assumption",
+        "source": [
+          "справочный документ",
+          "DESIGN"
+        ]
+      },
+      "ammoLoad": {
+        "unitName": "вылет",
+        "bkRounds": 6,
+        "roundKg": 1.2,
+        "carryBk": 1,
+        "spendPerFireTurn": 1,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "weaponIcon": "uav"
+    },
+    {
+      "id": "ugv_combat",
+      "name": "Наземный роботизированный комплекс (НРК: ударный / логистический / минёр)",
+      "category": "ugv",
+      "sides": [
+        "zsu"
+      ],
+      "hitClass": "ugv",
+      "ammoClasses": [
+        "ugv_mission"
+      ],
+      "gameMaxRangeM": {
+        "value": 2500,
+        "tag": "assumption",
+        "source": [
+          "справочный документ",
+          "DESIGN"
+        ]
+      },
+      "ammoLoad": {
+        "unitName": "боекомплект",
+        "bkRounds": 4,
+        "roundKg": 10,
+        "carryBk": 1,
+        "spendPerFireTurn": 1,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "weaponIcon": "ugv"
+    },
+    {
+      "id": "pm_pistol",
+      "name": "9-мм пистолет ПМ (штаб / офицеры)",
+      "category": "small_arms",
+      "sides": [
+        "zsu",
+        "rf"
+      ],
+      "hitClass": "small_arms",
+      "ammoClasses": [
+        "ball_9x18"
+      ],
+      "gameMaxRangeM": {
+        "value": 50,
+        "tag": "confirmed",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "ammoLoad": {
+        "unitName": "патрон",
+        "bkRounds": 16,
+        "roundKg": 0.01,
+        "carryBk": 1,
+        "spendPerFireTurn": 4,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "weaponIcon": "cmd"
+    }
+  ]
+}

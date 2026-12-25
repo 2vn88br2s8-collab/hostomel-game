@@ -1,0 +1,904 @@
+{
+  "schema": "hostomel-rules-v2",
+  "turns": 33,
+  "metersPerTile": 100,
+  "movement": {
+    "diagonal": false,
+    "diagonalCostMultiplier": 1,
+    "covertMoveFactor": 0.5,
+    "covertNote": "Скрытное движение: доступно половина очков движения (округление вниз, минимум 1). Флаг covert сохраняется для этапа 2 (обнаружение).",
+    "stacking": false,
+    "impassable": {
+      "water": "V — непроходимо для всех наземных",
+      "marshVehicle": "M — непроходимо для техники",
+      "bridge": "D — проходимо, единственный переход через воду"
+    },
+    "model": "speed",
+    "defaultMode": "march",
+    "contactRule": "contactZone",
+    "contactZone": {
+      "radiusCells": 5,
+      "metric": "euclidean",
+      "knownEnemy": "until visibility exists: any living enemy; from stage 2: enemies detected by the side",
+      "rule": "Утверждено: боевая скорость в зоне контакта, маршевая вне её. Маршевая скорость только по дорогам; вне дорог — боевая скорость.",
+      "offroadUsesCombatSpeed": true,
+      "tag": "assumption",
+      "source": "docs/design.md, раздел о выборе режима; радиус 5 клеток — допущение"
+    },
+    "contactRadiusCells": 5,
+    "offroadUsesCombatSpeed": true,
+    "marchOnlyOnRoads": true,
+    "budgetFormula": "tiles = speedKmh[regime] * cellMultiplier * turnMinutes / 60 * 1000 / metersPerTile",
+    "cells": {
+      "note": "Пороги и множители карты OpenTopoMap (movement_norms.md, раздел 7), утверждены пользователем. Те же значения записаны генератором в cells.json.rules; множители клеток уже посчитаны в cells.json.",
+      "tag": "assumption",
+      "vehicle": {
+        "buildingDensity": [
+          {
+            "min": 10,
+            "max": 25,
+            "multiplier": 0.6
+          },
+          {
+            "min": 25,
+            "max": 40,
+            "multiplier": 0.35
+          },
+          {
+            "min": 40,
+            "max": null,
+            "multiplier": null
+          }
+        ],
+        "treeCover": [
+          {
+            "min": 20,
+            "max": 40,
+            "multiplier": 0.6
+          },
+          {
+            "min": 40,
+            "max": 60,
+            "multiplier": 0.35
+          },
+          {
+            "min": 60,
+            "max": null,
+            "multiplier": null
+          }
+        ],
+        "combine": "product",
+        "waterImpassablePct": 10,
+        "waterDeepImpassablePct": 50,
+        "marshImpassablePct": 30,
+        "mudMarshImpassablePct": 15
+      },
+      "infantry": {
+        "buildingDensity": [
+          {
+            "min": 10,
+            "max": 25,
+            "multiplier": 0.85
+          },
+          {
+            "min": 25,
+            "max": null,
+            "multiplier": 0.7
+          }
+        ],
+        "treeCover": [
+          {
+            "min": 20,
+            "max": 40,
+            "multiplier": 0.8
+          },
+          {
+            "min": 40,
+            "max": null,
+            "multiplier": 0.6
+          }
+        ],
+        "marshPct": 30,
+        "marshMultiplier": 0.6,
+        "waterPct": 10,
+        "waterMultiplier": 0.2,
+        "combine": "product",
+        "impassable": false
+      },
+      "roadMultiplier": {
+        "vehicle": {
+          "paved": {
+            "dry": 1,
+            "wet": 1,
+            "frozen": 1,
+            "mud": 1
+          },
+          "firm": {
+            "dry": 0.9,
+            "wet": 0.6,
+            "frozen": 0.9,
+            "mud": 0.5
+          },
+          "dirt": {
+            "dry": 0.8,
+            "wet": 0.4,
+            "frozen": 0.8,
+            "mud": 0.3
+          }
+        },
+        "infantry": {
+          "paved": {
+            "dry": 1,
+            "wet": 1,
+            "frozen": 1,
+            "mud": 1
+          },
+          "firm": {
+            "dry": 1,
+            "wet": 0.9,
+            "frozen": 1,
+            "mud": 0.8
+          },
+          "dirt": {
+            "dry": 1,
+            "wet": 0.9,
+            "frozen": 1,
+            "mud": 0.8
+          }
+        }
+      },
+      "offroadGroundMultiplier": {
+        "vehicle": {
+          "dry": 1,
+          "wet": 0.6,
+          "frozen": 1,
+          "mud": 0.4
+        },
+        "infantry": {
+          "dry": 1,
+          "wet": 0.9,
+          "frozen": 1,
+          "mud": 0.75
+        }
+      },
+      "groundStates": [
+        "dry",
+        "wet",
+        "frozen",
+        "mud"
+      ],
+      "frozenAsDry": true
+    }
+  },
+  "conflict": {
+    "sameTile": "Если два или более отряда в один шаг входят в одну клетку, никто в неё не входит: все остаются в предыдущей клетке и прекращают движение в этот ход.",
+    "occupied": "Если отряд входит в клетку, занятую отрядом, который в этот шаг не уходит, он остаётся в предыдущей клетке и останавливается.",
+    "swap": "Если два отряда меняются местами (каждый входит в клетку другого), оба остаются на месте и останавливаются.",
+    "note": "Правило одинаково для своих и чужих: наложение отрядов запрещено."
+  },
+  "victory": {
+    "checkAtEndOfTurn": 33,
+    "runwayControl": {
+      "minAttackerUnitsOnRunway": 2,
+      "noDefenderOnRunway": true,
+      "noDefenderAdjacentToRunway": true,
+      "adjacency": 6,
+      "text": "Атакующие удерживают полосу, если в конце 33-го (последнего) хода на гексах полосы (P) стоят не менее 2 отрядов атакующих, на полосе нет отрядов обороны и ни один отряд обороны не стоит на гексе, соседнем с полосой (6 соседних гексов)."
+    },
+    "landingForceDestroyed": "Если все отряды атакующих уничтожены, побеждает оборона. Уничтожение появится на этапе 3.",
+    "otherwise": "Иначе побеждает оборона.",
+    "damageRunwayHook": {
+      "enabled": false,
+      "stage": 3,
+      "text": "Повреждение полосы обороной будет условием победы обороны на этапе 3."
+    },
+    "checkAt": "lastTurn"
+  },
+  "turnMinutes": 12,
+  "weatherEffects": {
+    "note": "Эффекты ветра и температуры протокола VWTF, утверждены пользователем. Только данные; в сценарии Гостомеля ни один порог не достигается.",
+    "status": "approved",
+    "tag": "assumption",
+    "source": "docs/visibility.md, раздел 1.1",
+    "helicopterLanding": {
+      "forbidden": {
+        "gustMpsMin": 15,
+        "speedMpsMin": 12,
+        "combine": "any"
+      },
+      "delayedOneStep": {
+        "gustMpsMin": 10,
+        "gustMpsMax": 15
+      }
+    },
+    "mortarAccuracy": [
+      {
+        "windSpeedMpsMin": 12,
+        "hitChanceMultiplier": 0.7
+      },
+      {
+        "windSpeedMpsMin": 8,
+        "hitChanceMultiplier": 0.85
+      }
+    ],
+    "audibleRange": {
+      "componentMinMps": 3,
+      "downwindMultiplier": 1.25,
+      "upwindMultiplier": 0.8,
+      "appliesTo": "soundDetectionOnly"
+    },
+    "temperatureFatigue": {
+      "appliesTo": "foot",
+      "rules": [
+        {
+          "belowC": -25,
+          "speedMultiplier": 0.8
+        },
+        {
+          "belowC": -15,
+          "speedMultiplier": 0.9
+        },
+        {
+          "aboveC": 30,
+          "speedMultiplier": 0.9
+        }
+      ],
+      "order": "first matching rule wins"
+    }
+  },
+  "visibility": {
+    "note": "Коэффициенты модели обнаружения. Все значения — допущение (выбор дизайна). Ключи вложенных полей в formats.md не заданы; имена выбраны ролью данных и подлежат согласованию.",
+    "tag": "assumption",
+    "sightByType": {
+      "hq": 20,
+      "airassault": 18,
+      "mech": 20,
+      "manpads": 22,
+      "atgm": 20,
+      "infantry": 18,
+      "mortar": 16,
+      "recon": 28
+    },
+    "sightSource": "unit_types.json (поле sight); значения здесь — копия для справки",
+    "weather": {
+      "formula": "W = visibilityM / 100 * fogFactor",
+      "fogFactor": {
+        "none": 1,
+        "haze": 0.8,
+        "mist": 0.7,
+        "fog": 0.3,
+        "fogIntensity3": 0.15
+      },
+      "fogIntensity3Note": "0,15 — для fog.kind = fog при intensity = 3"
+    },
+    "lightFactor": {
+      "day": 1,
+      "twilight": 0.6,
+      "night": 0.3
+    },
+    "observerSuppressedFactor": 0.5,
+    "sector": {
+      "insideFactor": 1,
+      "outsideFactorStationary": 0.5,
+      "outsideFactorMovedOpen": 0.35,
+      "widthStationaryDeg": 120,
+      "widthMovedOpenDeg": 90,
+      "observeWidthDeg": 60,
+      "observeInsideFactor": 1.25,
+      "observeCappedByWeather": true
+    },
+    "obstacles": {
+      "weights": {
+        "W": 1,
+        "B": 1,
+        "L": 1
+      },
+      "losBlock": 2,
+      "excludeObserverAndTargetCells": true,
+      "embankmentNote": "L — частичная преграда с весом 1 (простая модель)"
+    },
+    "conspicuity": {
+      "base": 1,
+      "terrain": {
+        "F": 1,
+        "R": 1,
+        "P": 1,
+        "D": 1,
+        "W": 0.6,
+        "B": 0.6,
+        "M": 0.9,
+        "L": 0.85
+      },
+      "terrainNote": "Вода V в visibility.md не указана; для V предлагается 1,0 как для открытой местности (допущение роли данных)",
+      "movement": {
+        "stationary": 1,
+        "open": 1.2,
+        "covert": 0.6
+      },
+      "fire": 1.5,
+      "dugIn": 0.7,
+      "dugInNote": "Окапывание не входит в v1; коэффициент зарезервирован"
+    },
+    "detection": {
+      "method": "threshold",
+      "threshold": 0.5,
+      "formula": "P = clamp(S * (1 - distanceFalloff * d / R_eff), 0, 1); P = 0 если линия перекрыта или d > R_eff",
+      "distanceFalloff": 0.7,
+      "closeRange": {
+        "maxTiles": 2,
+        "minConspicuity": 0.6,
+        "requiresSectorInside": true,
+        "requiresOpenLine": true
+      }
+    },
+    "contactMarkerTurns": 3,
+    "defaultFacing": "lastMove",
+    "thermalAndNightVision": false,
+    "tags": {
+      "sightByType": {
+        "tag": "assumption",
+        "source": "docs/visibility.md, раздел 4"
+      },
+      "weather.fogFactor": {
+        "tag": "assumption",
+        "source": "docs/visibility.md, раздел 4"
+      },
+      "lightFactor": {
+        "tag": "assumption",
+        "source": "docs/visibility.md, раздел 4"
+      },
+      "observerSuppressedFactor": {
+        "tag": "assumption",
+        "source": "docs/visibility.md, раздел 2.2"
+      },
+      "sector": {
+        "tag": "assumption",
+        "source": "docs/visibility.md, разделы 2.3 и 4"
+      },
+      "obstacles": {
+        "tag": "assumption",
+        "source": "docs/visibility.md, разделы 2.4 и 4"
+      },
+      "conspicuity": {
+        "tag": "assumption",
+        "source": "docs/visibility.md, разделы 2.5 и 4"
+      },
+      "detection": {
+        "tag": "assumption",
+        "source": "docs/visibility.md, разделы 2.6 и 4"
+      },
+      "contactMarkerTurns": {
+        "tag": "assumption",
+        "source": "docs/visibility.md, разделы 2.7 и 4"
+      },
+      "defaultFacing": {
+        "tag": "assumption",
+        "source": "решение пользователя: направление по последнему движению"
+      }
+    }
+  },
+  "turnsNote": "Запасное значение. Главный источник числа ходов — scenario.turns (formats.md, раздел 3.3.1).",
+  "combat": {
+    "model": "weapons-v1",
+    "weaponsFile": "data/weapons.json",
+    "sameCellDistanceM": 50,
+    "fireOnlyByOrder": true,
+    "supportMultiplier": 1.1,
+    "shooterMoved": {
+      "stationary": 1,
+      "moved": 0.7,
+      "firedOnMove": 0.5,
+      "note": "moved — стрелок двигался в этом ходу; firedOnMove в этапе 3 не используется, огонь после движения"
+    },
+    "nearThresholdDetectionP": 0.6,
+    "lostMarkerFire": {
+      "allowedFor": [
+        "indirect"
+      ],
+      "k": 0.5,
+      "maxAge": 3
+    },
+    "suppressedSightPenalty": false,
+    "vehicleCover": {
+      "btr": {
+        "any": "btr_side"
+      },
+      "bmd": {
+        "front": "bmp_front",
+        "side": "bmp_side"
+      },
+      "bmp": {
+        "front": "bmp_front",
+        "side": "bmp_side"
+      },
+      "brm": {
+        "front": "bmp_front",
+        "side": "bmp_side"
+      },
+      "frontArcDeg": 60,
+      "note": "Цель с техникой present > 0 получает укрытие брони, а не местности. front — стрелок в секторе ±frontArcDeg от facing цели"
+    },
+    "proneWhenState": [
+      "suppressed",
+      "withdrawing",
+      "incapable"
+    ],
+    "coverByCell": {
+      "rules": [
+        {
+          "when": {
+            "legacy": "B",
+            "buildingDensityMin": 30
+          },
+          "cover": "brick_1"
+        },
+        {
+          "when": {
+            "legacy": "B"
+          },
+          "cover": "prone"
+        },
+        {
+          "when": {
+            "legacy": "W"
+          },
+          "cover": "prone"
+        },
+        {
+          "when": {
+            "legacy": "L"
+          },
+          "cover": "prone"
+        },
+        {
+          "when": {
+            "legacy": "M"
+          },
+          "cover": "open"
+        },
+        {
+          "when": {
+            "legacy": [
+              "F",
+              "R",
+              "P",
+              "D",
+              "V"
+            ]
+          },
+          "cover": "open"
+        }
+      ],
+      "default": "open",
+      "note": "Первое подходящее правило. Материал построек в данных не указан; brick_1 — допущение, решение пользователя 25.12.2026",
+      "tag": "assumption",
+      "source": [
+        "docs/formats_proposal_stage3.md"
+      ]
+    },
+    "losses": {
+      "personnelByAmmo": {
+        "ball_545": 1,
+        "ap_762_545": 1,
+        "hmg_127": 1,
+        "agl_30": 1,
+        "ac_30_ap": 1,
+        "ac_30_he": 1,
+        "heat_pg7vl": 1,
+        "heat_tandem": 1,
+        "thermobaric": 1,
+        "frag_og7v": 1,
+        "atgm": 1,
+        "mortar_82": 1,
+        "mortar_120": 1,
+        "tank_125_ap": 1,
+        "tank_125_he": 1,
+        "arty_122_he": 1
+      },
+      "personnelLossChanceByAmmo": {
+        "ball_545": 0.5,
+        "ap_762_545": 0.5,
+        "hmg_127": 0.5,
+        "agl_30": 1,
+        "ac_30_ap": 1,
+        "ac_30_he": 1,
+        "heat_pg7vl": 1,
+        "heat_tandem": 1,
+        "thermobaric": 1,
+        "frag_og7v": 1,
+        "atgm": 1,
+        "mortar_82": 1,
+        "mortar_120": 1,
+        "tank_125_ap": 1,
+        "tank_125_he": 1,
+        "arty_122_he": 1
+      },
+      "vehicleKillChance": 0.5,
+      "crewLossOnVehicleKill": 2,
+      "incapablePersonnelShare": 0.3,
+      "note": "Потери уменьшены: решение пользователя 25.12.2026 (18:14) («чаще подавление, реже потери»). crewLossOnVehicleKill решением не уточнялся",
+      "tag": "assumption",
+      "source": [
+        "docs/formats_proposal_stage3.md",
+        "решение пользователя 25.12.2026 (18:14)"
+      ]
+    },
+    "prepFire": {
+      "defaultSectorWidth": 60,
+      "allowedWhileMoving": true,
+      "movingPenalty": 0.7,
+      "targetChoice": "nearest",
+      "tieBreak": "lowestId",
+      "fireOrderOverrides": true,
+      "tag": "assumption",
+      "source": [
+        "docs/formats_proposal_stage3.md",
+        "решение пользователя 25.12.2026 (18:14)"
+      ]
+    },
+    "onContact": {
+      "contactRadiusTiles": 8,
+      "trigger": "newDetectionOnly",
+      "actions": [
+        "continue",
+        "halt",
+        "withdraw"
+      ],
+      "default": "continue",
+      "note": "Контакт — только обнаружение: сторона впервые в этом ходу обнаружила противника в пределах 8 клеток от движущегося отряда. решение пользователя 25.12.2026 (18:14)",
+      "tag": "assumption",
+      "source": [
+        "docs/formats_proposal_stage3.md",
+        "решение пользователя 25.12.2026 (18:14)"
+      ]
+    },
+    "events": {
+      "ng_d30_runway_fire": {
+        "kind": "suppressionOnly",
+        "targetCells": "runway",
+        "sides": [
+          "rf",
+          "zsu"
+        ],
+        "suppression": 40,
+        "morale": -10,
+        "losses": false,
+        "resolveAt": "turnStart",
+        "tag": "assumption",
+        "source": [
+          "docs/formats_proposal_stage3.md",
+          "решение пользователя 25.12.2026 (18:14)"
+        ],
+        "note": "Подавление только отрядов на клетках полосы, без потерь. решение пользователя 25.12.2026 (18:14)"
+      }
+    },
+    "resolutionOrder": [
+      "scenarioEvents",
+      "moraleMoveCheck",
+      "movementWithContact",
+      "detection",
+      "simultaneousFire",
+      "applyResults",
+      "recovery",
+      "victoryCheck"
+    ],
+    "rngOrder": "ход → шаг resolutionOrder → отряды по id",
+    "tags": {
+      "tag": "assumption",
+      "source": [
+        "docs/formats_proposal_stage3.md"
+      ]
+    }
+  },
+  "morale": {
+    "start": {
+      "suppression": 0,
+      "morale": 100
+    },
+    "states": [
+      "steady",
+      "suppressed",
+      "withdrawing",
+      "incapable"
+    ],
+    "suppression": {
+      "perFire": 15,
+      "perFireMultiplierByWeapon": {
+        "support": 1.2,
+        "machinegun": 1.2,
+        "agl": 1.5,
+        "mortar": 1.5,
+        "artillery": 1.5,
+        "default": 1
+      },
+      "perHitNoEffect": 10,
+      "perPersonnelLost": 5,
+      "max": 100
+    },
+    "moraleChange": {
+      "perFire": -3,
+      "perPersonnelLostShare": -40,
+      "perVehicleLost": -10,
+      "min": 0,
+      "max": 100,
+      "note": "perPersonnelLostShare умножается на (потеряно людей / authorized)"
+    },
+    "thresholds": {
+      "suppressedAt": 40,
+      "withdrawMoraleBelow": 40,
+      "incapableMoraleBelow": 15
+    },
+    "recovery": {
+      "suppression": -20,
+      "morale": 5,
+      "hqRadiusTiles": 3,
+      "nearHqSuppressionBonus": -10,
+      "nearHqMoraleBonus": 5,
+      "onlyIfNotUnderFire": true
+    },
+    "suppressedFireMultiplier": 0.6,
+    "suppressedMoveFailChance": 0.3,
+    "withdraw": {
+      "ignoresOrders": true,
+      "fires": false,
+      "direction": "awayFromNearestKnownEnemy",
+      "fallback": "ownHq",
+      "speed": "combat"
+    },
+    "incapable": {
+      "fires": false,
+      "moves": false
+    },
+    "withdrawingEndsWhen": {
+      "moraleAtLeast": 40,
+      "suppressionBelow": 40
+    },
+    "suppressedSightPenalty": false,
+    "tags": {
+      "tag": "assumption",
+      "source": [
+        "docs/formats_proposal_stage3.md"
+      ]
+    }
+  },
+  "grid": {
+    "type": "hex",
+    "orientation": "flat",
+    "offset": "odd-q",
+    "coords": "offset",
+    "metersBetweenCenters": 100,
+    "columns": 185,
+    "rows": 120
+  },
+  "logistics": {
+    "carryWeight": {
+      "freeKg": 20,
+      "maxKg": 50,
+      "speedMultAtMax": 0.6,
+      "fatigueMultAtMax": 2,
+      "baseKitKg": 17,
+      "tag": "assumption",
+      "source": [
+        "требование пользователя (пороги 20/50 кг)",
+        "ГОР табл. 1",
+        "formats.md 12.A.4"
+      ]
+    },
+    "water": {
+      "lPerDay": 3,
+      "hotTempC": 30,
+      "hotMult": 1.5,
+      "initialLPerSoldier": 1.5,
+      "activityMult": {
+        "rest": 1,
+        "sleep": 1,
+        "hold": 1.2,
+        "observe": 1.2,
+        "fire": 1.2,
+        "firePrep": 1.2,
+        "move": 1.5,
+        "covertMove": 1.5,
+        "breakContact": 1.5
+      },
+      "tag": "assumption",
+      "source": [
+        "ВДВ15 (нижняя граница 2,5 л)",
+        "formats.md 12.A.3"
+      ]
+    },
+    "food": {
+      "kgPerDay": 2,
+      "initialKgPerSoldier": 2,
+      "activityMult": {
+        "rest": 1,
+        "sleep": 1,
+        "hold": 1.2,
+        "observe": 1.2,
+        "fire": 1.2,
+        "firePrep": 1.2,
+        "move": 1.5,
+        "covertMove": 1.5,
+        "breakContact": 1.5
+      },
+      "tag": "disputed",
+      "source": [
+        "ГОР (сухой паёк 2,0 кг)",
+        "ВДВ15",
+        "formats.md 12.A.3"
+      ]
+    },
+    "vehicles": {
+      "bmd": {
+        "fuelTankL": 280,
+        "fuelLPerKmRoad": 0.8,
+        "fuelLPerKmOffroad": 1.04,
+        "fuelLPerHourIdle": 6,
+        "rangeRoadKm": 450,
+        "crew": 2,
+        "maxPassengers": 5,
+        "maxCargoKg": 0,
+        "tag": "disputed",
+        "source": [
+          "ДОВ норма №1",
+          "ВДВ15",
+          "ОШС16"
+        ]
+      },
+      "bmp": {
+        "fuelTankL": 460,
+        "fuelLPerKmRoad": 1.3,
+        "fuelLPerKmOffroad": 1.69,
+        "fuelLPerHourIdle": 6,
+        "rangeRoadKm": 550,
+        "crew": 3,
+        "maxPassengers": 7,
+        "maxCargoKg": 0,
+        "tag": "disputed",
+        "source": [
+          "ДОВ",
+          "ВП БМП-2"
+        ]
+      },
+      "btr": {
+        "fuelTankL": 300,
+        "fuelLPerKmRoad": 0.65,
+        "fuelLPerKmOffroad": 0.845,
+        "fuelLPerHourIdle": 5,
+        "rangeRoadKm": 600,
+        "crew": 3,
+        "maxPassengers": 7,
+        "maxCargoKg": 0,
+        "tag": "disputed",
+        "source": [
+          "ДОВ",
+          "ВП БТР-80"
+        ]
+      },
+      "brm": {
+        "fuelTankL": 460,
+        "fuelLPerKmRoad": 1.3,
+        "fuelLPerKmOffroad": 1.69,
+        "fuelLPerHourIdle": 6,
+        "rangeRoadKm": 550,
+        "crew": 3,
+        "maxPassengers": 3,
+        "maxCargoKg": 0,
+        "tag": "assumption",
+        "source": [
+          "аналогия БМП",
+          "formats.md 12.A.2"
+        ]
+      }
+    }
+  },
+  "condition": {
+    "scales": [
+      "fatigue",
+      "sleepDeprivation",
+      "cold",
+      "dehydration",
+      "hunger"
+    ],
+    "fatigue": {
+      "march": 2,
+      "combat": 3,
+      "covert": 3,
+      "fire": 1,
+      "hold": 1,
+      "observe": 1,
+      "breakContact": 3,
+      "rest": -3,
+      "sleep": -6,
+      "extremeTempMult": 1.25,
+      "extremeColdC": -15,
+      "extremeHotC": 30
+    },
+    "sleepDeprivation": {
+      "perAwakeTurn": 0.1,
+      "perSleepHour": -10
+    },
+    "cold": {
+      "thresholdC": 5,
+      "windTempBelowC": 10,
+      "windFactor": 2,
+      "ratePerDeg": 0.1,
+      "coverK": {
+        "shelter": 0.7,
+        "open": 1
+      },
+      "moveK": {
+        "moving": 0.6,
+        "stationary": 1
+      },
+      "recoveryPerTurn": -1
+    },
+    "dehydration": {
+      "noWaterBase": 1,
+      "noWaterHeavy": 1.5
+    },
+    "hunger": {
+      "noFoodPerTurn": 0.25
+    },
+    "penalties": {
+      "warnAt": 50,
+      "warnSpeedMult": 0.9,
+      "warnHitMult": 0.95,
+      "warnMoralePerTurn": -1,
+      "severeAt": 80,
+      "severeSpeedMult": 0.75,
+      "severeHitMult": 0.85,
+      "severeMoralePerTurn": -3,
+      "minTotalMult": 0.4
+    },
+    "xp": {
+      "underFireNotWithdrawing": 1,
+      "enemyVehicleDestroyed": 5,
+      "max": 100
+    },
+    "tag": "assumption",
+    "source": [
+      "formats.md 12.B"
+    ]
+  },
+  "breakContact": {
+    "speedMultOfCombat": 0.75,
+    "incomingHitMult": 0.7,
+    "maxCoverByRangeM": 300,
+    "allowedStates": [
+      "steady",
+      "suppressed"
+    ],
+    "tag": "assumption",
+    "source": [
+      "МГП п. 2.2.1.1, 3.1.3",
+      "решение пользователя 25.12.2026"
+    ]
+  },
+  "splitting": {
+    "minPersonnel": 1,
+    "roles": [
+      "maneuver",
+      "fire",
+      "cover",
+      "recon",
+      "single"
+    ],
+    "weaponIcons": [
+      "rifle",
+      "mg",
+      "rpg",
+      "sniper",
+      "atgm",
+      "manpads",
+      "gl",
+      "medic",
+      "cmd"
+    ],
+    "allowSameHexSameRoot": true,
+    "tag": "assumption",
+    "source": [
+      "МГП",
+      "formats.md 12.D"
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+[out:json][timeout:180];
+(
+  relation["landuse"~"^(forest|residential|meadow)$"](50.49,30.12,50.64,30.39);
+  relation["natural"~"^(wood|wetland|water)$"](50.49,30.12,50.64,30.39);
+);
+out geom;

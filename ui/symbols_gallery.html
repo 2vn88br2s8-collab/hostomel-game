@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Векторные знаки отрядов (приказ № 140)</title>
+<style>
+  body { margin: 0; padding: 16px 20px; font: 13px/1.35 system-ui, sans-serif; background: #f4f1e6; color: #222; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 18px 0 6px; }
+  .muted { color: #555; }
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid #c9c3ad; padding: 4px 8px; text-align: center; vertical-align: middle; }
+  th { background: #e6e1cf; font-weight: 600; }
+  td.name { text-align: left; white-space: nowrap; }
+  td svg { display: inline-block; vertical-align: middle; margin: 0 3px; }
+  .pair { display: flex; gap: 10px; justify-content: center; align-items: flex-end; }
+  .zoomrow { display: flex; gap: 18px; align-items: flex-end; flex-wrap: wrap; background: #fff; border: 1px solid #c9c3ad; padding: 8px 12px; }
+  .zoomrow div { text-align: center; }
+  .zoomrow canvas { display: block; background: #e9e6dc; }
+  #mapbg { background: #e4e0d2; }
+</style>
+</head>
+<body>
+<h1>Векторные условные знаки подразделений</h1>
+<div class="muted">По ВКДП 5(3)-00(01).02 (приказ ГК ВСУ № 140). ЗСУ — голубой прямоугольник, РФ — красный ромб. Знаки вставлены как SVG (<code>VectorSymbols.toSVG</code>), поэтому остаются чёткими при любом увеличении.</div>
+
+<h2>Все знаки, обе стороны, три размера (28, 44 и 80 px)</h2>
+<table id="gallery"></table>
+
+<h2>Эшелоны</h2>
+<table id="echelons"></table>
+
+<h2>Размер на карте в зависимости от масштаба (отрисовка на canvas, <code>sizeForZoom</code>)</h2>
+<div class="zoomrow" id="zooms"></div>
+
+<script src="symbols.js"></script>
+<script>
+(function () {
+  const VS = window.VectorSymbols;
+  const sizes = [28, 44, 80];
+  const echFor = { command_post: "company", infantry: "platoon", airassault: "platoon", airborne: "platoon", antitank: "squad",
+    airdefence: "squad", mortar: "platoon", recon: "squad", recon_airassault: "squad", armour: "platoon", mech: "platoon", helicopter: "section", hq: "company" };
+  const names = Object.keys(VS.SYMBOLS);
+  let html = "<tr><th>Знак</th>" + sizes.map((s) => "<th>" + s + " px<br><span class='muted'>ЗСУ · РФ</span></th>").join("") + "</tr>";
+  for (const sym of names) {
+    html += "<tr><td class='name'><b>" + sym + "</b><br><span class='muted'>" + VS.SYMBOLS[sym] + "</span></td>";
+    for (const s of sizes) {
+      html += "<td>" + VS.toSVG({ affiliation: "zsu", symbol: sym, echelon: echFor[sym], size: s }) +
+        VS.toSVG({ affiliation: "rf", symbol: sym, echelon: echFor[sym], size: s }) + "</td>";
+    }
+    html += "</tr>";
+  }
+  document.getElementById("gallery").innerHTML = html;
+
+  let eh = "<tr><th>Эшелон</th><th>ЗСУ</th><th>РФ</th></tr>";
+  for (const e of Object.keys(VS.ECHELON)) {
+    eh += "<tr><td class='name'>" + e + " — " + VS.ECHELON[e].label + "</td>" +
+      "<td>" + VS.toSVG({ affiliation: "zsu", symbol: "infantry", echelon: e, size: 64 }) + "</td>" +
+      "<td>" + VS.toSVG({ affiliation: "rf", symbol: "infantry", echelon: e, size: 64 }) + "</td></tr>";
+  }
+  document.getElementById("echelons").innerHTML = eh;
+
+  const zr = document.getElementById("zooms");
+  for (let z = 12; z <= 17; z++) {
+    const size = VS.sizeForZoom(z);
+    const d = document.createElement("div");
+    const c = document.createElement("canvas");
+    const dpr = window.devicePixelRatio || 1;
+    c.width = 180 * dpr; c.height = 84 * dpr; c.style.width = "180px"; c.style.height = "84px";
+    const ctx = c.getContext("2d");
+    ctx.scale(dpr, dpr);
+    VS.drawSymbol(ctx, 46, 44, { affiliation: "zsu", symbol: "mech", echelon: "platoon", size });
+    VS.drawSymbol(ctx, 134, 44, { affiliation: "rf", symbol: "airassault", echelon: "platoon", size });
+    d.appendChild(c);
+    const lab = document.createElement("div");
+    lab.textContent = "z" + z + " · " + Math.round(size) + " px";
+    d.appendChild(lab);
+    zr.appendChild(d);
+  }
+  window.GalleryReady = true;
+})();
+</script>
+</body>
+</html>

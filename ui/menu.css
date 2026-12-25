@@ -1,0 +1,806 @@
+/* ui/menu.css — Штабная доска (главное меню FragO), модальные оверлеи инструментов и мобильная сенсорная версия */
+
+/* ---- Глобальное поведение карты для touch ---- */
+#map {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ========================================================================= */
+/* 1. ДИЕГЕТИЧЕСКОЕ ГЛАВНОЕ МЕНЮ: ШТАБНАЯ ПЛАНИРОВОЧНАЯ ДОСКА                */
+/* ========================================================================= */
+#menu.staff-board-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  /* Тёплый деревянный стол / стенд с волокнами и мягкой виньеткой */
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(255, 240, 210, 0.14) 0%, rgba(28, 16, 8, 0.58) 100%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(95, 58, 28, 0.22) 0px,
+      rgba(130, 86, 46, 0.12) 18px,
+      rgba(74, 44, 20, 0.25) 36px,
+      rgba(116, 74, 38, 0.14) 64px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 232, 195, 0.04) 0px,
+      rgba(255, 232, 195, 0.04) 2px,
+      rgba(45, 24, 10, 0.06) 2px,
+      rgba(45, 24, 10, 0.06) 6px
+    ),
+    linear-gradient(135deg, #6d4728 0%, #8b5e38 35%, #764d2b 70%, #5c3a1e 100%);
+  box-sizing: border-box;
+}
+
+.staff-board {
+  position: relative;
+  width: 100%;
+  max-width: 1180px;
+  margin: auto;
+  padding: 18px 26px 18px 18px;
+  border-radius: 10px;
+  border: 6px solid #4a2e16;
+  box-shadow:
+    inset 0 0 28px rgba(32, 18, 8, 0.45),
+    0 18px 46px rgba(0, 0, 0, 0.55);
+  /* Пробковая / фанерная основа доски */
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 236, 205, 0.16), transparent 55%),
+    repeating-linear-gradient(180deg, rgba(60, 35, 16, 0.07) 0, rgba(60, 35, 16, 0.07) 1px, transparent 1px, transparent 14px),
+    linear-gradient(160deg, #b58c5a 0%, #a57a49 48%, #946a3c 100%);
+  display: grid;
+  grid-template-columns: minmax(248px, 286px) minmax(320px, 1.35fr) minmax(248px, 286px);
+  gap: 16px;
+  align-items: start;
+  box-sizing: border-box;
+}
+
+/* Оранжевая офицерская линейка НАТО по правому краю доски */
+.staff-ruler {
+  position: absolute;
+  top: 22px;
+  bottom: 22px;
+  right: -4px;
+  width: 22px;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(60, 22, 0, 0.72) 0px,
+      rgba(60, 22, 0, 0.72) 1px,
+      transparent 1px,
+      transparent 10px
+    ),
+    linear-gradient(90deg, rgba(255, 128, 20, 0.86), rgba(235, 96, 12, 0.82));
+  border: 1px solid rgba(120, 42, 0, 0.55);
+  box-shadow: -2px 2px 6px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  color: rgba(70, 22, 0, 0.8);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.staff-ruler span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.board-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Синий штабной планшет A4 с металлической прищепкой */
+.clipboard {
+  position: relative;
+  background: linear-gradient(165deg, #1e4b82 0%, #163a66 60%, #112d50 100%);
+  border: 1px solid #0d223d;
+  border-radius: 8px;
+  padding: 18px 9px 10px;
+  box-shadow: 0 6px 16px rgba(15, 10, 5, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.clip-metal {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68px;
+  height: 18px;
+  border-radius: 4px 4px 3px 3px;
+  background: linear-gradient(180deg, #dce3ec 0%, #9aa7b8 48%, #6c798a 100%);
+  border: 1px solid #485260;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+.clip-metal::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 6px;
+  border-radius: 3px;
+  background: #2f3947;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.clip-paper {
+  background: linear-gradient(180deg, #fcfaf3 0%, #f5f1e4 100%);
+  color: #1c2430;
+  border-radius: 3px;
+  padding: 11px 12px 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  border: 1px solid #d9d1be;
+}
+
+.clip-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1c4c85;
+  border-bottom: 2px solid #1c4c85;
+  padding-bottom: 1px;
+  margin-bottom: 6px;
+}
+
+.clip-paper h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.25;
+  color: #111827;
+}
+
+.clip-paper p {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #374151;
+}
+
+.clip-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.board-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  border: 1px solid #94a3b8;
+  background: #ffffff;
+  color: #1e293b;
+  font: 600 12.5px/1.25 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.08s ease, box-shadow 0.12s ease, background 0.12s ease;
+  box-sizing: border-box;
+}
+.board-btn:hover:not(:disabled) {
+  background: #eef4fb;
+  border-color: #1d4ed8;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+}
+.board-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.board-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.board-btn.primary {
+  background: linear-gradient(180deg, #1d5ca8 0%, #154580 100%);
+  border-color: #0f3563;
+  color: #ffffff;
+  font-size: 13px;
+  min-height: 44px;
+  box-shadow: 0 3px 8px rgba(21, 69, 128, 0.35);
+}
+.board-btn.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #256bc0 0%, #1a5296 100%);
+  border-color: #0f3563;
+}
+
+.board-btn.resume {
+  background: linear-gradient(180deg, #15803d 0%, #116630 100%);
+  border-color: #0d4f25;
+  color: #ffffff;
+  min-height: 42px;
+}
+.board-btn.resume:hover:not(:disabled) {
+  background: linear-gradient(180deg, #189647 0%, #147a3a 100%);
+}
+
+.board-btn.rf {
+  border-color: #c84b4b;
+  background: #fff5f5;
+  color: #8f1d1d;
+}
+.board-btn.rf:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: #b91c1c;
+}
+
+.board-btn.zsu {
+  border-color: #2c6fb8;
+  background: #f0f7ff;
+  color: #134074;
+}
+.board-btn.zsu:hover:not(:disabled) {
+  background: #dbeafe;
+  border-color: #1d4ed8;
+}
+
+.side-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+/* Центральная ламинированная оперативная карта под плёнкой */
+.map-sheet {
+  position: relative;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(255, 255, 255, 0.22) 66%, rgba(255, 255, 255, 0.02) 100%),
+    linear-gradient(180deg, #f3eedc 0%, #e7dfc7 100%);
+  border: 2px solid #6b5e47;
+  border-radius: 5px;
+  padding: 16px 18px 16px;
+  box-shadow: 0 10px 26px rgba(15, 10, 4, 0.42), inset 0 0 0 3px rgba(255, 255, 255, 0.45);
+  color: #1c2430;
+}
+
+/* Угловые булавки карты */
+.map-pin {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff7b7b 0%, #b91c1c 65%, #690e0e 100%);
+  box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.map-pin.tl { top: 8px; left: 8px; }
+.map-pin.tr { top: 8px; right: 8px; background: radial-gradient(circle at 35% 30%, #7cc4ff 0%, #1d4ed8 65%, #102a6e 100%); }
+.map-pin.bl { bottom: 8px; left: 8px; background: radial-gradient(circle at 35% 30%, #fcd34d 0%, #b45309 65%, #5c2805 100%); }
+.map-pin.br { bottom: 8px; right: 8px; background: radial-gradient(circle at 35% 30%, #7cc4ff 0%, #1d4ed8 65%, #102a6e 100%); }
+
+.frago-stencil {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 2px solid #2a3328;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+.frago-stencil h1 {
+  margin: 0;
+  font-family: "Arial Black", "Impact", system-ui, sans-serif;
+  font-size: 30px;
+  letter-spacing: 0.14em;
+  color: #1f2d1e;
+  text-transform: uppercase;
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.65);
+}
+.frago-stamp {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #991b1b;
+  border: 1.5px solid #991b1b;
+  padding: 2px 6px;
+  border-radius: 3px;
+  transform: rotate(-1.5deg);
+}
+
+.tactical-preview {
+  position: relative;
+  border: 1px solid #8a7f67;
+  border-radius: 4px;
+  background: #e9e4d0;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.tactical-preview svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.op-meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.op-meta div {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid #c7bea6;
+  border-radius: 4px;
+  padding: 5px 7px;
+  font-size: 11px;
+  line-height: 1.25;
+}
+.op-meta b {
+  display: block;
+  font-size: 12px;
+  color: #111827;
+}
+
+.map-sheet p.brief {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: #27303c;
+}
+
+/* Маркеры (восковые карандаши штаба) в нижней части правой колонки */
+.desk-markers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 2px 0;
+}
+.grease-marker {
+  height: 11px;
+  border-radius: 6px 2px 2px 6px;
+  position: relative;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+.grease-marker.blue {
+  width: 92%;
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 55%, #1e3a8a 100%);
+  border-right: 16px solid #1e293b;
+}
+.grease-marker.red {
+  width: 84%;
+  margin-left: auto;
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 55%, #7f1d1d 100%);
+  border-left: 16px solid #1e293b;
+  border-radius: 2px 6px 6px 2px;
+}
+
+/* Информационная карточка «Кампания / МДМП (в разработке)» */
+.clipboard.wip {
+  opacity: 0.92;
+}
+.wip-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #d97706;
+  border-radius: 3px;
+  padding: 1px 5px;
+  margin-bottom: 5px;
+}
+.wip-list {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: #4b5563;
+}
+
+/* ========================================================================= */
+/* 2. МОДАЛЬНЫЕ ОВЕРЛЕИ ДЛЯ ИНСТРУМЕНТОВ И ПРАВИЛ                            */
+/* ========================================================================= */
+.tool-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  flex-direction: column;
+  background: #0f172a;
+}
+.tool-modal.open {
+  display: flex;
+}
+.tool-modal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+  background: #172538;
+  color: #f8fafc;
+  border-bottom: 1px solid #334155;
+  flex-shrink: 0;
+}
+.tool-modal-bar button {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #475569;
+  background: #1e3a5f;
+  color: #ffffff;
+  font: 600 13px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+.tool-modal-bar button:hover {
+  background: #2563eb;
+}
+.tool-modal-title {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tool-modal-ext {
+  color: #93c5fd;
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 6px 8px;
+  border: 1px solid #334155;
+  border-radius: 5px;
+}
+.tool-modal-ext:hover {
+  background: rgba(147, 197, 253, 0.14);
+}
+.tool-modal iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #fff;
+}
+
+.rules-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 15, 25, 0.72);
+  padding: 14px;
+  box-sizing: border-box;
+}
+.rules-modal.open {
+  display: flex;
+}
+.rules-box {
+  background: #fcfaf3;
+  color: #1c2430;
+  border: 2px solid #1e4b82;
+  border-radius: 8px;
+  max-width: 600px;
+  width: 100%;
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: 16px 18px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+}
+.rules-box h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  color: #163a66;
+  border-bottom: 1px solid #cbd5e1;
+  padding-bottom: 6px;
+}
+.rules-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 14px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.rules-grid div {
+  background: #f3f0e5;
+  border: 1px solid #d9d1be;
+  border-radius: 5px;
+  padding: 8px 9px;
+}
+.rules-grid b {
+  display: block;
+  margin-bottom: 3px;
+  color: #111827;
+}
+.rules-foot {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ========================================================================= */
+/* 3. МОБИЛЬНЫЕ ЭЛЕМЕНТЫ (СКРЫТЫ НА ДЕСКТОПЕ)                                */
+/* ========================================================================= */
+#mobileTopbar,
+#mobileMapControls,
+#sheetHandle {
+  display: none;
+}
+
+/* ========================================================================= */
+/* 4. АДАПТИВНАЯ МОБИЛЬНАЯ ВЕРСИЯ (<= 900px)                                 */
+/* ========================================================================= */
+@media (max-width: 900px) {
+  /* Главное меню: вертикальная стопка планшетов без горизонтального скролла */
+  #menu.staff-board-overlay {
+    align-items: flex-start;
+    padding: max(8px, env(safe-area-inset-top)) 8px max(12px, env(safe-area-inset-bottom));
+  }
+  .staff-board {
+    grid-template-columns: 1fr;
+    padding: 12px 10px;
+    border-width: 4px;
+    gap: 12px;
+  }
+  .staff-ruler,
+  .desk-markers {
+    display: none;
+  }
+  /* На мобильном центральная карта идёт первой */
+  .map-sheet {
+    order: -1;
+    padding: 12px 12px 14px;
+  }
+  .frago-stencil h1 {
+    font-size: 24px;
+  }
+  .op-meta {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 4px;
+  }
+  .board-btn {
+    min-height: 44px;
+    font-size: 13.5px;
+  }
+  .rules-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Компактная верхняя панель HUD в бою */
+  #mobileTopbar {
+    display: flex;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 25;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: max(6px, env(safe-area-inset-top)) 8px 6px;
+    background: rgba(20, 29, 43, 0.92);
+    color: #f8fafc;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(6px);
+  }
+  #mobileTopbar .m-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+    line-height: 1.15;
+  }
+  #mTurnLabel {
+    font-weight: 700;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #mSideLabel {
+    font-size: 11px;
+    color: #cbd5e1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #mobileTopbar button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #ffffff;
+    font: 600 12.5px/1.15 system-ui, sans-serif;
+    white-space: nowrap;
+  }
+  #mEndTurn {
+    background: #1d4ed8 !important;
+    border-color: #3b82f6 !important;
+  }
+  #mEndTurn:disabled {
+    opacity: 0.45;
+  }
+
+  /* Плавающие кнопки карты (+ / - / центр / погода) 44x44px */
+  #mobileMapControls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: fixed;
+    top: calc(62px + env(safe-area-inset-top));
+    right: 10px;
+    z-index: 22;
+  }
+  #mobileMapControls button {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    border: 1px solid rgba(30, 41, 59, 0.45);
+    background: rgba(255, 255, 255, 0.92);
+    color: #0f172a;
+    font: 700 19px/1 system-ui, sans-serif;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  #mobileMapControls button:active {
+    background: #dbeafe;
+  }
+
+  /* Погода на мобильном: скрыта по умолчанию, открывается кнопкой */
+  #weather {
+    display: none;
+    position: fixed;
+    top: calc(62px + env(safe-area-inset-top));
+    left: 8px;
+    right: 62px;
+    width: auto;
+    max-height: 48vh;
+    overflow-y: auto;
+    z-index: 24;
+  }
+  #weather.mobile-open {
+    display: block;
+  }
+
+  /* Сворачиваемая нижняя шторка (Bottom Sheet) из #tools */
+  #tools {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 66vh;
+    border-radius: 14px 14px 0 0;
+    border: 0;
+    border-top: 1px solid #94a3b8;
+    padding: 0 10px max(10px, env(safe-area-inset-bottom));
+    z-index: 26;
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.28);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    transition: max-height 0.22s ease;
+    font-size: 13px;
+  }
+
+  /* В свёрнутом состоянии остаётся только полоска-ручка (~56px), >=80% экрана — карта */
+  #tools.sheet-collapsed {
+    max-height: calc(56px + env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+
+  /* Скрываем десктопный заголовок и дублирующие кнопки Меню/Конец хода внутри шторки */
+  #tools > h1,
+  #tools > .desktop-topbar-row {
+    display: none;
+  }
+
+  #sheetHandle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    min-height: 52px;
+    padding: 6px 2px;
+    background: rgba(255, 255, 255, 0.98);
+    border-bottom: 1px solid #e2e8f0;
+    cursor: pointer;
+    touch-action: none;
+  }
+  #sheetHandle .pill {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: #94a3b8;
+  }
+  #sheetUnitTitle {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-top: 6px;
+    flex: 1;
+  }
+  #sheetToggleBtn {
+    min-height: 38px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #f1f5f9;
+    color: #0f172a;
+    font: 600 12.5px/1 system-ui, sans-serif;
+    white-space: nowrap;
+    margin-top: 4px;
+  }
+
+  /* Удобные кнопки приказов под палец */
+  #tools .orders {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin: 6px 0;
+  }
+  #tools .orders button {
+    min-height: 40px;
+    font-size: 12.5px;
+    padding: 6px 8px;
+    border-radius: 6px;
+  }
+  #tools button {
+    min-height: 36px;
+    font-size: 12.5px;
+  }
+
+  /* Инфо о клетке и атрибуция над свёрнутой шторкой */
+  #info {
+    left: 8px;
+    right: 8px;
+    bottom: calc(64px + env(safe-area-inset-bottom));
+    max-width: none;
+    z-index: 23;
+  }
+  #attr {
+    bottom: calc(58px + env(safe-area-inset-bottom));
+    left: 6px;
+    right: auto;
+    font-size: 9px;
+    opacity: 0.72;
+  }
+  #flash {
+    top: calc(66px + env(safe-area-inset-top));
+    bottom: auto;
+    z-index: 30;
+  }
+}

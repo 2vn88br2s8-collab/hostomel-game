@@ -1,0 +1,900 @@
+{
+  "schema": "hostomel-unit-types-v1",
+  "note": "Типы отрядов. Названия обобщённые, без номеров частей. mobility — по formats.md (foot | vehicle); chassis — foot | tracked | wheeled. speedKmh.march = марш по дороге; marchRoad и marchOffRoad даны явно. legacyMove — очки движения этапа 1, для совместимости.",
+  "speedUnits": "km/h",
+  "types": {
+    "hq": {
+      "name": "Пункт управления",
+      "symbol": "command_post",
+      "echelon": "battalion",
+      "mobility": "foot",
+      "chassis": "foot",
+      "speedKmh": {
+        "march": 4,
+        "marchRoad": 4,
+        "marchOffRoad": 2.4,
+        "combat": 1.6,
+        "covert": 1.2
+      },
+      "speedTags": {
+        "march": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные; https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php"
+        },
+        "marchRoad": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные; https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php"
+        },
+        "marchOffRoad": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные"
+        },
+        "combat": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 4"
+        },
+        "covert": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 4"
+        }
+      },
+      "health": 8,
+      "morale": 9,
+      "ammo": 4,
+      "sight": 20,
+      "range": 4,
+      "legacyMove": 4,
+      "commander": true,
+      "statTags": {
+        "tag": "assumption",
+        "source": "data/units.json (этап 1): health, morale, ammo, sight, range — игровые допущения сценария"
+      },
+      "echelonTag": {
+        "tag": "assumption",
+        "source": [
+          "решение пользователя 25.12.2026",
+          "docs/orbat_doctrine.md, раздел 7"
+        ]
+      },
+      "composition": {
+        "personnel": {
+          "authorized": 10,
+          "tag": "assumption",
+          "source": [
+            "docs/orbat_doctrine.md, раздел 7"
+          ],
+          "note": "Допущение (решение пользователя 25.12.2026: задать штатную численность с пометкой «допущение», где нет источника). Численность пункта управления в источниках не найдена; принято 10 человек — допущение (для сравнения: управление роты ВДВ 1991 — 5 человек [FM100], управление роты мб ЗСУ — 8 человек [UVMA])"
+        },
+        "equipment": [],
+        "equipmentNote": "Неизвестно: техника пункта управления в исследовании не найдена"
+      },
+      "weapons": [
+        {
+          "id": "ak74",
+          "role": "primary",
+          "requiresEquipment": null,
+          "ammo": "ball_545",
+          "tag": "assumption",
+          "source": [
+            "data/weapons.json unitWeaponsProposal",
+            "docs/formats_proposal_stage3.md"
+          ]
+        }
+      ],
+      "logistics": {
+        "baseKitKg": 17,
+        "initialWaterLPerSoldier": 1.5,
+        "initialFoodKgPerSoldier": 2,
+        "defaultWeaponIcon": "cmd",
+        "vehicleAmmoPerVehicle": {},
+        "tag": "disputed",
+        "source": [
+          "ГОР табл. 1",
+          "formats.md 12.A"
+        ]
+      }
+    },
+    "airassault": {
+      "name": "Десантно-штурмовой взвод",
+      "symbol": "airassault",
+      "echelon": "platoon",
+      "mobility": "foot",
+      "chassis": "foot",
+      "speedKmh": {
+        "march": 4,
+        "marchRoad": 4,
+        "marchOffRoad": 2.4,
+        "combat": 1.6,
+        "covert": 1.2
+      },
+      "speedTags": {
+        "march": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные; https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php"
+        },
+        "marchRoad": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные; https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php"
+        },
+        "marchOffRoad": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные"
+        },
+        "combat": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 4"
+        },
+        "covert": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 4"
+        }
+      },
+      "health": 10,
+      "morale": 8,
+      "ammo": 6,
+      "sight": 18,
+      "range": 5,
+      "legacyMove": 4,
+      "statTags": {
+        "tag": "assumption",
+        "source": "data/units.json (этап 1): health, morale, ammo, sight, range — игровые допущения сценария"
+      },
+      "composition": {
+        "doctrineRef": "rf_vdv_plt",
+        "personnel": {
+          "authorized": 22,
+          "tag": "assumption",
+          "source": [
+            "ZVEZDA: ТРК ВС РФ «Звезда», «Десантный взвод», 18.08.2021, https://tvzvezda.ru/news/20218171831-6vrj4.html",
+            "docs/orbat_doctrine.md, раздел 7"
+          ],
+          "note": "Расчёт: 3 отделения по 7 + командир взвода = 22. 21 (3 × 7) — спорно [ZVEZDA]; итог с командиром — допущение. Принято 22 по решению пользователя."
+        },
+        "equipment": [
+          {
+            "id": "bmd",
+            "name": "БМД",
+            "count": 3,
+            "tag": "disputed",
+            "source": [
+              "ZVEZDA: ТРК ВС РФ «Звезда», «Десантный взвод», 18.08.2021, https://tvzvezda.ru/news/20218171831-6vrj4.html",
+              "FM100: US Army FM 100-2-3, 1991, https://archive.org/details/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-1991"
+            ],
+            "note": "Современный штат ВДВ 2014–2022 не найден; 3 отделения — 3 БМД"
+          }
+        ]
+      },
+      "weapons": [
+        {
+          "id": "ak74",
+          "role": "primary",
+          "requiresEquipment": null,
+          "ammo": "ball_545",
+          "tag": "assumption",
+          "source": [
+            "data/weapons.json unitWeaponsProposal",
+            "docs/formats_proposal_stage3.md"
+          ]
+        },
+        {
+          "id": "pkm",
+          "role": "support",
+          "requiresEquipment": null,
+          "ammo": "ball_545",
+          "tag": "assumption",
+          "source": [
+            "data/weapons.json unitWeaponsProposal",
+            "docs/formats_proposal_stage3.md"
+          ]
+        },
+        {
+          "id": "rpg7_pg7vl",
+          "role": "antiArmor",
+          "requiresEquipment": null,
+          "ammo": "heat_pg7vl",
+          "tag": "assumption",
+          "source": [
+            "data/weapons.json unitWeaponsProposal",
+            "docs/formats_proposal_stage3.md"
+          ]
+        },
+        {
+          "id": "rpg26",
+          "role": "antiArmor",
+          "requiresEquipment": null,
+          "ammo": "heat_pg7vl",
+          "tag": "assumption",
+          "source": [
+            "data/weapons.json unitWeaponsProposal",
+            "docs/formats_proposal_stage3.md"
+          ]
+        }
+      ],
+      "logistics": {
+        "baseKitKg": 17,
+        "initialWaterLPerSoldier": 1.5,
+        "initialFoodKgPerSoldier": 2,
+        "defaultWeaponIcon": "rifle",
+        "vehicleAmmoPerVehicle": {
+          "bmd": {
+            "2a42": 300,
+            "pkm": 4000
+          }
+        },
+        "tag": "disputed",
+        "source": [
+          "ГОР табл. 1",
+          "formats.md 12.A"
+        ]
+      }
+    },
+    "mech": {
+      "name": "Взвод на БМД",
+      "symbol": "mech",
+      "echelon": "platoon",
+      "mobility": "vehicle",
+      "chassis": "tracked",
+      "speedKmh": {
+        "march": 20,
+        "marchRoad": 20,
+        "marchOffRoad": 10,
+        "combat": 10,
+        "covert": 6
+      },
+      "speedTags": {
+        "march": {
+          "tag": "disputed",
+          "source": "https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php (норматив для БМП 20–25 км/ч, БМД по аналогии; взята нижняя граница)"
+        },
+        "marchRoad": {
+          "tag": "disputed",
+          "source": "https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php (норматив для БМП 20–25 км/ч, БМД по аналогии; взята нижняя граница)"
+        },
+        "marchOffRoad": {
+          "tag": "disputed",
+          "source": "https://en.wikipedia.org/wiki/BMD-2 (отношение 40/80 к маршевой скорости; 10–12,5 км/ч, взята нижняя граница)"
+        },
+        "combat": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 4"
+        },
+        "covert": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 4"
+        }
+      },
+      "health": 14,
+      "morale": 8,
+      "ammo": 8,
+      "sight": 20,
+      "range": 8,
+      "legacyMove": 16,
+      "statTags": {
+        "tag": "assumption",
+        "source": "data/units.json (этап 1): health, morale, ammo, sight, range — игровые допущения сценария"
+      },
+      "composition": {
+        "doctrineRef": "rf_vdv_plt",
+        "personnel": {
+          "authorized": 22,
+          "tag": "assumption",
+          "source": [
+            "ZVEZDA: ТРК ВС РФ «Звезда», «Десантный взвод», 18.08.2021, https://tvzvezda.ru/news/20218171831-6vrj4.html",
+            "docs/orbat_doctrine.md, раздел 7"
+          ],
+          "note": "Расчёт: 3 отделения по 7 + командир взвода = 22. 21 (3 × 7) — спорно [ZVEZDA]; итог с командиром — допущение. Принято 22 по решению пользователя."
+        },
+        "equipment": [
+          {
+            "id": "bmd",
+            "name": "БМД",
+            "count": 3,
+            "tag": "disputed",
+            "source": [
+              "ZVEZDA: ТРК ВС РФ «Звезда», «Десантный взвод», 18.08.2021, https://tvzvezda.ru/news/20218171831-6vrj4.html",
+              "FM100: US Army FM 100-2-3, 1991, https://archive.org/details/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-1991"
+            ],
+            "note": "Современный штат ВДВ 2014–2022 не найден; 3 отделения — 3 БМД"
+          }
+        ],
+        "scenarioAssumptions": [
+          {
+            "text": "Доставка БМД вертолётным десантом источниками не подтверждена",
+            "tag": "assumption",
+            "source": [
+              "docs/orbat_doctrine.md, раздел 7"
+            ]
+          }
+        ]
+      },
+      "weapons": [
+        {
+          "id": "2a42",
+          "role": "primary",
+          "requiresEquipment": "bmd",
+          "ammo": "ac_30_he",
+          "tag": "assumption",
+          "source": [
+            "data/weapons.json unitWeaponsProposal",
+            "docs/formats_proposal_stage3.md"
+          ],
+          "ammoVsArmor": "ac_30_ap"
+        },
+        {
+          "id": "pkm",
+          "role": "support",
+          "requiresEquipment": null,
+          "ammo": "ball_545",
+          "tag": "assumption",
+          "source": [
+            "data/weapons.json unitWeaponsProposal",
+            "docs/formats_proposal_stage3.md"
+          ]
+        }
+      ],
+      "logistics": {
+        "baseKitKg": 17,
+        "initialWaterLPerSoldier": 1.5,
+        "initialFoodKgPerSoldier": 2,
+        "defaultWeaponIcon": "rifle",
+        "vehicleAmmoPerVehicle": {
+          "bmd": {
+            "2a42": 300,
+            "pkm": 4000
+          }
+        },
+        "tag": "confirmed",
+        "source": [
+          "ГОР",
+          "ОШС16",
+          "formats.md 12.A"
+        ]
+      }
+    },
+    "manpads": {
+      "name": "Отделение ПЗРК",
+      "symbol": "airdefence",
+      "echelon": "squad",
+      "mobility": "foot",
+      "chassis": "foot",
+      "speedKmh": {
+        "march": 4,
+        "marchRoad": 4,
+        "marchOffRoad": 2.4,
+        "combat": 1.6,
+        "covert": 1.2
+      },
+      "speedTags": {
+        "march": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные; https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php"
+        },
+        "marchRoad": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные; https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php"
+        },
+        "marchOffRoad": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные"
+        },
+        "combat": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 4"
+        },
+        "covert": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 4"
+        }
+      },
+      "health": 8,
+      "morale": 7,
+      "ammo": 3,
+      "sight": 22,
+      "range": 35,
+      "legacyMove": 4,
+      "statTags": {
+        "tag": "assumption",
+        "source": "data/units.json (этап 1): health, morale, ammo, sight, range — игровые допущения сценария"
+      },
+      "composition": {
+        "personnel": {
+          "authorized": 6,
+          "tag": "assumption",
+          "source": [
+            "UVMA: Бадюк М. І. та ін., Планування медичного забезпечення…, УВМА, 2020",
+            "docs/orbat_doctrine.md, раздел 7"
+          ],
+          "note": "Допущение (решение пользователя 25.12.2026: задать штатную численность с пометкой «допущение», где нет источника). Состав отделения ПЗРК ВДВ не найден; принято 6 человек (3 расчёта ПЗРК по 2) — допущение. Для сравнения: зенитный ракетный взвод мб ЗСУ — 16 человек, управление + 3 отделения [UVMA]"
+        },
+        "equipment": [
+          {
+            "id": "igla",
+            "name": "ПЗРК",
+            "count": 3,
+            "tag": "assumption",
+            "source": [
+              "UVMA: Бадюк М. І. та ін., Планування медичного забезпечення…, УВМА, 2020",
+              "FM100: US Army FM 100-2-3, 1991, https://archive.org/details/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-1991",
+              "docs/orbat_doctrine.md, раздел 7"
+            ],
+            "note": "По аналогии с украинским зенитным отделением [UVMA]; зенитный взвод батальона ВДВ — 9 ПЗРК [FM100] 1991"
+          }
+        ]
+      },
+      "weapons": [
+        {
+          "id": "ak74",
+          "role": "primary",
+          "requiresEquipment": null,
+          "ammo": "ball_545",
+          "tag": "assumption",
+          "source": [
+            "data/weapons.json unitWeaponsProposal",
+            "docs/formats_proposal_stage3.md"
+          ]
+        },
+        {
+          "id": "igla",
+          "role": "none",
+          "requiresEquipment": null,
+          "ammo": null,
+          "tag": "assumption",
+          "source": [
+            "docs/formats_proposal_stage3.md"
+          ],
+          "note": "ПЗРК по наземным целям не применяется"
+        }
+      ],
+      "logistics": {
+        "baseKitKg": 17,
+        "initialWaterLPerSoldier": 1.5,
+        "initialFoodKgPerSoldier": 2,
+        "defaultWeaponIcon": "manpads",
+        "vehicleAmmoPerVehicle": {},
+        "tag": "disputed",
+        "source": [
+          "formats.md 12.A"
+        ]
+      }
+    },
+    "atgm": {
+      "name": "Противотанковое отделение",
+      "symbol": "antitank",
+      "echelon": "squad",
+      "mobility": "foot",
+      "chassis": "foot",
+      "speedKmh": {
+        "march": 4,
+        "marchRoad": 4,
+        "marchOffRoad": 2.4,
+        "combat": 1.6,
+        "covert": 1.2
+      },
+      "speedTags": {
+        "march": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные; https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php"
+        },
+        "marchRoad": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные; https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php"
+        },
+        "marchOffRoad": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные"
+        },
+        "combat": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 4"
+        },
+        "covert": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 4"
+        }
+      },
+      "health": 8,
+      "morale": 7,
+      "ammo": 4,
+      "sight": 20,
+      "range": 40,
+      "legacyMove": 4,
+      "statTags": {
+        "tag": "assumption",
+        "source": "data/units.json (этап 1): health, morale, ammo, sight, range — игровые допущения сценария"
+      },
+      "composition": {
+        "personnel": {
+          "authorized": 7,
+          "tag": "assumption",
+          "source": [
+            "UVMA: Бадюк М. І. та ін., Планування медичного забезпечення…, УВМА, 2020",
+            "docs/orbat_doctrine.md, раздел 7"
+          ],
+          "note": "Допущение (решение пользователя 25.12.2026: задать штатную численность с пометкой «допущение», где нет источника). Состав отделения ПТРК ВДВ не найден; принято 7 человек по аналогии с противотанковым отделением ЗСУ (7 человек [UVMA]) — допущение"
+        },
+        "equipment": [
+          {
+            "id": "atgm",
+            "name": "ПТРК (тип не установлен)",
+            "count": null,
+            "tag": "assumption",
+            "source": [
+              "docs/orbat_doctrine.md, раздел 7"
+            ],
+            "note": "Тип и число ПТРК отделения ПТРК ВДВ не найдены"
+          }
+        ]
+      },
+      "weapons": [
+        {
+          "id": "fagot",
+          "role": "antiArmor",
+          "requiresEquipment": null,
+          "ammo": "atgm",
+          "tag": "assumption",
+          "source": [
+            "data/weapons.json unitWeaponsProposal",
+            "docs/formats_proposal_stage3.md"
+          ],
+          "note": "Тип ПТРК отделения не установлен"
+        },
+        {
+          "id": "ak74",
+          "role": "primary",
+          "requiresEquipment": null,
+          "ammo": "ball_545",
+          "tag": "assumption",
+          "source": [
+            "data/weapons.json unitWeaponsProposal",
+            "docs/formats_proposal_stage3.md"
+          ]
+        }
+      ],
+      "logistics": {
+        "baseKitKg": 17,
+        "initialWaterLPerSoldier": 1.5,
+        "initialFoodKgPerSoldier": 2,
+        "defaultWeaponIcon": "atgm",
+        "vehicleAmmoPerVehicle": {},
+        "tag": "disputed",
+        "source": [
+          "formats.md 12.A"
+        ]
+      }
+    },
+    "infantry": {
+      "name": "Механизированный взвод (пешком)",
+      "symbol": "infantry",
+      "echelon": "platoon",
+      "mobility": "foot",
+      "chassis": "foot",
+      "speedKmh": {
+        "march": 4,
+        "marchRoad": 4,
+        "marchOffRoad": 2.4,
+        "combat": 1.6,
+        "covert": 1.2
+      },
+      "speedTags": {
+        "march": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные; https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php"
+        },
+        "marchRoad": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные; https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php"
+        },
+        "marchOffRoad": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные"
+        },
+        "combat": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 4"
+        },
+        "covert": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 4"
+        }
+      },
+      "health": 10,
+      "morale": 8,
+      "ammo": 6,
+      "sight": 18,
+      "range": 5,
+      "legacyMove": 4,
+      "statTags": {
+        "tag": "assumption",
+        "source": "data/units.json (этап 1): health, morale, ammo, sight, range — игровые допущения сценария"
+      },
+      "composition": {
+        "doctrineRef": "ua_mech_plt",
+        "personnel": {
+          "authorized": 26,
+          "tag": "assumption",
+          "source": [
+            "UVMA: Бадюк М. І. та ін., Планування медичного забезпечення…, УВМА, 2020",
+            "FYKA: Фука, Захист Вітчизни, 11 клас, 2019, § 32",
+            "решение пользователя 25.12.2026"
+          ],
+          "note": "Пересчёт по решению пользователя (отделение ЗСУ = 8): управление 2 + 3 × 8 = 26. По [UVMA] 29 = 2 + 3 × 9"
+        },
+        "equipment": [
+          {
+            "id": "bmp",
+            "name": "БМП или БТР",
+            "count": 3,
+            "tag": "confirmed",
+            "source": [
+              "UVMA: Бадюк М. І. та ін., Планування медичного забезпечення…, УВМА, 2020"
+            ]
+          }
+        ]
+      },
+      "weapons": [
+        {
+          "id": "ak74",
+          "role": "primary",
+          "requiresEquipment": null,
+          "ammo": "ball_545",
+          "tag": "assumption",
+          "source": [
+            "data/weapons.json unitWeaponsProposal",
+            "docs/formats_proposal_stage3.md"
+          ]
+        },
+        {
+          "id": "pkm",
+          "role": "support",
+          "requiresEquipment": null,
+          "ammo": "ball_545",
+          "tag": "assumption",
+          "source": [
+            "data/weapons.json unitWeaponsProposal",
+            "docs/formats_proposal_stage3.md"
+          ]
+        },
+        {
+          "id": "rpg7_pg7vl",
+          "role": "antiArmor",
+          "requiresEquipment": null,
+          "ammo": "heat_pg7vl",
+          "tag": "assumption",
+          "source": [
+            "data/weapons.json unitWeaponsProposal",
+            "docs/formats_proposal_stage3.md"
+          ]
+        }
+      ],
+      "logistics": {
+        "baseKitKg": 17,
+        "initialWaterLPerSoldier": 1.5,
+        "initialFoodKgPerSoldier": 2,
+        "defaultWeaponIcon": "rifle",
+        "vehicleAmmoPerVehicle": {
+          "bmp": {
+            "2a42": 500,
+            "pkm": 2000
+          }
+        },
+        "tag": "disputed",
+        "source": [
+          "ГОР табл. 1",
+          "formats.md 12.A"
+        ]
+      }
+    },
+    "mortar": {
+      "name": "Миномётный взвод",
+      "symbol": "mortar",
+      "echelon": "platoon",
+      "mobility": "foot",
+      "chassis": "foot",
+      "speedKmh": {
+        "march": 4,
+        "marchRoad": 4,
+        "marchOffRoad": 2.4,
+        "combat": 1.6,
+        "covert": 1.2
+      },
+      "speedTags": {
+        "march": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные; https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php"
+        },
+        "marchRoad": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные; https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php"
+        },
+        "marchOffRoad": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные"
+        },
+        "combat": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 4"
+        },
+        "covert": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 4"
+        }
+      },
+      "health": 7,
+      "morale": 7,
+      "ammo": 8,
+      "sight": 16,
+      "range": 55,
+      "legacyMove": 3,
+      "statTags": {
+        "tag": "assumption",
+        "source": "data/units.json (этап 1): health, morale, ammo, sight, range — игровые допущения сценария"
+      },
+      "composition": {
+        "doctrineRef": "ua_mech_mortar",
+        "personnel": {
+          "authorized": 23,
+          "tag": "assumption",
+          "source": [
+            "UVMA: Бадюк М. І. та ін., Планування медичного забезпечення…, УВМА, 2020",
+            "docs/orbat_doctrine.md, раздел 7"
+          ],
+          "note": "Допущение (решение пользователя 25.12.2026: задать штатную численность с пометкой «допущение», где нет источника). Миномётная батарея — 61 человек: управление 4, взвод управления 12, 2 миномётных взвода [UVMA]; на один миномётный взвод (61 − 4 − 12) / 2 ≈ 22,5, принято 23 человека — допущение"
+        },
+        "equipment": [
+          {
+            "id": "mortar120",
+            "name": "120-мм миномёт",
+            "count": 3,
+            "tag": "confirmed",
+            "source": [
+              "UVMA: Бадюк М. І. та ін., Планування медичного забезпечення…, УВМА, 2020",
+              "решение пользователя 25.12.2026"
+            ]
+          }
+        ]
+      },
+      "weapons": [
+        {
+          "id": "mortar120",
+          "role": "indirect",
+          "requiresEquipment": null,
+          "ammo": "mortar_120",
+          "tag": "confirmed",
+          "source": [
+            "решение пользователя 25.12.2026: миномётный взвод ВСУ — 120-мм миномёты",
+            "data/weapons.json unitWeaponsProposal"
+          ]
+        }
+      ],
+      "logistics": {
+        "baseKitKg": 17,
+        "initialWaterLPerSoldier": 1.5,
+        "initialFoodKgPerSoldier": 2,
+        "defaultWeaponIcon": "cmd",
+        "vehicleAmmoPerVehicle": {},
+        "tag": "disputed",
+        "source": [
+          "formats.md 12.A"
+        ]
+      }
+    },
+    "recon": {
+      "name": "Разведывательное отделение",
+      "symbol": "recon",
+      "echelon": "squad",
+      "mobility": "foot",
+      "chassis": "foot",
+      "speedKmh": {
+        "march": 4,
+        "marchRoad": 4,
+        "marchOffRoad": 2.4,
+        "combat": 1.6,
+        "covert": 1.2
+      },
+      "speedTags": {
+        "march": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные; https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php"
+        },
+        "marchRoad": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные; https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php"
+        },
+        "marchOffRoad": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные"
+        },
+        "combat": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 4"
+        },
+        "covert": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 4"
+        }
+      },
+      "health": 6,
+      "morale": 8,
+      "ammo": 4,
+      "sight": 28,
+      "range": 4,
+      "legacyMove": 5,
+      "statTags": {
+        "tag": "assumption",
+        "source": "data/units.json (этап 1): health, morale, ammo, sight, range — игровые допущения сценария"
+      },
+      "composition": {
+        "doctrineRef": "ua_mech_recon",
+        "personnel": {
+          "authorized": 8,
+          "tag": "assumption",
+          "source": [
+            "UVMA: Бадюк М. І. та ін., Планування медичного забезпечення…, УВМА, 2020",
+            "docs/orbat_doctrine.md, раздел 7"
+          ],
+          "note": "Допущение (решение пользователя 25.12.2026: задать штатную численность с пометкой «допущение», где нет источника). Разведывательный взвод — 22 человека (отделение управления + 2 разведывательных отделения) [UVMA]; численность отделения не дана, принято 8 человек как отделение ЗСУ — допущение"
+        },
+        "equipment": [
+          {
+            "id": "brm",
+            "name": "БРМ",
+            "count": null,
+            "tag": "assumption",
+            "source": [
+              "UVMA: Бадюк М. І. та ін., Планування медичного забезпечення…, УВМА, 2020",
+              "docs/orbat_doctrine.md, раздел 7"
+            ],
+            "note": "Во взводе 1 БРМ и 2 БМП [UVMA]; сколько приходится на одно отделение — неизвестно"
+          },
+          {
+            "id": "bmp",
+            "name": "БМП",
+            "count": null,
+            "tag": "assumption",
+            "source": [
+              "UVMA: Бадюк М. І. та ін., Планування медичного забезпечення…, УВМА, 2020",
+              "docs/orbat_doctrine.md, раздел 7"
+            ],
+            "note": "Во взводе 1 БРМ и 2 БМП [UVMA]; сколько приходится на одно отделение — неизвестно"
+          }
+        ]
+      },
+      "weapons": [
+        {
+          "id": "ak74",
+          "role": "primary",
+          "requiresEquipment": null,
+          "ammo": "ball_545",
+          "tag": "assumption",
+          "source": [
+            "data/weapons.json unitWeaponsProposal",
+            "docs/formats_proposal_stage3.md"
+          ]
+        },
+        {
+          "id": "svd",
+          "role": "primary",
+          "requiresEquipment": null,
+          "ammo": "ball_545",
+          "tag": "assumption",
+          "source": [
+            "data/weapons.json unitWeaponsProposal",
+            "docs/formats_proposal_stage3.md"
+          ]
+        }
+      ],
+      "logistics": {
+        "baseKitKg": 17,
+        "initialWaterLPerSoldier": 1.5,
+        "initialFoodKgPerSoldier": 2,
+        "defaultWeaponIcon": "sniper",
+        "vehicleAmmoPerVehicle": {},
+        "tag": "disputed",
+        "source": [
+          "formats.md 12.A"
+        ]
+      }
+    }
+  },
+  "compositionNote": "composition — доктринальный состав типа (formats.md, раздел 3.6). Типы manpads и atgm используются обеими сторонами; для отрядов ЗСУ состав задан переопределением в scenario.json. authorized: null и count: null — значение в источниках не найдено."
+}

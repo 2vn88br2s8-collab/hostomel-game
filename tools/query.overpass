@@ -1,0 +1,17 @@
+[out:json][timeout:120];
+(
+  way["aeroway"](50.49,30.12,50.64,30.39);
+  relation["aeroway"](50.49,30.12,50.64,30.39);
+  node["place"](50.49,30.12,50.64,30.39);
+  way["highway"~"^(motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link)$"](50.49,30.12,50.64,30.39);
+  way["railway"="rail"](50.49,30.12,50.64,30.39);
+  way["waterway"~"^(river|canal)$"](50.49,30.12,50.64,30.39);
+  way["natural"="water"](50.49,30.12,50.64,30.39);
+  relation["natural"="water"](50.49,30.12,50.64,30.39);
+  way["landuse"~"^(forest|residential|industrial|meadow|farmland)$"](50.49,30.12,50.64,30.39);
+  relation["landuse"~"^(forest|residential|meadow)$"](50.49,30.12,50.64,30.39);
+  way["natural"~"^(wood|wetland|scrub)$"](50.49,30.12,50.64,30.39);
+  relation["natural"~"^(wood|wetland)$"](50.49,30.12,50.64,30.39);
+  way["bridge"]["highway"](50.49,30.12,50.64,30.39);
+);
+out geom tags;

@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#141d2b">
+<title>FragO — Гостомель, 24.02.2022</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23163a66'/%3E%3Crect x='5' y='9' width='22' height='14' fill='%2380e0ff' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M5 9l22 14M27 9L5 23' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 13px/1.35 system-ui, sans-serif; background: #222; }
+  #map { position: absolute; inset: 0; cursor: grab; }
+  #map.drag { cursor: grabbing; }
+  .panel { position: absolute; background: rgba(255,255,255,.92); border: 1px solid #888; border-radius: 6px; padding: 8px 10px; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  #tools { top: 8px; left: 8px; width: 312px; max-height: calc(100% - 16px); overflow-y: auto; box-sizing: border-box; padding: 6px 8px; font-size: 12px; }
+  #tools h1 { font-size: 14px; margin: 0 0 2px; }
+  #tools h3 { font-size: 12px; margin: 5px 0 2px; }
+  #tools button { padding: 1px 6px; font-size: 12px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 4px; }
+  .row2 button { margin: 0; }
+  details.fold { margin-top: 3px; }
+  details.fold summary { cursor: pointer; font-weight: 600; font-size: 12px; }
+  #mapDetails .muted { margin-bottom: 2px; }
+  #tools label { display: block; margin: 2px 0; }
+  #turnLabel { font-weight: 700; font-size: 14px; }
+  #phaseLabel { margin-left: 6px; }
+  #modeLabel { display: block; color: #555; font-size: 12px; }
+  #condLabel { display: block; color: #2a3a55; font-size: 11px; }
+  #observeRow input { width: 52px; font-size: 12px; }
+  #detect { position: static; margin-top: 4px; padding: 3px 5px; background: #f2f4f6; border: 1px solid #bbb; border-radius: 4px; }
+  #detect .exHead { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+  #detect .exHead button { margin: 0; padding: 0 6px; }
+  #detect.collapsed #detectBody { display: none; }
+  #detect:not(.collapsed) + #unitList { max-height: 30px; }
+  #detectBody { font-size: 11.5px; }
+  #detect .exGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6px; }
+  #detect .exGrid .wide { grid-column: 1 / span 2; }
+  #detect .exTitle { margin-bottom: 1px; }
+  #endTurn { font-weight: 600; }
+  #weather { top: 8px; right: 8px; width: 360px; }
+  #weather h2 { font-size: 14px; margin: 0 0 4px; }
+  #weather table { border-collapse: collapse; width: 100%; }
+  #weather td { padding: 2px 4px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  #weather td:first-child { color: #444; width: 40%; }
+  #info { bottom: 28px; left: 328px; max-width: 420px; display: none; }
+  #legend, #flash { pointer-events: none; }
+  /* S2.0-3: разбор движения закреплён в левой панели и сворачивается, карту не закрывает */
+  #explain { position: static; margin-top: 4px; padding: 3px 5px; background: #f6f6f2; border: 1px solid #bbb; border-radius: 4px; box-shadow: none; }
+  #explain .exHead { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+  #explain .exHead button { margin: 0; padding: 0 6px; }
+  #explain.collapsed #explainBody { display: none; }
+  #explainBody { font-size: 11.5px; }
+  #explain .exGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6px; }
+  #explain .exGrid .wide { grid-column: 1 / span 2; }
+  #explain .exGrid b { font-weight: 600; }
+  #unitCard .spd { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6px; margin-top: 2px; }
+  #cardSym { width: 52px; height: 40px; }
+  #explain table { border-collapse: collapse; width: 100%; margin-top: 2px; }
+  #explain td { padding: 1px 4px; border-bottom: 1px solid #e2e2e2; }
+  #explain td:last-child { text-align: right; }
+  #legend { bottom: 28px; right: 8px; display: none; }
+  #legend i { display: inline-block; width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; border: 1px solid #555; }
+  #attr { position: absolute; right: 0; bottom: 0; background: rgba(255,255,255,.85); padding: 2px 6px; font-size: 11px; }
+  #attr a { color: #0645ad; }
+  #status { color: #555; margin-top: 4px; }
+  button { margin: 2px 2px 2px 0; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.active { background: #ffe9a0; border-color: #a08020; }
+  .muted { color: #666; font-size: 11px; }
+  .orders { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 4px; margin-top: 3px; }
+  .orders button { margin: 0; }
+  .orders label { grid-column: 1 / -1; }
+  #unitCard { background: #f6f6f2; border: 1px solid #bbb; padding: 3px 5px; }
+  #cardSym { width: 64px; height: 48px; }
+  #unitCard table { width: 100%; border-collapse: collapse; margin: 3px 0; }
+  #unitCard td { padding: 1px 2px; border-bottom: 1px solid #e0e0e0; }
+  #unitCard td:last-child { text-align: right; }
+  .cardHead { display: flex; gap: 6px; align-items: center; }
+  #unitList { max-height: 72px; overflow-y: auto; margin-top: 3px; }
+  .uRow { padding: 1px 3px; cursor: pointer; }
+  .uRow.sel { background: #ffe9a0; }
+  #turnLog { max-height: 150px; overflow-y: auto; font-size: 12px; }
+  .hint { font-size: 10.5px; color: #555; line-height: 1.3; margin-top: 3px; }
+  #flash { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: rgba(60, 30, 20, 0.92); color: #fff; border: 1px solid #e0a070; padding: 6px 12px; display: none; z-index: 6; }
+  .overlay { position: fixed; inset: 0; background: #12150e; display: none; align-items: center; justify-content: center; z-index: 20; color: #e8e4d0; }
+  .overlay .box { background: #2a3022; border: 2px solid #c8c0a0; padding: 22px 28px; max-width: 640px; text-align: center; }
+  .overlay h2 { margin-top: 0; }
+  .overlay p { font-size: 13px; line-height: 1.5; text-align: left; }
+  .choices { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+  .choices button { font-size: 15px; padding: 10px 16px; background: #3b4430; color: #eee; border: 1px solid #5a6648; }
+  .choices button.rf { border-color: #e06060; }
+  .choices button.zsu { border-color: #60b0e0; }
+  .orders { grid-template-columns: 1fr 1fr; }
+  #contactRow label { margin: 0 3px 0 0; }
+  #contactRow, #prepRow, #fireRow { font-size: 11px; }
+  #fireBreakdown { max-height: none; overflow-y: visible; font-size: 11px; line-height: 1.25; }
+  #fireBreakdown .fbMods { display: inline-block; text-align: right; }
+  #fireBreakdown td { vertical-align: top; }
+  #fireBreakdown .fbModsRow { font-size: 10px; line-height: 1.2; }
+  #fireBreakdown .fbMods { display: inline; text-align: left; }
+  /* при открытом разборе попадания разбор движения скрыт, список отрядов ниже — чтобы кнопки подтверждения были видны без прокрутки */
+  #tools:has(#fireRow[style*="block"]) #explain { display: none; }
+  #tools:has(#fireRow[style*="block"]) #unitList { max-height: 30px; }
+  #fireBreakdown td { padding: 0 2px; }
+  #cardSym { width: 52px; height: 40px; }
+  #contactRow label { white-space: nowrap; }
+  #cardSym { width: 46px; height: 36px; }
+  #tools h3 { display: none; }
+  .orders { grid-template-columns: 1fr 1fr; }
+  .orders button { font-size: 11px; padding: 1px 3px; }
+  #tools { line-height: 1.2; }
+  #unitCard { line-height: 1.2; }
+  .moraleLine { white-space: nowrap; }
+  .v4Box{margin:4px 0;padding:4px 6px;background:rgba(0,0,0,0.035);border:1px solid rgba(0,0,0,0.14);border-radius:4px;font-size:11px;line-height:1.35}
+  .v4Row{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+  .v4Tag{padding:0 4px;border-radius:3px;font-size:10.5px;background:rgba(0,0,0,0.06)}
+  .wOk{color:#15803d;font-weight:600}
+  .wWarn{color:#b45309;font-weight:600}
+  .wOver{color:#b91c1c;font-weight:700}
+  .cWarn{color:#b45309;font-weight:600}
+  .cCrit{color:#b91c1c;font-weight:700}
+  .wIcon{vertical-align:-2px;margin-right:2px}
+  #breakContactRow,#splitRow{display:none;grid-column:1 / -1;padding:4px 6px;background:rgba(0,0,0,0.035);border:1px solid rgba(0,0,0,0.14);border-radius:4px;font-size:11px}
+
+  /* ОВгП (JFS), компактные приказы, журнал причин и AAR */
+  .topbar-tools-row { display:flex; gap:5px; flex-wrap:wrap; margin-top:4px; }
+  .topbar-tools-row button { flex:1 1 auto; font-size:12px; padding:4px 7px; }
+  #btnJfs.active { background:#b91c1c; color:#fff; border-color:#991b1b; }
+  .jfs-panel { background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:7px 8px; margin:6px 0; font-size:12px; }
+  .jfs-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; }
+  .jfs-grid { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+  .jfs-eff-btn { display:flex; justify-content:space-between; align-items:center; padding:5px 7px; font-size:11.5px; border:1px solid #cbd5e1; border-radius:5px; background:#fff; cursor:pointer; text-align:left; }
+  .jfs-eff-btn:hover:not(:disabled) { border-color:#2563eb; background:#eff6ff; }
+  .jfs-eff-btn.active { background:#b91c1c; color:#fff; border-color:#7f1d1d; }
+  .jfs-eff-btn.nonlethal { border-left:3px solid #0284c7; }
+  .jfs-eff-btn.lethal { border-left:3px solid #d97706; }
+  .jfs-eff-btn.heavy { border-left:3px solid #dc2626; }
+  .jfs-eff-cost { font-size:10px; opacity:.8; margin-left:4px; white-space:nowrap; }
+  .jfs-targeting-tip { background:#fef2f2; border:1px solid #fca5a5; color:#7f1d1d; border-radius:5px; padding:5px 7px; margin-top:6px; font-size:11.5px; display:flex; justify-content:space-between; align-items:center; gap:6px; }
+  .jfs-mini-btn { padding:2px 6px; font-size:11px; border:1px solid #cbd5e1; border-radius:4px; background:#fff; cursor:pointer; }
+  .jfs-pending { margin-top:6px; padding-top:5px; border-top:1px dashed #cbd5e1; font-size:11px; }
+  .jfs-pending-row { margin-top:2px; }
+  .jfs-warn-badge { background:#fef3c7; color:#92400e; padding:1px 4px; border-radius:3px; font-weight:600; }
+
+  .more-orders { grid-column:1 / -1; border:1px solid #d4d4d8; border-radius:5px; background:#f8fafc; padding:3px 6px; margin-top:2px; }
+  .more-orders summary { cursor:pointer; font-size:11.5px; font-weight:600; color:#475569; user-select:none; padding:2px 0; }
+  .more-orders-grid { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:5px; }
+
+  .clog-pills { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px; }
+  .clog-pill { padding:2px 7px; font-size:11px; border:1px solid #cbd5e1; border-radius:12px; background:#fff; color:#334155; cursor:pointer; }
+  .clog-pill.active { background:#1e3a8a; color:#fff; border-color:#1e3a8a; }
+  .clog-list { max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; }
+  .clog-turn-head { font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:.03em; margin:2px 0; }
+  .clog-card { border:1px solid #e2e8f0; border-left:3px solid #64748b; border-radius:5px; padding:5px 7px; background:#fff; font-size:11.5px; }
+  .clog-card.sev-warn { border-left-color:#d97706; background:#fffbeb; }
+  .clog-card.sev-crit { border-left-color:#dc2626; background:#fef2f2; }
+  .clog-title { font-weight:700; color:#0f172a; }
+  .clog-summary { color:#334155; margin-top:2px; }
+  .clog-why { margin-top:4px; font-size:11px; color:#475569; }
+  .clog-why summary { cursor:pointer; font-weight:600; color:#1d4ed8; }
+  .clog-why ul { margin:3px 0 0 16px; padding:0; }
+  .clog-why li { margin-bottom:2px; }
+
+  .aar-sides-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+  @media (max-width: 680px) { .aar-sides-row { grid-template-columns:1fr; } }
+  .aar-side-card { border:1px solid #cbd5e1; border-radius:8px; padding:10px; background:#f8fafc; }
+  .aar-side-card.own { border-top:3px solid #1d4ed8; }
+  .aar-side-card.enemy { border-top:3px solid #b91c1c; }
+  .aar-side-card h4 { margin:0 0 8px 0; font-size:13px; }
+  .aar-stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:12px; }
+  .aar-k { display:block; font-size:10.5px; color:#64748b; }
+  .aar-section { margin-bottom:12px; }
+  .aar-section h5 { margin:0 0 6px 0; font-size:12.5px; color:#1e293b; }
+  .aar-chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .aar-chip { background:#e2e8f0; color:#0f172a; border-radius:12px; padding:3px 9px; font-size:11.5px; }
+  .aar-tp-list { margin:0; padding-left:18px; font-size:12px; }
+  .aar-tp-list li { margin-bottom:4px; }
+  .aar-table { width:100%; border-collapse:collapse; font-size:11.5px; }
+  .aar-table th, .aar-table td { border-bottom:1px solid #e2e8f0; padding:4px 6px; text-align:left; }
+  .aar-table th { background:#f1f5f9; font-weight:700; }
+  .aar-foot { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:10px; padding-top:8px; border-top:1px solid #e2e8f0; }
+</style>
+<link rel="stylesheet" href="ui/menu.css">
+<link rel="stylesheet" href="ui/campaign_mdmp.css">
+</head>
+<body>
+<canvas id="map"></canvas>
+
+<div id="mobileTopbar" role="banner">
+  <button id="mToMenu" type="button" aria-label="Открыть меню">Меню</button>
+  <div class="m-info">
+    <span id="mTurnLabel">FragO — Гостомель</span>
+    <span id="mSideLabel">Выбор стороны</span>
+  </div>
+  <button id="mEndTurn" type="button" disabled>Конец хода</button>
+</div>
+
+<div id="mobileMapControls" aria-label="Управление картой">
+  <button id="mZoomIn" type="button" title="Приблизить">+</button>
+  <button id="mZoomOut" type="button" title="Отдалить">−</button>
+  <button id="mCenter" type="button" title="Центрировать на отряде / ВПП" aria-label="Центрировать"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+  <button id="mWeatherToggle" type="button" title="Погода VWTF" aria-label="Погода"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></button>
+</div>
+
+<div class="panel" id="tools">
+  <div id="sheetHandle" role="button" tabindex="0" aria-label="Открыть или свернуть панель отряда">
+    <span class="pill" aria-hidden="true"></span>
+    <span id="sheetUnitTitle">Отряд не выбран · коснитесь знака</span>
+    <button id="sheetToggleBtn" type="button">▲ Приказы</button>
+  </div>
+  <h1>FragO — Гостомель, 24.02.2022</h1>
+  <div class="desktop-topbar-row"><span id="turnLabel">Ход —</span><span id="phaseLabel"></span><span id="modeLabel"></span><span id="condLabel"></span></div>
+  <div class="desktop-topbar-row">
+    <button id="endTurn" disabled>Завершить планирование</button>
+    <button id="toMenu">Меню</button>
+    <button id="btnCampaignReport" style="display:none" title="Завершить бой и доложить в штаб кампании">Доклад в штаб</button>
+  </div>
+  <div class="topbar-tools-row">
+    <button id="btnJfs" type="button" title="Объединённая огневая поддержка (ОВгП)">ОВгП: 2/2</button>
+    <button id="btnCausalLog" type="button" title="Открыть журнал причин боя">Журнал</button>
+    <button id="btnAar" type="button" title="Статистика и разбор боя (AAR)">Итоги / AAR</button>
+  </div>
+  <div id="mdmpBattleBanner"></div>
+  <div id="jfsPanel" class="jfs-panel" style="display:none"></div>
+  <h3>Отряд</h3>
+  <div id="unitCard"><i>Отряд не выбран.</i></div>
+  <div class="orders">
+    <button id="btnMove" disabled>Движение</button>
+    <button id="btnCovert" disabled>Скрытное движение</button>
+    <button id="btnHold" disabled title="Держать: отряд остаётся на месте">Удерживать</button>
+    <button id="btnObserve" disabled>Наблюдение</button>
+    <button id="btnFire" disabled>Огонь</button>
+    <button id="btnFirePrep" disabled>Огонь по условию</button>
+    <button id="btnBreakContact" disabled title="Управляемый отход перекатами с прикрытием огнём">Разрыв контакта</button>
+    <button id="btnCancel" disabled>Отменить приказ</button>
+    <details id="moreOrdersDetails" class="more-orders">
+      <summary>Ещё приказы ▾</summary>
+      <div class="more-orders-grid">
+        <button id="btnRest" disabled title="Отдых на месте (−3 усталости)">Отдых</button>
+        <button id="btnSleep" disabled title="Сон на месте (−6 усталости, −10/ч нехватки сна)">Сон</button>
+        <button id="btnSplit" disabled title="Разделить отряд на подгруппы или отдельных бойцов (0 ходов)">Разделить</button>
+        <button id="btnMerge" disabled title="Объединить части одного отряда в этом гексе (0 ходов)">Объединить</button>
+      </div>
+    </details>
+    <div id="contactRow" style="display:none;grid-column:1 / -1">При контакте:
+      <label style="display:inline"><input type="radio" name="onContact" value="continue" checked> продолжать</label>
+      <label style="display:inline"><input type="radio" name="onContact" value="halt"> встать</label>
+      <label style="display:inline"><input type="radio" name="onContact" value="withdraw"> отойти</label>
+      <span id="withdrawToLabel" class="muted"></span> <label id="combatRow" style="display:none;margin-left:6px"><input type="checkbox" id="combatRoad"> Боевой режим на дороге</label>
+    </div>
+    <div id="fireRow" style="display:none;grid-column:1 / -1">
+      <div id="fireBreakdown"></div>
+      <button id="btnFireConfirm" disabled>Подтвердить огонь</button>
+      <button id="btnFireDiscard">Отказаться</button>
+    </div>
+    <div id="prepRow" style="display:none;grid-column:1 / -1">
+      Ширина сектора, ° <input type="number" id="prepWidth" min="1" max="360" step="5" value="60" style="width:48px">
+      Дальность, клеток <input type="number" id="prepRange" min="1" max="160" step="1" placeholder="по щелчку" style="width:56px">
+      <div class="muted">Щелчок по карте задаёт направление сектора; дальность — расстояние до клетки, если не указана.</div>
+      <div id="prepStatus" class="muted"></div>
+      <button id="btnPrepCancel" disabled>Отменить огонь по условию</button>
+    </div>
+    <label id="observeRow" style="display:none">Ширина сектора наблюдения, ° <input type="number" id="observeWidth" min="1" max="360" step="5" placeholder="60"> <span class="muted">пусто — 60° по умолчанию; щелчок по карте задаёт направление</span></label>
+    <div id="breakContactRow">
+      <div class="muted">Щёлкните гекс отхода на карте (скорость ×0,75, попадание по отходящему ×0,7, огонь на подавление).</div>
+      <label style="display:inline-block;margin-top:3px">Прикрытие (≤300 м): <select id="bcCoverSelect"><option value="">своим огнём</option></select></label>
+    </div>
+    <div id="splitRow">
+      <div class="v4Row">
+        <button id="btnSplitHalf" type="button">Пополам (2 подгр.)</button>
+        <select id="splitIconSelect">
+          <option value="rifle">Стрелок (АК)</option>
+          <option value="mg">Пулемётчик (ПКМ)</option>
+          <option value="rpg">Гранатомётчик (РПГ)</option>
+          <option value="sniper">Снайпер (СВД)</option>
+          <option value="atgm">ПТРК</option>
+          <option value="manpads">ПЗРК</option>
+          <option value="gl">Гранатомёт (АГС)</option>
+          <option value="medic">Медик</option>
+          <option value="cmd">Командир</option>
+        </select>
+        <button id="btnSplitSingle" type="button">Выделить бойца</button>
+      </div>
+    </div>
+    
+  </div>
+  <div id="explain">
+    <div class="exHead"><span>Разбор движения</span><button id="explainToggle" title="Свернуть">▾</button></div>
+    <div id="explainBody"><span class="muted">Выберите свой отряд и наведите курсор на клетку.</span></div>
+  </div>
+  <div id="detect" class="collapsed">
+    <div class="exHead"><span>Разбор обнаружения</span><button id="detectToggle" title="Развернуть">▸</button></div>
+    <div id="detectBody"><span class="muted">Выберите свой отряд и щёлкните по обнаруженному противнику.</span></div>
+  </div>
+  <div id="unitList"></div>
+  <details class="fold" id="hintDetails"><summary>Подсказка</summary>
+  <div class="hint">
+    Щелчок по своему знаку — выбрать отряд. Щелчок по клетке — отдать приказ движения.<br>
+    Затемнённые клетки сторона не видит. Бледный знак с «−N ход» — потерянный контакт.<br>
+    Щелчок по обнаруженному противнику при выбранном своём отряде — разбор обнаружения.<br>
+    Shift + щелчок — добавить точку маршрута. Правая кнопка — отменить приказ, Esc — снять выбор.<br>
+    Карта: перетаскивание, колесо — масштаб.
+  </div>
+  </details>
+  <details class="fold" id="logDetails"><summary>Журнал</summary>
+  <div id="turnLog"></div>
+  </details>
+  <details class="fold" id="saveDetails"><summary>Сохранение</summary>
+  <div>
+    <button id="saveLocal">Сохранить в браузере</button><button id="loadLocal">Загрузить из браузера</button><br>
+    <button id="saveExport">Экспорт в файл</button><button id="loadImport">Импорт из файла</button>
+    <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+  </div>
+  </details>
+  <details class="fold" id="mapDetails"><summary>Карта</summary>
+  <div class="muted">Карта OpenTopoMap, скрытая сетка 100 м. Этап 1 на пиксельной карте: <a href="index_stage1.html">index_stage1.html</a>.</div>
+  <label><input type="checkbox" id="grid" checked> Сетка 100 м</label>
+  <label><input type="checkbox" id="debug"> Отладка проходимости для техники</label>
+  <label><input type="checkbox" id="units" checked> Знаки отрядов (приказ № 140)</label>
+  <div>
+    <button id="zin">+</button><button id="zout">−</button>
+    <button id="airport">Аэродром</button><button id="hostomel">Гостомель</button><button id="bucha">Буча</button><button id="all">Вся карта</button>
+  </div>
+  <div id="status">Загрузка…</div>
+  </details>
+</div>
+
+<div class="panel" id="weather">
+  <h2>Погода VWTF</h2>
+  <div class="muted">Видимость · Ветер · Температура · Туман</div>
+  <div>Ход <button id="wprev">‹</button><b id="wturn">1</b><button id="wnext">›</button> <span id="wtime"></span></div>
+  <table id="wtable"></table>
+  <div class="muted" id="wsrc"></div>
+</div>
+
+<div class="panel" id="info"></div>
+<div id="flash"></div>
+<div class="panel" id="legend">
+  <div><i style="background:rgba(40,160,60,.45)"></i>мощёная дорога, ВПП или мост: марш ×1,0</div>
+  <div><i style="background:rgba(150,110,50,.55)"></i>грунтовка (марш по дороге, множитель по состоянию грунта)</div>
+  <div><i style="background:rgba(190,170,90,.55)"></i>гравий/уплотнённая дорога</div>
+  <div><i style="background:rgba(230,200,40,.45)"></i>вне дорог, техника проходит без замедления</div>
+  <div class="muted" id="legendGround"></div>
+  <div><i style="background:rgba(240,130,20,.55)"></i>вне дорог, техника замедлена</div>
+  <div><i style="background:rgba(200,30,30,.55)"></i>непроходимо для техники</div>
+</div>
+
+<div id="attr">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Map style © <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)</div>
+
+<div class="overlay staff-board-overlay" id="menu" role="dialog" aria-label="Штабная доска FragO">
+  <div class="staff-board">
+    <div class="staff-ruler" aria-hidden="true">
+      <span>1:25 000</span>
+      <span>NATO · НАКАЗ 140</span>
+      <span>100m HEX</span>
+    </div>
+
+    <!-- Левая колонка: планшеты операции и инструментов -->
+    <div class="board-col">
+      <section class="clipboard">
+        <div class="clip-metal" aria-hidden="true"></div>
+        <div class="clip-paper">
+          <div class="clip-tag">Бойовий наказ · Операція</div>
+          <h3>Гостомель, 24.02.2022</h3>
+          <p>Выберите сторону для старта нового боя или вернитесь к текущей партии.</p>
+          <div class="clip-actions">
+            <button id="menuResume" class="board-btn resume" type="button" style="display:none">▶ Вернуться в бой</button>
+            <button id="menuLoad" class="board-btn" type="button" style="display:none">↻ Продолжить сохранённый бой</button>
+            <div class="side-row">
+              <button data-mode="rf" class="board-btn rf" type="button">РФ (атака)</button>
+              <button data-mode="zsu" class="board-btn zsu" type="button">ЗСУ (оборона)</button>
+            </div>
+            <button data-mode="hotseat" class="board-btn" type="button">Вдвоём на одном устройстве</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="clipboard">
+        <div class="clip-metal" aria-hidden="true"></div>
+        <div class="clip-paper">
+          <div class="clip-tag">ОШС · Тактичні знаки</div>
+          <h3>Инструменты штаба</h3>
+          <p>Соберите произвольный батальон поверх стартовых пресетов ОШС или настройте знаки по Наказу № 140.</p>
+          <div class="clip-actions">
+            <button id="openUnitEditor" class="board-btn" type="button">Редактор батальона (ОШС)</button>
+            <button id="openSymbolBuilder" class="board-btn" type="button">Конструктор значков (Наказ № 140)</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Центр: ламинированная оперативная карта под плёнкой -->
+    <main class="map-sheet">
+      <span class="map-pin tl" aria-hidden="true"></span>
+      <span class="map-pin tr" aria-hidden="true"></span>
+      <span class="map-pin bl" aria-hidden="true"></span>
+      <span class="map-pin br" aria-hidden="true"></span>
+      <div class="frago-stencil">
+        <h1>FragO</h1>
+        <span class="frago-stamp">Оперативна карта · ВПП Гостомель</span>
+      </div>
+      <div class="tactical-preview" aria-hidden="true">
+        <svg viewBox="0 0 420 170" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="hexGrid" width="24" height="21" patternUnits="userSpaceOnUse">
+              <path d="M6 0 L18 0 L24 10.5 L18 21 L6 21 L0 10.5 Z" fill="none" stroke="#8a7e64" stroke-opacity="0.28" stroke-width="0.7"/>
+            </pattern>
+          </defs>
+          <rect width="420" height="170" fill="#e6dfc9"/>
+          <rect width="420" height="170" fill="url(#hexGrid)"/>
+          <!-- Лесные массивы и р. Ирпень -->
+          <path d="M0 30 Q65 18 110 48 T215 35 L215 0 L0 0 Z" fill="#b7c89c" opacity="0.65"/>
+          <path d="M295 170 Q335 125 420 108 L420 170 Z" fill="#b7c89c" opacity="0.55"/>
+          <path d="M325 0 C310 55 348 110 315 170" fill="none" stroke="#6aa3c8" stroke-width="7" opacity="0.75"/>
+          <!-- Взлётно-посадочная полоса Антонов -->
+          <g transform="translate(135,84) rotate(-24)">
+            <rect x="-58" y="-8" width="142" height="16" rx="2" fill="#6b7280" stroke="#374151" stroke-width="1.2"/>
+            <line x1="-50" y1="0" x2="76" y2="0" stroke="#f8fafc" stroke-width="1.2" stroke-dasharray="8 6"/>
+          </g>
+          <!-- Тактические стрелки и маркеры -->
+          <path d="M55 48 Q112 52 152 72" fill="none" stroke="#b91c1c" stroke-width="2.5" stroke-dasharray="5 3"/>
+          <polygon points="156,74 146,67 148,77" fill="#b91c1c"/>
+          <path d="M342 128 Q285 120 232 98" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+          <polygon points="227,96 237,104 235,93" fill="#1d4ed8"/>
+          <!-- Знаки подразделений -->
+          <polygon points="74,40 88,52 74,64 60,52" fill="#ff8080" stroke="#111" stroke-width="1.4"/>
+          <line x1="67" y1="47" x2="81" y2="57" stroke="#111" stroke-width="1.1"/>
+          <line x1="81" y1="47" x2="67" y2="57" stroke="#111" stroke-width="1.1"/>
+          <rect x="282" y="106" width="28" height="18" fill="#80e0ff" stroke="#111" stroke-width="1.4"/>
+          <line x1="282" y1="106" x2="310" y2="124" stroke="#111" stroke-width="1.1"/>
+          <line x1="310" y1="106" x2="282" y2="124" stroke="#111" stroke-width="1.1"/>
+          <text x="168" y="60" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#1f2937">АЕРОДРОМ АНТОНОВ (ВПП)</text>
+          <text x="332" y="28" font-family="system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#1e40af">р. Ірпінь</text>
+          <text x="18" y="156" font-family="system-ui, sans-serif" font-size="9.5" fill="#4b5563">24.02.2022 · 11:00 · Погода VWTF · Гекс 100 м</text>
+        </svg>
+      </div>
+      <div class="op-meta">
+        <div><span>Сетка</span><b>Гексы 100 м</b></div>
+        <div><span>Темп боя</span><b>33 хода · 12 мин</b></div>
+        <div><span>Знаки</span><b>Наказ № 140</b></div>
+      </div>
+      <p class="brief">
+        Атакующие (РФ, красные) — десант у взлётной полосы. Оборона (ЗСУ, синие). Победа атакующих — удержать ВПП к концу 33-го хода. Учтены туман войны, погода VWTF, боекомплект, вес груза, 5 шкал состояния бойцов, управляемый разрыв контакта и деление отрядов.
+      </p>
+      <button id="menuQuickStart" class="board-btn primary" type="button">Начать бой: Гостомель (24.02.2022)</button>
+    </main>
+
+    <!-- Правая колонка: правила, кампания/МДМП, маркеры -->
+    <div class="board-col">
+      <section class="clipboard">
+        <div class="clip-metal" aria-hidden="true"></div>
+        <div class="clip-paper">
+          <div class="clip-tag">Обмеження · Управління</div>
+          <h3>Правила и управление</h3>
+          <p>Справка по гексам, ходам, логистике, состоянию, разрыву контакта, делению отрядов и жестам на сенсорном экране.</p>
+          <div class="clip-actions">
+            <button id="openRulesModal" class="board-btn" type="button">Правила и управление</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="clipboard" aria-label="Кампания и МДМП">
+        <div class="clip-metal" aria-hidden="true"></div>
+        <div class="clip-paper">
+          <div class="clip-tag">Уровни 1 и 2 · ЛБЗ и MDMP</div>
+          <h3>Кампания и планирование</h3>
+          <p>Историческая ЛБЗ марта 2022 (Житомирская, Киевская, Черниговская обл.), доверие 0–100, очки победы и предбоевой MDMP батальона.</p>
+          <div class="clip-actions">
+            <button id="openCampaignBtn" class="board-btn primary" type="button">Кампания / ЛБЗ (Уровень 1)</button>
+            <button id="openMdmpBtn" class="board-btn" type="button">Планирование / MDMP (Уровень 2)</button>
+            <button id="openPlanningRefBtn" class="board-btn" type="button">Справочник (MDMP / TLP / METT-TC)</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="desk-markers" aria-hidden="true">
+        <div class="grease-marker blue"></div>
+        <div class="grease-marker red"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Полноэкранный оверлей для Редактора батальона и Конструктора значков -->
+<div class="tool-modal" id="toolModal" aria-hidden="true">
+  <div class="tool-modal-bar">
+    <button id="toolModalBack" type="button">← Назад в FragO</button>
+    <span class="tool-modal-title" id="toolModalTitle">Инструмент</span>
+    <a class="tool-modal-ext" id="toolModalExt" href="#" target="_blank" rel="noopener">Новая вкладка ↗</a>
+  </div>
+  <iframe id="toolModalFrame" title="Инструмент FragO"></iframe>
+</div>
+
+<!-- Модальная памятка правил и управления -->
+<div class="rules-modal" id="rulesModal" aria-hidden="true" role="dialog" aria-label="Правила и управление FragO">
+  <div class="rules-box">
+    <h2>Правила и управление — FragO</h2>
+    <div class="rules-grid">
+      <div><b>Гексы и ходы</b>Карта OpenTopoMap с гексагональной сеткой 100 м (odd-q). Один ход = 12 минут. Одновременное выполнение приказов с учётом тумана войны и погоды VWTF.</div>
+      <div><b>Снабжение и вес</b>Учитываются БК по каждому оружию (при 0 БК огонь невозможен), топливо и десант техники, вода, еда и носимый вес (≤20 кг без штрафа, 20–50 кг штраф, &gt;50 кг — блок движения).</div>
+      <div><b>Состояние бойцов</b>5 шкал (0–100): усталость, нехватка сна, замерзание, обезвоживание, голод. Пороги штрафов на 50 и 80. Доступны приказы «Отдых» и «Сон».</div>
+      <div><b>Разрыв контакта</b>Управляемый отход перекатами к гексу с укрытием (скорость ×0,75, попадание по отходящему ×0,7) с одновременным огнём на подавление (своим или соседнего отряда).</div>
+      <div><b>Деление и объединение</b>Отряд можно делить на подгруппы и отдельных бойцов со значками вооружения (0 ходов) и объединять обратно в одном гексе.</div>
+      <div><b>Управление (ПК и Touch)</b>ПК: клик — выбор/приказ, Shift+клик — точка маршрута, перетаскивание и колесо — карта. Touch: 1 палец — панорамирование, 2 пальца — зум щипком, короткий тап — выбор/приказ, нижняя шторка — карточка и приказы.</div>
+    </div>
+    <div class="rules-foot">
+      <button id="rulesModalClose" class="board-btn primary" type="button" style="width:auto;min-width:130px">Понятно</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="handover">
+  <div class="box">
+    <h2>Передача хода</h2>
+    <p id="handoverText"></p>
+    <div class="choices"><button id="handoverNext">Продолжить</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="result">
+  <div class="box">
+    <h2>Итог боя</h2>
+    <p id="resultText"></p>
+    <div class="choices"><button id="btnResultAar" type="button">Итоги / AAR</button><button id="again">В меню</button></div>
+  </div>
+</div>
+
+
+<!-- Уровень 1: Кампания / ЛБЗ -->
+<div class="stage-overlay" id="campaignScreen" aria-hidden="true"></div>
+
+<!-- Уровень 2: Батальонный MDMP -->
+<div class="stage-overlay" id="mdmpScreen" aria-hidden="true"></div>
+
+<!-- Справочник планирования (MDMP / TLP / METT-TC) -->
+<div class="modal-backdrop" id="planningRefModal" aria-hidden="true" role="dialog" aria-label="Справочник планирования"></div>
+
+<!-- Доклад в штаб после боя -->
+<div class="modal-backdrop" id="campaignReportModal" aria-hidden="true" role="dialog" aria-label="Доклад в старший штаб"></div>
+
+<!-- Статистика после боя (AAR) -->
+<div class="modal-backdrop" id="aarModal" aria-hidden="true" role="dialog" aria-label="Разбор боя (AAR)"></div>
+
+<script src="ui/symbols.js"></script>
+<script type="module" src="ui/app.js"></script>
+</body>
+</html>

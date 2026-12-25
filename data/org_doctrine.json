@@ -1,0 +1,1533 @@
+{
+  "schema": "hostomel-org-doctrine-v0-draft",
+  "status": "draft",
+  "note": "Черновик исследования доктринального состава. Не используется движком и интерфейсом. Официальные штаты не публикуются; числа в основном из вторичных источников. Подробности и расхождения — docs/orbat_doctrine.md.",
+  "tags": [
+    "подтверждено",
+    "спорно",
+    "допущение"
+  ],
+  "generatedBy": "data/gen/build_org_doctrine.py",
+  "sides": [
+    {
+      "side": "rf",
+      "name": "РФ",
+      "branches": [
+        {
+          "id": "rf_mr",
+          "side": "rf",
+          "branch": "motor_rifle",
+          "level": "brigade",
+          "levelName": "бригада",
+          "echelonMark": "X",
+          "name": "Мотострелковые войска РФ",
+          "children": [
+            {
+              "id": "rf_mr_sq_bmp",
+              "side": "rf",
+              "branch": "motor_rifle",
+              "level": "squad",
+              "levelName": "отделение",
+              "echelonMark": "одна точка",
+              "name": "Мотострелковое отделение на БМП",
+              "composition": [
+                "командир отделения",
+                "наводчик-оператор",
+                "механик-водитель",
+                "старший стрелок",
+                "стрелок",
+                "пулемётчик",
+                "гранатомётчик",
+                "помощник гранатомётчика"
+              ],
+              "personnel": {
+                "value": 8,
+                "tag": "спорно",
+                "source": [
+                  "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                ],
+                "note": "схема: ≈ 8; текст: 7–9"
+              },
+              "equipment": [
+                {
+                  "item": "БМП-2/БМП-3",
+                  "count": 1,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                  ]
+                }
+              ],
+              "source": [
+                "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "rf_mr_sq_btr",
+              "side": "rf",
+              "branch": "motor_rifle",
+              "level": "squad",
+              "levelName": "отделение",
+              "echelonMark": "одна точка",
+              "name": "Мотострелковое отделение на БТР",
+              "composition": [
+                "как на БМП, плюс снайпер"
+              ],
+              "personnel": {
+                "value": "8–9",
+                "tag": "подтверждено",
+                "source": [
+                  "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                ]
+              },
+              "equipment": [
+                {
+                  "item": "БТР-80/БТР-82А/МТ-ЛБ",
+                  "count": 1,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                  ]
+                }
+              ],
+              "source": [
+                "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "rf_mr_plt_bmp",
+              "side": "rf",
+              "branch": "motor_rifle",
+              "level": "platoon",
+              "levelName": "взвод",
+              "echelonMark": "три точки",
+              "name": "Мотострелковый взвод на БМП",
+              "composition": [
+                "управление взвода",
+                "3 отделения"
+              ],
+              "personnel": {
+                "value": "30–32",
+                "tag": "спорно",
+                "source": [
+                  "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                ],
+                "note": "схема ≈ 30, текст 32"
+              },
+              "equipment": [
+                {
+                  "item": "БМП",
+                  "count": 3,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                  ]
+                }
+              ],
+              "source": [
+                "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+              ],
+              "tag": "спорно"
+            },
+            {
+              "id": "rf_mr_plt_btr",
+              "side": "rf",
+              "branch": "motor_rifle",
+              "level": "platoon",
+              "levelName": "взвод",
+              "echelonMark": "три точки",
+              "name": "Мотострелковый взвод на БТР",
+              "composition": [
+                "управление взвода",
+                "3 отделения"
+              ],
+              "personnel": {
+                "value": 32,
+                "tag": "подтверждено",
+                "source": [
+                  "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                ]
+              },
+              "equipment": [
+                {
+                  "item": "БТР",
+                  "count": 3,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                  ]
+                }
+              ],
+              "source": [
+                "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "rf_mr_co_bmp",
+              "side": "rf",
+              "branch": "motor_rifle",
+              "level": "company",
+              "levelName": "рота/батарея",
+              "echelonMark": "одна черта",
+              "name": "Мотострелковая рота на БМП",
+              "composition": [
+                "управление роты",
+                "3 взвода"
+              ],
+              "personnel": {
+                "value": 101,
+                "tag": "подтверждено",
+                "source": [
+                  "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                ],
+                "note": "≈ 101"
+              },
+              "equipment": [
+                {
+                  "item": "БМП",
+                  "count": 11,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                  ]
+                }
+              ],
+              "source": [
+                "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "rf_mr_co_btr",
+              "side": "rf",
+              "branch": "motor_rifle",
+              "level": "company",
+              "levelName": "рота/батарея",
+              "echelonMark": "одна черта",
+              "name": "Мотострелковая рота на БТР",
+              "composition": [
+                "управление роты",
+                "3 взвода",
+                "возможно дополнительное противотанковое отделение"
+              ],
+              "personnel": {
+                "value": 113,
+                "tag": "подтверждено",
+                "source": [
+                  "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                ],
+                "note": "≈ 113"
+              },
+              "equipment": [
+                {
+                  "item": "БТР",
+                  "count": 10,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                  ]
+                }
+              ],
+              "source": [
+                "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war",
+                "US Army ATP 7-100.1 Russian Tactics, 29.02.2024. https://archive.org/details/atp-7-100.1-russian-tactics-2024"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "rf_mr_bn_bmp",
+              "side": "rf",
+              "branch": "motor_rifle",
+              "level": "battalion",
+              "levelName": "батальон/дивизион",
+              "echelonMark": "две черты",
+              "name": "Мотострелковый батальон на БМП",
+              "composition": [
+                "управление",
+                "3 мотострелковые роты",
+                "миномётная батарея",
+                "гранатомётный взвод (6 АГС-17)",
+                "взвод связи",
+                "медицинский взвод",
+                "взвод обеспечения"
+              ],
+              "personnel": {
+                "value": 461,
+                "tag": "подтверждено",
+                "source": [
+                  "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                ],
+                "note": "≈ 461"
+              },
+              "equipment": [
+                {
+                  "item": "БМП-2/БМП-3",
+                  "count": 37,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                  ]
+                }
+              ],
+              "source": [
+                "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+              ],
+              "tag": "подтверждено",
+              "note": "противотанкового взвода нет"
+            },
+            {
+              "id": "rf_mr_bn_btr",
+              "side": "rf",
+              "branch": "motor_rifle",
+              "level": "battalion",
+              "levelName": "батальон/дивизион",
+              "echelonMark": "две черты",
+              "name": "Мотострелковый батальон на БТР",
+              "composition": [
+                "управление",
+                "3 мотострелковые роты",
+                "миномётная батарея",
+                "гранатомётный взвод",
+                "противотанковый взвод (ПТРК «Метис»)",
+                "взвод связи",
+                "медицинский взвод",
+                "взвод обеспечения"
+              ],
+              "personnel": {
+                "value": 539,
+                "tag": "подтверждено",
+                "source": [
+                  "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                ],
+                "note": "≈ 539"
+              },
+              "equipment": [
+                {
+                  "item": "БТР-80/БТР-82А/МТ-ЛБ",
+                  "count": 44,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                  ]
+                }
+              ],
+              "source": [
+                "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "rf_mr_regt",
+              "side": "rf",
+              "branch": "motor_rifle",
+              "level": "regiment",
+              "levelName": "полк",
+              "echelonMark": "три черты",
+              "name": "Мотострелковый полк",
+              "composition": [
+                "3 мотострелковых батальона",
+                "1 танковый батальон",
+                "артиллерия, ПВО и подразделения обеспечения"
+              ],
+              "personnel": {
+                "value": 2000,
+                "tag": "подтверждено",
+                "source": [
+                  "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                ],
+                "note": "отдельный мотострелковый полк, ≈ 2 000"
+              },
+              "source": [
+                "US Army ATP 7-100.1 Russian Tactics, 29.02.2024. https://archive.org/details/atp-7-100.1-russian-tactics-2024",
+                "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "rf_mr_bde",
+              "side": "rf",
+              "branch": "motor_rifle",
+              "level": "brigade",
+              "levelName": "бригада",
+              "echelonMark": "X",
+              "name": "Отдельная мотострелковая бригада",
+              "composition": [
+                "3 мотострелковых батальона",
+                "танковый батальон",
+                "самоходные артиллерийские дивизионы",
+                "реактивный дивизион",
+                "противотанковый дивизион",
+                "дивизионы ПВО",
+                "разведывательный батальон",
+                "инженерный батальон",
+                "батальон связи",
+                "рота РЭБ",
+                "снайперская рота",
+                "подразделения МТО"
+              ],
+              "personnel": {
+                "value": "3000–4500",
+                "tag": "подтверждено",
+                "source": [
+                  "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                ]
+              },
+              "source": [
+                "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war",
+                "US Army ATP 7-100.1 Russian Tactics, 29.02.2024. https://archive.org/details/atp-7-100.1-russian-tactics-2024",
+                "GlobalSecurity.org, Separate Motorized Rifle Brigade [OMSBr]"
+              ],
+              "tag": "подтверждено",
+              "note": "число артиллерийских дивизионов: два по RWW/GS-OMSBR, один по ATP 3-55 — спорно"
+            },
+            {
+              "id": "rf_mr_div",
+              "side": "rf",
+              "branch": "motor_rifle",
+              "level": "division",
+              "levelName": "дивизия",
+              "echelonMark": "XX",
+              "name": "Мотострелковая дивизия",
+              "composition": [
+                "3 мотострелковых полка",
+                "танковый полк",
+                "артиллерийский полк",
+                "полк ПВО"
+              ],
+              "personnel": {
+                "value": 8500,
+                "tag": "подтверждено",
+                "source": [
+                  "US Army ATP 7-100.1 Russian Tactics, 29.02.2024. https://archive.org/details/atp-7-100.1-russian-tactics-2024"
+                ],
+                "note": "≈ 8 500"
+              },
+              "source": [
+                "US Army ATP 7-100.1 Russian Tactics, 29.02.2024. https://archive.org/details/atp-7-100.1-russian-tactics-2024",
+                "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+              ],
+              "tag": "подтверждено"
+            }
+          ]
+        },
+        {
+          "id": "rf_tank",
+          "side": "rf",
+          "branch": "tank",
+          "level": "brigade",
+          "levelName": "бригада",
+          "echelonMark": "X",
+          "name": "Танковые войска РФ",
+          "children": [
+            {
+              "id": "rf_tk_crew",
+              "side": "rf",
+              "branch": "tank",
+              "level": "crew",
+              "levelName": "экипаж/расчёт",
+              "echelonMark": "одна точка",
+              "name": "Экипаж танка",
+              "composition": [
+                "командир",
+                "наводчик",
+                "механик-водитель"
+              ],
+              "personnel": {
+                "value": 3,
+                "tag": "подтверждено",
+                "source": [
+                  "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                ]
+              },
+              "equipment": [
+                {
+                  "item": "танк",
+                  "count": 1,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                  ]
+                }
+              ],
+              "source": [
+                "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "rf_tk_plt",
+              "side": "rf",
+              "branch": "tank",
+              "level": "platoon",
+              "levelName": "взвод",
+              "echelonMark": "три точки",
+              "name": "Танковый взвод",
+              "composition": [
+                "3 экипажа"
+              ],
+              "personnel": {
+                "value": 9,
+                "tag": "допущение",
+                "source": [
+                  "расчёт по составу из указанного источника"
+                ]
+              },
+              "equipment": [
+                {
+                  "item": "танк",
+                  "count": 3,
+                  "tag": "допущение",
+                  "source": [
+                    "расчёт по составу из указанного источника"
+                  ]
+                }
+              ],
+              "source": [
+                "расчёт по составу из указанного источника"
+              ],
+              "tag": "допущение"
+            },
+            {
+              "id": "rf_tk_co",
+              "side": "rf",
+              "branch": "tank",
+              "level": "company",
+              "levelName": "рота/батарея",
+              "echelonMark": "одна черта",
+              "name": "Танковая рота",
+              "composition": [
+                "3 взвода"
+              ],
+              "equipment": [
+                {
+                  "item": "танк",
+                  "count": 10,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                  ]
+                }
+              ],
+              "source": [
+                "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "rf_tk_bn",
+              "side": "rf",
+              "branch": "tank",
+              "level": "battalion",
+              "levelName": "батальон/дивизион",
+              "echelonMark": "две черты",
+              "name": "Танковый батальон",
+              "composition": [
+                "управление",
+                "3 танковые роты",
+                "взвод связи",
+                "взвод обеспечения",
+                "медицинский пункт"
+              ],
+              "personnel": {
+                "value": 151,
+                "tag": "подтверждено",
+                "source": [
+                  "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                ],
+                "note": "≈ 151"
+              },
+              "equipment": [
+                {
+                  "item": "танк",
+                  "count": 31,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                  ]
+                }
+              ],
+              "source": [
+                "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+              ],
+              "tag": "подтверждено",
+              "note": "вариант с четырьмя ротами (41 танк) — спорно"
+            },
+            {
+              "id": "rf_tk_bde",
+              "side": "rf",
+              "branch": "tank",
+              "level": "brigade",
+              "levelName": "бригада",
+              "echelonMark": "X",
+              "name": "Танковая бригада",
+              "composition": [
+                "3 танковых батальона",
+                "1 мотострелковый батальон"
+              ],
+              "personnel": {
+                "value": 3000,
+                "tag": "подтверждено",
+                "source": [
+                  "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                ],
+                "note": "≈ 3 000"
+              },
+              "source": [
+                "US Army ATP 7-100.1 Russian Tactics, 29.02.2024. https://archive.org/details/atp-7-100.1-russian-tactics-2024",
+                "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "rf_tk_div",
+              "side": "rf",
+              "branch": "tank",
+              "level": "division",
+              "levelName": "дивизия",
+              "echelonMark": "XX",
+              "name": "Танковая дивизия",
+              "composition": [
+                "3 танковых полка",
+                "1 мотострелковый полк",
+                "артиллерия",
+                "ПВО"
+              ],
+              "personnel": {
+                "value": 6500,
+                "tag": "подтверждено",
+                "source": [
+                  "US Army ATP 7-100.1 Russian Tactics, 29.02.2024. https://archive.org/details/atp-7-100.1-russian-tactics-2024"
+                ],
+                "note": "≈ 6 500"
+              },
+              "source": [
+                "US Army ATP 7-100.1 Russian Tactics, 29.02.2024. https://archive.org/details/atp-7-100.1-russian-tactics-2024"
+              ],
+              "tag": "подтверждено"
+            }
+          ]
+        },
+        {
+          "id": "rf_vdv",
+          "side": "rf",
+          "branch": "airborne",
+          "level": "division",
+          "levelName": "дивизия",
+          "echelonMark": "XX",
+          "name": "ВДВ РФ",
+          "note": "современный штат отделение–полк в открытых источниках не найден; основа — советская схема 1991",
+          "children": [
+            {
+              "id": "rf_vdv_sq",
+              "side": "rf",
+              "branch": "airborne",
+              "level": "squad",
+              "levelName": "отделение",
+              "echelonMark": "одна точка",
+              "name": "Парашютно-десантное отделение на БМД",
+              "composition": [
+                "командир отделения — командир БМД",
+                "механик-водитель",
+                "наводчик-оператор",
+                "пулемётчик",
+                "гранатомётчик",
+                "старший стрелок",
+                "стрелок — помощник гранатомётчика"
+              ],
+              "personnel": {
+                "value": 7,
+                "tag": "спорно",
+                "source": [
+                  "US Army FM 100-2-3 The Soviet Army: Troops, Organization, and Equipment, 1991. https://archive.org/details/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-1991",
+                  "ТРК ВС РФ «Звезда», «Десантный взвод», 18.08.2021 (состав команды соревнований). https://tvzvezda.ru/news/20218171831-6vrj4.html"
+                ],
+                "note": "FM100 — 1991; ZVEZDA — команда соревнований 2021"
+              },
+              "equipment": [
+                {
+                  "item": "БМД",
+                  "count": 1,
+                  "tag": "подтверждено",
+                  "source": [
+                    "US Army FM 100-2-3 The Soviet Army: Troops, Organization, and Equipment, 1991. https://archive.org/details/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-1991"
+                  ]
+                },
+                {
+                  "item": "РПГ-16Д",
+                  "count": 1,
+                  "tag": "подтверждено",
+                  "source": [
+                    "US Army FM 100-2-3 The Soviet Army: Troops, Organization, and Equipment, 1991. https://archive.org/details/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-1991"
+                  ]
+                },
+                {
+                  "item": "РПКС-74",
+                  "count": 1,
+                  "tag": "подтверждено",
+                  "source": [
+                    "US Army FM 100-2-3 The Soviet Army: Troops, Organization, and Equipment, 1991. https://archive.org/details/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-1991"
+                  ]
+                }
+              ],
+              "source": [
+                "US Army FM 100-2-3 The Soviet Army: Troops, Organization, and Equipment, 1991. https://archive.org/details/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-1991",
+                "ТРК ВС РФ «Звезда», «Десантный взвод», 18.08.2021 (состав команды соревнований). https://tvzvezda.ru/news/20218171831-6vrj4.html"
+              ],
+              "tag": "спорно"
+            },
+            {
+              "id": "rf_vdv_plt",
+              "side": "rf",
+              "branch": "airborne",
+              "level": "platoon",
+              "levelName": "взвод",
+              "echelonMark": "три точки",
+              "name": "Парашютно-десантный взвод",
+              "composition": [
+                "командир взвода",
+                "3 отделения"
+              ],
+              "personnel": {
+                "value": "21 + командир взвода",
+                "tag": "спорно",
+                "source": [
+                  "ТРК ВС РФ «Звезда», «Десантный взвод», 18.08.2021 (состав команды соревнований). https://tvzvezda.ru/news/20218171831-6vrj4.html"
+                ]
+              },
+              "equipment": [
+                {
+                  "item": "БМД",
+                  "count": 3,
+                  "tag": "спорно",
+                  "source": [
+                    "ТРК ВС РФ «Звезда», «Десантный взвод», 18.08.2021 (состав команды соревнований). https://tvzvezda.ru/news/20218171831-6vrj4.html"
+                  ]
+                }
+              ],
+              "source": [
+                "ТРК ВС РФ «Звезда», «Десантный взвод», 18.08.2021 (состав команды соревнований). https://tvzvezda.ru/news/20218171831-6vrj4.html"
+              ],
+              "tag": "спорно"
+            },
+            {
+              "id": "rf_vdv_co",
+              "side": "rf",
+              "branch": "airborne",
+              "level": "company",
+              "levelName": "рота/батарея",
+              "echelonMark": "одна черта",
+              "name": "Парашютно-десантная рота (1991)",
+              "composition": [
+                "управление (5)",
+                "3 взвода"
+              ],
+              "personnel": {
+                "value": 69,
+                "tag": "подтверждено",
+                "source": [
+                  "US Army FM 100-2-3 The Soviet Army: Troops, Organization, and Equipment, 1991. https://archive.org/details/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-1991"
+                ],
+                "note": "для 1991"
+              },
+              "equipment": [
+                {
+                  "item": "БМД",
+                  "count": 10,
+                  "tag": "подтверждено",
+                  "source": [
+                    "US Army FM 100-2-3 The Soviet Army: Troops, Organization, and Equipment, 1991. https://archive.org/details/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-1991"
+                  ]
+                }
+              ],
+              "source": [
+                "US Army FM 100-2-3 The Soviet Army: Troops, Organization, and Equipment, 1991. https://archive.org/details/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-1991"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "rf_vdv_bn",
+              "side": "rf",
+              "branch": "airborne",
+              "level": "battalion",
+              "levelName": "батальон/дивизион",
+              "echelonMark": "две черты",
+              "name": "Парашютно-десантный батальон (1991)",
+              "composition": [
+                "управление",
+                "3 роты",
+                "гранатомётный взвод",
+                "зенитный взвод",
+                "взвод связи",
+                "взвод обеспечения"
+              ],
+              "equipment": [
+                {
+                  "item": "БМД-1",
+                  "count": 30,
+                  "tag": "подтверждено",
+                  "source": [
+                    "US Army FM 100-2-3 The Soviet Army: Troops, Organization, and Equipment, 1991. https://archive.org/details/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-1991"
+                  ]
+                },
+                {
+                  "item": "АГС-17",
+                  "count": 6,
+                  "tag": "подтверждено",
+                  "source": [
+                    "US Army FM 100-2-3 The Soviet Army: Troops, Organization, and Equipment, 1991. https://archive.org/details/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-1991"
+                  ]
+                },
+                {
+                  "item": "ПЗРК",
+                  "count": 9,
+                  "tag": "подтверждено",
+                  "source": [
+                    "US Army FM 100-2-3 The Soviet Army: Troops, Organization, and Equipment, 1991. https://archive.org/details/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-1991"
+                  ]
+                }
+              ],
+              "source": [
+                "US Army FM 100-2-3 The Soviet Army: Troops, Organization, and Equipment, 1991. https://archive.org/details/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-1991"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "rf_vdv_regt",
+              "side": "rf",
+              "branch": "airborne",
+              "level": "regiment",
+              "levelName": "полк",
+              "echelonMark": "три черты",
+              "name": "Парашютно-десантный полк (1991)",
+              "composition": [
+                "3 батальона",
+                "миномётная батарея",
+                "батарея ПТРК",
+                "зенитная батарея",
+                "подразделения обеспечения"
+              ],
+              "personnel": {
+                "value": 1473,
+                "tag": "подтверждено",
+                "source": [
+                  "US Army FM 100-2-3 The Soviet Army: Troops, Organization, and Equipment, 1991. https://archive.org/details/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-1991"
+                ],
+                "note": "для 1991"
+              },
+              "source": [
+                "US Army FM 100-2-3 The Soviet Army: Troops, Organization, and Equipment, 1991. https://archive.org/details/fm-100-2-3-the-soviet-army-troops-organization-and-equipment-1991"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "rf_vdv_div",
+              "side": "rf",
+              "branch": "airborne",
+              "level": "division",
+              "levelName": "дивизия",
+              "echelonMark": "XX",
+              "name": "Воздушно-десантная дивизия",
+              "composition": [
+                "как правило, два полка после сокращения; планы вернуть третий"
+              ],
+              "personnel": {
+                "value": 5500,
+                "tag": "подтверждено",
+                "source": [
+                  "US Army ATP 7-100.1 Russian Tactics, 29.02.2024. https://archive.org/details/atp-7-100.1-russian-tactics-2024",
+                  "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+                ],
+                "note": "≈ 5 500"
+              },
+              "source": [
+                "M. Kofman. Rethinking the Structure and Role of Russia's Airborne Forces. CCW Russia Brief 4, 2019",
+                "US Army ATP 7-100.1 Russian Tactics, 29.02.2024. https://archive.org/details/atp-7-100.1-russian-tactics-2024",
+                "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war"
+              ],
+              "tag": "подтверждено"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "side": "ua",
+      "name": "Украина",
+      "branches": [
+        {
+          "id": "ua_mech",
+          "side": "ua",
+          "branch": "mechanized",
+          "level": "brigade",
+          "levelName": "бригада",
+          "echelonMark": "X",
+          "name": "Механизированные войска Украины",
+          "children": [
+            {
+              "id": "ua_mech_sq",
+              "side": "ua",
+              "branch": "mechanized",
+              "level": "squad",
+              "levelName": "отделение",
+              "echelonMark": "одна точка",
+              "name": "Механизированное отделение",
+              "composition": [
+                "командир отделения",
+                "наводчик-оператор (на БТР — наводчик)",
+                "механик-водитель (на БТР — водитель)",
+                "старший стрелок",
+                "гранатомётчик",
+                "стрелок — помощник гранатомётчика",
+                "снайпер",
+                "пулемётчик",
+                "стрелок"
+              ],
+              "personnel": {
+                "value": 9,
+                "tag": "спорно",
+                "source": [
+                  "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020",
+                  "Фука. Захист Вітчизни, 11 клас, 2019, § 32"
+                ],
+                "note": "UVMA — 9; иллюстрация FYKA — 8"
+              },
+              "equipment": [
+                {
+                  "item": "БМП или БТР",
+                  "count": 1,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                },
+                {
+                  "item": "РПГ-7",
+                  "count": 1,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Фука. Захист Вітчизни, 11 клас, 2019, § 32"
+                  ]
+                }
+              ],
+              "source": [
+                "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020",
+                "Фука. Захист Вітчизни, 11 клас, 2019, § 32"
+              ],
+              "tag": "спорно"
+            },
+            {
+              "id": "ua_mech_plt",
+              "side": "ua",
+              "branch": "mechanized",
+              "level": "platoon",
+              "levelName": "взвод",
+              "echelonMark": "три точки",
+              "name": "Механизированный взвод",
+              "composition": [
+                "управление (командир взвода, заместитель)",
+                "3 отделения"
+              ],
+              "personnel": {
+                "value": 29,
+                "tag": "подтверждено",
+                "source": [
+                  "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020",
+                  "Фука. Захист Вітчизни, 11 клас, 2019, § 32"
+                ]
+              },
+              "equipment": [
+                {
+                  "item": "БМП/БТР",
+                  "count": 3,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                },
+                {
+                  "item": "РПГ",
+                  "count": 3,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                },
+                {
+                  "item": "СВД",
+                  "count": 3,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                }
+              ],
+              "source": [
+                "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020",
+                "Фука. Захист Вітчизни, 11 клас, 2019, § 32"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "ua_mech_co_bmp",
+              "side": "ua",
+              "branch": "mechanized",
+              "level": "company",
+              "levelName": "рота/батарея",
+              "echelonMark": "одна черта",
+              "name": "Механизированная рота на БМП",
+              "composition": [
+                "управление (8)",
+                "3 взвода"
+              ],
+              "personnel": {
+                "value": 95,
+                "tag": "подтверждено",
+                "source": [
+                  "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                ]
+              },
+              "source": [
+                "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "ua_mech_co_btr",
+              "side": "ua",
+              "branch": "mechanized",
+              "level": "company",
+              "levelName": "рота/батарея",
+              "echelonMark": "одна черта",
+              "name": "Механизированная рота на БТР",
+              "composition": [
+                "управление",
+                "3 взвода",
+                "противотанковый взвод (17 человек)"
+              ],
+              "personnel": {
+                "value": 112,
+                "tag": "подтверждено",
+                "source": [
+                  "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                ]
+              },
+              "source": [
+                "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "ua_mech_bn_bmp",
+              "side": "ua",
+              "branch": "mechanized",
+              "level": "battalion",
+              "levelName": "батальон/дивизион",
+              "echelonMark": "две черты",
+              "name": "Механизированный батальон на БМП",
+              "composition": [
+                "управление",
+                "3 механизированные роты",
+                "миномётная батарея",
+                "гранатомётный взвод",
+                "зенитный ракетный взвод",
+                "разведывательный взвод",
+                "узел связи",
+                "инженерный взвод",
+                "рота обеспечения",
+                "медицинский пункт"
+              ],
+              "personnel": {
+                "value": 520,
+                "tag": "подтверждено",
+                "source": [
+                  "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                ],
+                "note": "≈ 520"
+              },
+              "equipment": [
+                {
+                  "item": "БМП",
+                  "count": 40,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                },
+                {
+                  "item": "120-мм миномёт",
+                  "count": 6,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                },
+                {
+                  "item": "АГС-17",
+                  "count": 6,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                },
+                {
+                  "item": "ПЗРК",
+                  "count": 9,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                }
+              ],
+              "source": [
+                "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020",
+                "Бойовий статут механізованих і танкових військ СВ ЗСУ, частина ІІ, 2016 (зі змінами 2017, 2018), розділ 6"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "ua_mech_bn_btr",
+              "side": "ua",
+              "branch": "mechanized",
+              "level": "battalion",
+              "levelName": "батальон/дивизион",
+              "echelonMark": "две черты",
+              "name": "Механизированный батальон на БТР",
+              "composition": [
+                "как на БМП",
+                "противотанковый взвод"
+              ],
+              "personnel": {
+                "value": 600,
+                "tag": "подтверждено",
+                "source": [
+                  "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                ],
+                "note": "≈ 600"
+              },
+              "equipment": [
+                {
+                  "item": "БТР",
+                  "count": 45,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                },
+                {
+                  "item": "120-мм миномёт 2С12",
+                  "count": 6,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                },
+                {
+                  "item": "ПЗРК",
+                  "count": 9,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                }
+              ],
+              "source": [
+                "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "ua_mech_mortar",
+              "side": "ua",
+              "branch": "mechanized",
+              "level": "company",
+              "levelName": "рота/батарея",
+              "echelonMark": "одна черта",
+              "name": "Миномётная батарея батальона",
+              "composition": [
+                "управление (4)",
+                "2 миномётных взвода по 3 миномёта",
+                "взвод управления (12)"
+              ],
+              "personnel": {
+                "value": 61,
+                "tag": "подтверждено",
+                "source": [
+                  "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                ]
+              },
+              "equipment": [
+                {
+                  "item": "120-мм миномёт",
+                  "count": 6,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                }
+              ],
+              "source": [
+                "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "ua_mech_sam",
+              "side": "ua",
+              "branch": "mechanized",
+              "level": "platoon",
+              "levelName": "взвод",
+              "echelonMark": "три точки",
+              "name": "Зенитный ракетный взвод батальона",
+              "composition": [
+                "управление",
+                "3 отделения по 3 ПЗРК и 1 БМП"
+              ],
+              "personnel": {
+                "value": 16,
+                "tag": "подтверждено",
+                "source": [
+                  "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                ]
+              },
+              "equipment": [
+                {
+                  "item": "ПЗРК «Игла»",
+                  "count": 9,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                },
+                {
+                  "item": "БМП",
+                  "count": 3,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                }
+              ],
+              "source": [
+                "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "ua_mech_recon",
+              "side": "ua",
+              "branch": "mechanized",
+              "level": "platoon",
+              "levelName": "взвод",
+              "echelonMark": "три точки",
+              "name": "Разведывательный взвод батальона",
+              "composition": [
+                "отделение управления",
+                "2 разведывательных отделения"
+              ],
+              "personnel": {
+                "value": 22,
+                "tag": "подтверждено",
+                "source": [
+                  "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                ]
+              },
+              "equipment": [
+                {
+                  "item": "БРМ",
+                  "count": 1,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                },
+                {
+                  "item": "БМП",
+                  "count": 2,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                }
+              ],
+              "source": [
+                "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "ua_mech_bde",
+              "side": "ua",
+              "branch": "mechanized",
+              "level": "brigade",
+              "levelName": "бригада",
+              "echelonMark": "X",
+              "name": "Отдельная механизированная бригада",
+              "composition": [
+                "3 механизированных батальона",
+                "танковый батальон",
+                "бригадная артиллерийская группа (3 дивизиона)",
+                "противотанковый дивизион",
+                "зенитный ракетно-артиллерийский дивизион",
+                "взвод снайперов"
+              ],
+              "source": [
+                "Тимчасовий бойовий статут механізованих військ СВ ЗСУ, частина І (бригада), 2023, п. 1.3"
+              ],
+              "tag": "подтверждено",
+              "note": "перечень боевых подразделений; численность не дана"
+            }
+          ]
+        },
+        {
+          "id": "ua_tank",
+          "side": "ua",
+          "branch": "tank",
+          "level": "battalion",
+          "levelName": "батальон/дивизион",
+          "echelonMark": "две черты",
+          "name": "Танковые войска Украины",
+          "children": [
+            {
+              "id": "ua_tk_crew",
+              "side": "ua",
+              "branch": "tank",
+              "level": "crew",
+              "levelName": "экипаж/расчёт",
+              "echelonMark": "одна точка",
+              "name": "Экипаж танка",
+              "composition": [
+                "командир танка",
+                "наводчик",
+                "механик-водитель"
+              ],
+              "personnel": {
+                "value": 3,
+                "tag": "подтверждено",
+                "source": [
+                  "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                ]
+              },
+              "equipment": [
+                {
+                  "item": "танк Т-64",
+                  "count": 1,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                }
+              ],
+              "source": [
+                "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "ua_tk_plt",
+              "side": "ua",
+              "branch": "tank",
+              "level": "platoon",
+              "levelName": "взвод",
+              "echelonMark": "три точки",
+              "name": "Танковый взвод",
+              "composition": [
+                "3 (4) экипажа"
+              ],
+              "personnel": {
+                "value": "9 (12)",
+                "tag": "спорно",
+                "source": [
+                  "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                ]
+              },
+              "equipment": [
+                {
+                  "item": "танк",
+                  "count": "3 (4)",
+                  "tag": "спорно",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                }
+              ],
+              "source": [
+                "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+              ],
+              "tag": "спорно"
+            },
+            {
+              "id": "ua_tk_co",
+              "side": "ua",
+              "branch": "tank",
+              "level": "company",
+              "levelName": "рота/батарея",
+              "echelonMark": "одна черта",
+              "name": "Танковая рота",
+              "composition": [
+                "управление (1 танк)",
+                "3 взвода"
+              ],
+              "personnel": {
+                "value": 42,
+                "tag": "подтверждено",
+                "source": [
+                  "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                ]
+              },
+              "equipment": [
+                {
+                  "item": "танк",
+                  "count": 13,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                }
+              ],
+              "source": [
+                "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "ua_tk_bn",
+              "side": "ua",
+              "branch": "tank",
+              "level": "battalion",
+              "levelName": "батальон/дивизион",
+              "echelonMark": "две черты",
+              "name": "Танковый батальон",
+              "composition": [
+                "управление",
+                "3 танковые роты",
+                "зенитный ракетный взвод",
+                "разведывательный взвод",
+                "узел связи",
+                "инженерно-сапёрный взвод",
+                "рота обеспечения",
+                "медицинский пункт"
+              ],
+              "personnel": {
+                "value": 240,
+                "tag": "подтверждено",
+                "source": [
+                  "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                ],
+                "note": "≈ 240"
+              },
+              "equipment": [
+                {
+                  "item": "танк",
+                  "count": 40,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                },
+                {
+                  "item": "ПЗРК",
+                  "count": 9,
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+                  ]
+                }
+              ],
+              "source": [
+                "Бадюк М. І. та ін. Планування медичного забезпечення військових частин тактичного рівня. УВМА, Київ, 2020"
+              ],
+              "tag": "подтверждено"
+            }
+          ]
+        },
+        {
+          "id": "ua_dshv",
+          "side": "ua",
+          "branch": "air_assault",
+          "level": "company",
+          "levelName": "рота/батарея",
+          "echelonMark": "одна черта",
+          "name": "Десантно-штурмовые войска Украины",
+          "note": "отделение, взвод и батальон в открытых источниках не найдены",
+          "children": [
+            {
+              "id": "ua_dshv_co",
+              "side": "ua",
+              "branch": "air_assault",
+              "level": "company",
+              "levelName": "рота/батарея",
+              "echelonMark": "одна черта",
+              "name": "Десантно-штурмовая (парашютно-десантная, аэромобильная) рота",
+              "composition": [
+                "управление роты",
+                "3 взвода",
+                "взвод огневой поддержки"
+              ],
+              "source": [
+                "Бойовий статут ДШВ ЗСУ, частина ІІІ (рота), 2023, п. 1.2.1"
+              ],
+              "tag": "подтверждено"
+            },
+            {
+              "id": "ua_dshv_fs",
+              "side": "ua",
+              "branch": "air_assault",
+              "level": "platoon",
+              "levelName": "взвод",
+              "echelonMark": "три точки",
+              "name": "Взвод огневой поддержки роты",
+              "composition": [
+                "управление (командир взвода, боевой медик)",
+                "3 гранатомётных отделения",
+                "противотанковое отделение"
+              ],
+              "personnel": {
+                "value": 22,
+                "tag": "допущение",
+                "source": [
+                  "расчёт по составу из указанного источника"
+                ],
+                "note": "2 + 4 × 5"
+              },
+              "equipment": [
+                {
+                  "item": "СПГ или АГС-17",
+                  "count": "2 на гранатомётное отделение",
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бойовий статут ДШВ ЗСУ, частина ІІІ (рота), 2023, п. 1.2.1"
+                  ]
+                },
+                {
+                  "item": "ПТРК",
+                  "count": "1 на противотанковое отделение",
+                  "tag": "подтверждено",
+                  "source": [
+                    "Бойовий статут ДШВ ЗСУ, частина ІІІ (рота), 2023, п. 1.2.1"
+                  ]
+                }
+              ],
+              "source": [
+                "Бойовий статут ДШВ ЗСУ, частина ІІІ (рота), 2023, п. 1.2.1"
+              ],
+              "tag": "подтверждено"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "periods": {
+    "rf": "2009–2010: переход СВ на бригады; ВДВ сохранили полки и дивизии; с 2013–2016 дивизии возвращаются; к 2022 году бригады и дивизии существуют одновременно",
+    "ua": "переход на бригады; последний армейский корпус расформирован в 2015; в 2014–2022 дивизий в СВ нет; постоянные корпуса — с 2025",
+    "source": [
+      "Grau, Bartles. The Russian Way of War. FMSO, 2016. https://archive.org/details/the-russian-way-of-war",
+      "US Army ATP 7-100.1 Russian Tactics, 29.02.2024. https://archive.org/details/atp-7-100.1-russian-tactics-2024",
+      "GlobalSecurity.org, Separate Mechanized Brigade [OMBr]"
+    ],
+    "tag": "подтверждено"
+  }
+}

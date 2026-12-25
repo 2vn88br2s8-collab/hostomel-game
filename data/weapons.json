@@ -1,0 +1,6500 @@
+{
+  "schema": "hostomel-weapons-v1-draft",
+  "status": "утверждено пользователем 25.12.2026 как основа этапа 3; в движке и rules пока не используется",
+  "note": "Данные об оружии для этапа 3 (огонь), утверждены как основа этапа 3. Все игровые параметры модели — допущение. Числа из источников помечены confirmed/disputed/assumption и снабжены ссылкой на sources.",
+  "units": {
+    "range": "м",
+    "penetration": "мм RHA, если не указано иное",
+    "tile": "1 тайл = 100 м"
+  },
+  "tagLegend": {
+    "confirmed": "подтверждено",
+    "disputed": "спорно",
+    "assumption": "допущение"
+  },
+  "sources": {
+    "NSD1987": {
+      "title": "Наставления по стрелковому делу (Основы стрельбы; АКМ и АКМС; РПК; ПК, ПКС, ПКБ и ПКТ)",
+      "year": 1987,
+      "url": "https://archive.org/details/1987_20220823"
+    },
+    "SVD_NSD": {
+      "title": "Наставление по стрелковому делу. 7,62-мм снайперская винтовка Драгунова (СВД), приложения (текст на ВикиЧтении)",
+      "year": "1967 (последующие издания стереотипные)",
+      "url": "https://military.wikireading.ru/944"
+    },
+    "RPK_NSD": {
+      "title": "Наставление по стрелковому делу. 7,62-мм ручной пулемёт Калашникова (РПК и РПКС), приложения (текст на ВикиЧтении)",
+      "year": null,
+      "url": "https://military.wikireading.ru/hcmz80u2eH"
+    },
+    "AK74_APP": {
+      "title": "Руководство по 5,45-мм автомату Калашникова (АК74), приложения 1–2 (текст на helpiks.org; числа части таблицы в тексте отсутствуют)",
+      "year": null,
+      "url": "https://helpiks.org/5-66287.html"
+    },
+    "NSV_MAN": {
+      "title": "Руководство по 12,7-мм пулемёту «Утёс» (НСВ-12,7), МО СССР (текст на knizhonka.com)",
+      "year": null,
+      "url": "https://knizhonka.com/read-book/rukovodstvo-po-12-7-mm-pulemetu-utes-nsv-12-7-rf-ministerstvo-oborony-sssr.html"
+    },
+    "TS1977": {
+      "title": "Таблицы стрельбы по наземным целям из стрелкового оружия калибров 5,45 и 7,62 мм, МО СССР, Воениздат (описание содержания)",
+      "year": 1977,
+      "url": "https://www.ak-info.ru/joomla/index.php/uses/12-spravka/92-shttables77"
+    },
+    "LOVI2008": {
+      "title": "А. Лови. Боевые возможности стрелкового оружия. Журнал «Оружие», № 4, 2008",
+      "year": 2008,
+      "url": "https://shooting-iron.ru/publ/20-1-0-2013"
+    },
+    "WP_AK74": {
+      "title": "Википедия (рус.): АК-74",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/АК-74"
+    },
+    "WP_PK": {
+      "title": "Википедия (рус.): Пулемёт Калашникова",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/Пулемёт_Калашникова"
+    },
+    "WP_SVD": {
+      "title": "Википедия (рус.): Снайперская винтовка Драгунова",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/Снайперская_винтовка_Драгунова"
+    },
+    "WP_NSV": {
+      "title": "Википедия (рус.): НСВ-12,7",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/НСВ-12,7"
+    },
+    "WP_KORD": {
+      "title": "Википедия (рус.): Корд (пулемёт)",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/Корд_(пулемёт)"
+    },
+    "WP_127": {
+      "title": "Википедия (рус.): 12,7 × 108 мм",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/12,7_×_108_мм"
+    },
+    "WP_545": {
+      "title": "Википедия (рус.): 5,45 × 39 мм",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/5,45_×_39_мм"
+    },
+    "WP_762": {
+      "title": "Википедия (рус.): 7,62 × 54 мм R",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/7,62_×_54_мм_R"
+    },
+    "WP_AGS17": {
+      "title": "Википедия (рус.): Пламя (автоматический гранатомёт) — АГС-17",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/АГС-17"
+    },
+    "WP_AGS30": {
+      "title": "Википедия (рус.): АГС-30",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/АГС-30"
+    },
+    "WP_RPG7": {
+      "title": "Википедия (рус.): РПГ-7, таблица выстрелов",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/РПГ-7"
+    },
+    "WPEN_RPG7": {
+      "title": "Wikipedia (англ.): RPG-7, таблица боеприпасов и вероятности попадания по оценке армии США 1976 г.",
+      "year": null,
+      "url": "https://en.wikipedia.org/wiki/RPG-7"
+    },
+    "GUNRF_PG7VL": {
+      "title": "GunRF: Выстрел ПГ-7ВЛ",
+      "year": null,
+      "url": "https://gunrf.ru/rg_granatomet_rps-7_pg-7wl_ru.html"
+    },
+    "WP_RPG26": {
+      "title": "Википедия (рус.): Аглень (противотанковый гранатомёт) — РПГ-26",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/РПГ-26"
+    },
+    "WPEN_RPG26": {
+      "title": "Wikipedia (англ.): RPG-26",
+      "year": null,
+      "url": "https://en.wikipedia.org/wiki/RPG-26"
+    },
+    "WP_RPG22": {
+      "title": "Википедия (рус.): Нетто (противотанковый гранатомёт) — РПГ-22",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/РПГ-22"
+    },
+    "WPEN_RPG22": {
+      "title": "Wikipedia (англ.): RPG-22",
+      "year": null,
+      "url": "https://en.wikipedia.org/wiki/RPG-22"
+    },
+    "WP_RPO": {
+      "title": "Википедия (рус.): Шмель (огнемёт) — РПО-А",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/РПО-А"
+    },
+    "WP_FAGOT": {
+      "title": "Википедия (рус.): Фагот (противотанковый ракетный комплекс)",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/Фагот_(противотанковый_ракетный_комплекс)"
+    },
+    "WPEN_FAGOT": {
+      "title": "Wikipedia (англ.): 9K111 Fagot",
+      "year": null,
+      "url": "https://en.wikipedia.org/wiki/9K111_Fagot"
+    },
+    "WP_KONKURS": {
+      "title": "Википедия (рус.): Конкурс (противотанковый ракетный комплекс)",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/Конкурс_(противотанковый_ракетный_комплекс)"
+    },
+    "WPEN_KONKURS": {
+      "title": "Wikipedia (англ.): 9M113 Konkurs",
+      "year": null,
+      "url": "https://en.wikipedia.org/wiki/9M113_Konkurs"
+    },
+    "WP_KORNET": {
+      "title": "Википедия (рус.): Корнет (противотанковый ракетный комплекс)",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/Корнет_(противотанковый_ракетный_комплекс)"
+    },
+    "WP_STUGNA": {
+      "title": "Википедия (рус.): Стугна-П",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/Стугна-П"
+    },
+    "WP_KORSAR": {
+      "title": "Википедия (рус.): Корсар (противотанковый ракетный комплекс)",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/Корсар_(противотанковый_ракетный_комплекс)"
+    },
+    "WPEN_NLAW": {
+      "title": "Wikipedia (англ.): NLAW",
+      "year": null,
+      "url": "https://en.wikipedia.org/wiki/NLAW"
+    },
+    "WPEN_JAVELIN": {
+      "title": "Wikipedia (англ.): FGM-148 Javelin",
+      "year": null,
+      "url": "https://en.wikipedia.org/wiki/FGM-148_Javelin"
+    },
+    "WP_IGLA": {
+      "title": "Википедия (рус.): Игла (переносной зенитный ракетный комплекс)",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/Игла_(переносной_зенитный_ракетный_комплекс)"
+    },
+    "WP_STRELA": {
+      "title": "Википедия (рус.): Стрела-2",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/Стрела-2"
+    },
+    "WPEN_STRELA": {
+      "title": "Wikipedia (англ.): 9K32 Strela-2",
+      "year": null,
+      "url": "https://en.wikipedia.org/wiki/9K32_Strela-2"
+    },
+    "WPEN_STINGER": {
+      "title": "Wikipedia (англ.): FIM-92 Stinger",
+      "year": null,
+      "url": "https://en.wikipedia.org/wiki/FIM-92_Stinger"
+    },
+    "WP_2A42": {
+      "title": "Википедия (рус.): 30-мм пушка 2А42",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/2А42"
+    },
+    "WP_2A28": {
+      "title": "Википедия (рус.): 2А28",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/2А28"
+    },
+    "WPEN_2A28": {
+      "title": "Wikipedia (англ.): 2A28 Grom",
+      "year": null,
+      "url": "https://en.wikipedia.org/wiki/2A28_Grom"
+    },
+    "WP_BMD4": {
+      "title": "Википедия (рус.): БМД-4",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/БМД-4"
+    },
+    "WPEN_2A70": {
+      "title": "Wikipedia (англ.): 2A70",
+      "year": null,
+      "url": "https://en.wikipedia.org/wiki/2A70"
+    },
+    "WP_BTR82": {
+      "title": "Википедия (рус.): БТР-82",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/БТР-82"
+    },
+    "WP_2B14": {
+      "title": "Википедия (рус.): 2Б14",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/2Б14"
+    },
+    "WPEN_2B11": {
+      "title": "Wikipedia (англ.): 2B11, таблица мин",
+      "year": null,
+      "url": "https://en.wikipedia.org/wiki/2B11"
+    },
+    "AI_MORTAR": {
+      "title": "АрміяInform. Що треба знати під час мінометного обстрілу",
+      "year": 2021,
+      "url": "https://armyinform.com.ua/2021/09/17/shho-treba-znaty-pid-chas-minometnogo-obstrilu/"
+    },
+    "WP_2A46": {
+      "title": "Википедия (рус.): 2А46",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/2А46"
+    },
+    "WPEN_125": {
+      "title": "Wikipedia (англ.): 125 mm smoothbore ammunition",
+      "year": null,
+      "url": "https://en.wikipedia.org/wiki/125_mm_smoothbore_ammunition"
+    },
+    "WRU_D81": {
+      "title": "war-russia.info: 125-мм пушка Д-81 (2А26, 2А46, 2А75)",
+      "year": null,
+      "url": "http://war-russia.info/index.php/nomenklatura-vooruzhenij/21-sukhoputnye-vojska/14-boevye-bronirovannye-mashiny/460-oruzhie-bronetekhniki/49-pushki-pulemety-bronetekhniki/3422-125-mm-tankovaya-pushka-d-81-2a26-2a46-1968g-pnv"
+    },
+    "TRADOC1": {
+      "title": "TRADOC Bulletin 1. Range and Lethality of U.S. and Soviet Anti-Armor Weapons",
+      "year": 1975,
+      "url": "https://archive.org/details/DTIC_ADA392784"
+    },
+    "FM5103": {
+      "title": "FM 5-103 Survivability",
+      "year": 1985,
+      "url": "https://archive.org/details/1985-us-army-survivability-battlefield-248p"
+    },
+    "FM30611": {
+      "title": "FM 3-06.11 Combined Arms Operations in Urban Terrain, гл. 7 (пробитие стен)",
+      "year": 2002,
+      "url": "https://archive.org/details/Coed_Arms_Operations_in_Urban_Terrain_FM_3-06.11"
+    },
+    "ENG1984": {
+      "title": "Наставление по военно-инженерному делу для Советской Армии, М.: Воениздат, табл. 10 «Защитные толщи материалов от пуль и осколков»",
+      "year": 1984,
+      "url": "https://archive.org/details/1984_20210523"
+    },
+    "WP_BTR80": {
+      "title": "Википедия (рус.): БТР-80",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/БТР-80"
+    },
+    "WP_BMP2": {
+      "title": "Википедия (рус.): БМП-2",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/БМП-2"
+    },
+    "WP_BMP1": {
+      "title": "Википедия (рус.): БМП-1",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/БМП-1"
+    },
+    "WP_BMD1": {
+      "title": "Википедия (рус.): БМД-1",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/БМД-1"
+    },
+    "TS145": {
+      "title": "Краткие таблицы стрельбы для 122-мм гаубицы Д-30, ТС РГ № 145 (скан на archive.org)",
+      "year": null,
+      "url": "https://archive.org/details/2-3-9"
+    },
+    "WP_D30": {
+      "title": "Википедия (рус.): 122-мм гаубица Д-30, раздел «Основные технические данные Д-30А (2А18М)»",
+      "year": null,
+      "url": "https://ru.wikipedia.org/wiki/122-мм_гаубица_Д-30"
+    },
+    "WPEN_D30": {
+      "title": "Wikipedia (англ.): 122 mm howitzer 2A18 (D-30)",
+      "year": null,
+      "url": "https://en.wikipedia.org/wiki/122_mm_howitzer_2A18_(D-30)"
+    },
+    "VM_D30": {
+      "title": "Музей Победы: 122-мм гаубица Д-30 (СССР)",
+      "year": null,
+      "url": "https://victorymuseum.ru/external-navigation/ploshchadka-2-4/38091/"
+    },
+    "WRU_D30": {
+      "title": "war-russia.info: 122-мм дивизионная гаубица Д-30 (2А18)",
+      "year": null,
+      "url": "http://war-russia.info/index.php/nomenklatura-vooruzhenij/21-sukhoputnye-vojska/22-artilleriya/301-gaubitsy-i-mortiry/326-gaubitsy-i-mortiry-kalibra-122-500-mm/1031-122-mm-divizionnaya-gaubitsa-d-30-2a18-d-392-1960g"
+    },
+    "NUOU_D30": {
+      "title": "National Defence University of Ukraine: 122-mm D-30 howitzer",
+      "year": null,
+      "url": "https://nuou.org.ua/en/122-d-30a.html"
+    },
+    "AMMO122": {
+      "title": "Боеприпасы к 122-мм гаубице обр. 1938 года (снаряд ОФ-462)",
+      "year": null,
+      "url": "https://xn--80aaxgqbdi.xn--p1ai/publ/1/boepripasy_k_122_mm_gaubice_obr_1938_goda/9-1-0-849"
+    },
+    "BAR187": {
+      "title": "Sladden, Collins, Connable. The Battle of Irpin River. British Army Review № 187",
+      "year": 2024,
+      "url": "открытые справочные данные"
+    },
+    "DESIGN": {
+      "title": "Выбор дизайна для игры (docs/weapons.md)",
+      "year": 2026,
+      "url": "docs/weapons.md"
+    }
+  },
+  "weapons": [
+    {
+      "id": "ak74",
+      "name": "АК-74 / АК-74М, 5,45 мм",
+      "category": "small_arms",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "small_arms",
+      "ammoClasses": [
+        "ball_545",
+        "ap_762_545"
+      ],
+      "sightRangeM": {
+        "value": 1000,
+        "tag": "confirmed",
+        "source": [
+          "WP_AK74"
+        ]
+      },
+      "effectiveRangeM": {
+        "point_target": {
+          "value": 500,
+          "tag": "confirmed",
+          "source": [
+            "WP_AK74",
+            "LOVI2008"
+          ],
+          "note": "«Наиболее действительный огонь… до 500 метров». Лови: для лучших автоматчиков лёжа с упора по грудной фигуре до 500 м при расходе до 6 патронов."
+        },
+        "area_target": {
+          "value": 800,
+          "tag": "disputed",
+          "source": [
+            "WP_AK74"
+          ],
+          "note": "Лови: по бегущей фигуре до 800 м; сосредоточенный огонь по групповым целям до 1000 м (Википедия)."
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 800,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ],
+        "note": "Предложение: предел огня — эффективная дальность по крупной (бегущей) цели, 800 м (Лови, 2008). Предел 500 м дал бы обрыв сразу за дальностью прямого выстрела 440 м."
+      },
+      "directFireRangeM": {
+        "chest_0_5m": {
+          "value": 440,
+          "tag": "confirmed",
+          "source": [
+            "WP_AK74"
+          ]
+        },
+        "full_1_5m": {
+          "value": 625,
+          "tag": "confirmed",
+          "source": [
+            "WP_AK74"
+          ]
+        }
+      },
+      "rateOfFire": {
+        "cyclic": {
+          "value": 600,
+          "tag": "confirmed",
+          "source": [
+            "WP_AK74"
+          ],
+          "unit": "выстр./мин"
+        },
+        "practical_bursts": {
+          "value": 100,
+          "tag": "confirmed",
+          "source": [
+            "WP_AK74"
+          ],
+          "unit": "выстр./мин"
+        },
+        "practical_single": {
+          "value": 40,
+          "tag": "confirmed",
+          "source": [
+            "WP_AK74"
+          ],
+          "unit": "выстр./мин"
+        }
+      },
+      "penetration": {
+        "steel_sheet": {
+          "value": "5 мм — 50 % сквозных пробитий",
+          "tag": "confirmed",
+          "source": [
+            "AK74_APP"
+          ],
+          "note": "Пуля со стальным сердечником; дальность в тексте не указана."
+        },
+        "brick": {
+          "value": "10–12 см",
+          "tag": "confirmed",
+          "source": [
+            "AK74_APP"
+          ]
+        },
+        "earth_tamped": {
+          "value": "20–25 см",
+          "tag": "confirmed",
+          "source": [
+            "AK74_APP"
+          ]
+        },
+        "ap_7N22": {
+          "value": "5 мм стали 2П с 250 м",
+          "tag": "disputed",
+          "source": [
+            "WP_AK74"
+          ]
+        }
+      },
+      "usedBy": "Стрелковые подразделения обеих сторон; обобщённо.",
+      "hitModelRef": {
+        "class": "small_arms",
+        "rEffM": 800,
+        "directFirePlateauM": 440,
+        "minRangeM": 0
+      },
+      "ammoLoad": {
+        "unitName": "патрон",
+        "bkRounds": 450,
+        "roundKg": 0.0105,
+        "bkKg": 4.59,
+        "carriedBk": 1,
+        "spendPerFireTurn": 30,
+        "spendBreakContact": 30,
+        "storedOn": "soldier",
+        "tag": "confirmed",
+        "source": [
+          "ГОР табл. 1–2",
+          "ДОВ (5,45×39)",
+          "решение пользователя 25.12.2026"
+        ]
+      }
+    },
+    {
+      "id": "pkm",
+      "name": "ПКМ / ПКТ, 7,62 мм",
+      "category": "small_arms",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "small_arms",
+      "ammoClasses": [
+        "ball_545",
+        "ap_762_545"
+      ],
+      "sightRangeM": {
+        "value": 1500,
+        "tag": "confirmed",
+        "source": [
+          "WP_PK",
+          "NSD1987"
+        ],
+        "note": "ПК, ПКБ, ПКС; для ПК указано 1500 м."
+      },
+      "effectiveRangeM": {
+        "ground": {
+          "value": 1000,
+          "tag": "disputed",
+          "source": [
+            "NSD1987"
+          ],
+          "note": "Строка сборника 1987 г. о наиболее действительном огне ПК распознана лишь частично («до ты…»); 1000 м — распространённое значение, но по этому скану не подтверждено."
+        },
+        "lovi": {
+          "value": "200–300 м по мелким целям, 500–600 м по крупным",
+          "tag": "disputed",
+          "source": [
+            "LOVI2008"
+          ],
+          "note": "ПК/ПКМ с сошки, лучшие пулемётчики, расход до 10 патронов."
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 1000,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "directFireRangeM": {
+        "chest_0_5m": {
+          "value": 420,
+          "tag": "confirmed",
+          "source": [
+            "NSD1987"
+          ],
+          "note": "ПК, ПКБ; для ПКС — 440 м."
+        },
+        "full_1_5m": {
+          "value": 640,
+          "tag": "confirmed",
+          "source": [
+            "NSD1987"
+          ],
+          "note": "ПК, ПКБ; для ПКС — 670 м."
+        }
+      },
+      "rateOfFire": {
+        "cyclic": {
+          "value": 650,
+          "tag": "confirmed",
+          "source": [
+            "WP_PK"
+          ],
+          "note": "ПКТ — 750."
+        },
+        "practical": {
+          "value": 250,
+          "tag": "confirmed",
+          "source": [
+            "WP_PK"
+          ]
+        }
+      },
+      "penetration": {
+        "armor_7mm": {
+          "value": "7 мм при 90°: Б-32 — 50 % на 300 м, 90 % на 200 м (патрон обр. 1943 г., для сравнения)",
+          "tag": "disputed",
+          "source": [
+            "RPK_NSD"
+          ]
+        },
+        "brick": {
+          "value": "10–12 см на 200 м",
+          "tag": "confirmed",
+          "source": [
+            "WP_762"
+          ]
+        },
+        "earth_loose": {
+          "value": "25–30 см на 1000 м",
+          "tag": "confirmed",
+          "source": [
+            "WP_762"
+          ]
+        },
+        "wood_pine": {
+          "value": "20 см на 1200 м",
+          "tag": "confirmed",
+          "source": [
+            "WP_762"
+          ]
+        }
+      },
+      "usedBy": "Пулемётчики отделений, ПКТ на БМД/БМП/БТР.",
+      "hitModelRef": {
+        "class": "small_arms",
+        "rEffM": 1000,
+        "directFirePlateauM": 420,
+        "minRangeM": 0
+      },
+      "ammoLoad": {
+        "unitName": "патрон",
+        "bkRounds": 1500,
+        "roundKg": 0.0218,
+        "bkKg": 32.7,
+        "carriedBk": 0.3,
+        "spendPerFireTurn": 100,
+        "spendBreakContact": 100,
+        "storedOn": "soldier",
+        "tag": "disputed",
+        "source": [
+          "ГОР (аналогия РПКС/ПКТ)",
+          "ДОВ",
+          "решение пользователя 25.12.2026"
+        ]
+      }
+    },
+    {
+      "id": "svd",
+      "name": "СВД, 7,62 мм",
+      "category": "small_arms",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "sniper",
+      "ammoClasses": [
+        "ball_545",
+        "ap_762_545"
+      ],
+      "sightRangeM": {
+        "value": 1300,
+        "tag": "confirmed",
+        "source": [
+          "SVD_NSD",
+          "WP_SVD"
+        ],
+        "note": "С оптическим прицелом; с открытым — 1200 м."
+      },
+      "effectiveRangeM": {
+        "chest": {
+          "value": 800,
+          "tag": "assumption",
+          "source": [
+            "SVD_NSD"
+          ],
+          "note": "По таблице расхода: грудная фигура — 3 патрона на 800 м, 4 на 900 м. Порог «эффективно» выбран дизайном."
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 800,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ],
+        "note": "Прицельная 1300 м — предел прицела, а не эффективная дальность."
+      },
+      "directFireRangeM": {
+        "head_0_3m": {
+          "value": 350,
+          "tag": "confirmed",
+          "source": [
+            "SVD_NSD"
+          ]
+        },
+        "chest_0_5m": {
+          "value": 430,
+          "tag": "confirmed",
+          "source": [
+            "SVD_NSD"
+          ]
+        },
+        "full_1_5m": {
+          "value": 640,
+          "tag": "confirmed",
+          "source": [
+            "SVD_NSD"
+          ]
+        }
+      },
+      "rateOfFire": {
+        "practical": {
+          "value": 30,
+          "tag": "confirmed",
+          "source": [
+            "SVD_NSD"
+          ],
+          "unit": "выстр./мин"
+        }
+      },
+      "penetration": {
+        "brick": {
+          "value": "10–12 см на 200 м",
+          "tag": "confirmed",
+          "source": [
+            "SVD_NSD"
+          ]
+        },
+        "wood_pine": {
+          "value": "20 см на 1200 м",
+          "tag": "confirmed",
+          "source": [
+            "SVD_NSD"
+          ]
+        },
+        "earth_loose": {
+          "value": "25–30 см на 1000 м",
+          "tag": "confirmed",
+          "source": [
+            "SVD_NSD"
+          ]
+        }
+      },
+      "roundsNeededChest": {
+        "100": 1,
+        "200": 1,
+        "300": 1,
+        "400": 1,
+        "500": 1,
+        "600": 2,
+        "700": 2,
+        "800": 3,
+        "900": 4,
+        "1000": 6,
+        "1100": 9,
+        "source": [
+          "SVD_NSD"
+        ],
+        "tag": "confirmed",
+        "note": "Лёжа с упора или стоя из окопа, оптический прицел."
+      },
+      "hitModelRef": {
+        "class": "sniper",
+        "rEffM": 800,
+        "directFirePlateauM": 430,
+        "minRangeM": 0
+      },
+      "ammoLoad": {
+        "unitName": "патрон",
+        "bkRounds": 100,
+        "roundKg": 0.0218,
+        "bkKg": 2.2,
+        "carriedBk": 1,
+        "spendPerFireTurn": 10,
+        "spendBreakContact": 10,
+        "storedOn": "soldier",
+        "tag": "assumption",
+        "source": [
+          "ГОР (7,62-мм патрон)",
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "nsv",
+      "name": "НСВ-12,7 «Утёс» / «Корд», 12,7 мм",
+      "category": "hmg",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "hmg",
+      "ammoClasses": [
+        "hmg_127"
+      ],
+      "sightRangeM": {
+        "value": 2000,
+        "tag": "confirmed",
+        "source": [
+          "NSV_MAN",
+          "WP_NSV"
+        ],
+        "note": "По наземным целям; по воздушным — 1500 м."
+      },
+      "effectiveRangeM": {
+        "light_armor": {
+          "value": 800,
+          "tag": "confirmed",
+          "source": [
+            "NSV_MAN"
+          ],
+          "note": "«Дальность действительного огня… по легкобронированным целям — до 800 м»."
+        },
+        "personnel": {
+          "value": 1500,
+          "tag": "confirmed",
+          "source": [
+            "NSV_MAN"
+          ],
+          "note": "«по открытой живой силе, огневым средствам и воздушным целям — до 1500 м»."
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 1500,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ],
+        "note": "Против бронетехники — 800 м."
+      },
+      "directFireRangeM": {
+        "tank_2m": {
+          "value": 850,
+          "tag": "assumption",
+          "source": [
+            "NSV_MAN"
+          ],
+          "note": "В руководстве число не найдено. Оценка по основной таблице: высота траектории 1,8 м на 800 м и 2,4 м на 900 м; для цели 2 м — около 850 м."
+        },
+        "chest_0_5m": {
+          "value": 480,
+          "tag": "assumption",
+          "source": [
+            "NSV_MAN"
+          ],
+          "note": "Оценка по той же таблице: 0,36 м на 400 м, 0,59 м на 500 м."
+        }
+      },
+      "rateOfFire": {
+        "cyclic": {
+          "value": "700–800",
+          "tag": "confirmed",
+          "source": [
+            "NSV_MAN"
+          ]
+        },
+        "practical": {
+          "value": "80–100",
+          "tag": "confirmed",
+          "source": [
+            "NSV_MAN"
+          ]
+        }
+      },
+      "penetration": {
+        "b32": {
+          "value": "20 мм на 100 м (НСВ, сталь 2П); 20 мм на 500 м (ДШКМ, RHA)",
+          "tag": "disputed",
+          "source": [
+            "WP_127"
+          ],
+          "note": "Два разных условия в одном источнике."
+        }
+      },
+      "roundsNeeded": {
+        "note": "Очереди по 5, закреплённые механизмы. Бегущая фигура: 5 до 300 м, 6 на 400, 8 на 500, 9 на 600, 11 на 700, 14 на 800, 20 на 1000. БТР (№ 13): 5 до 900 м, 6 на 1000–1200.",
+        "source": [
+          "NSV_MAN"
+        ],
+        "tag": "confirmed"
+      },
+      "usedBy": "Корд — российская замена НСВ; характеристики близки (прицельная 2000 м, WP_KORD).",
+      "hitModelRef": {
+        "class": "hmg",
+        "rEffM": 1500,
+        "directFirePlateauM": 480,
+        "minRangeM": 0
+      },
+      "ammoLoad": {
+        "unitName": "патрон",
+        "bkRounds": 300,
+        "roundKg": 0.135,
+        "bkKg": 40.5,
+        "carriedBk": 1,
+        "spendPerFireTurn": 50,
+        "spendBreakContact": 50,
+        "storedOn": "crew",
+        "tag": "assumption",
+        "source": [
+          "ДОВ (12,7×108)",
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "ags17",
+      "name": "АГС-17 / АГС-30, 30 мм",
+      "category": "agl",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "agl",
+      "ammoClasses": [
+        "agl_30"
+      ],
+      "sightRangeM": {
+        "value": 1700,
+        "tag": "confirmed",
+        "source": [
+          "WP_AGS17",
+          "WP_AGS30"
+        ],
+        "note": "АГС-17: 1730 м (рус. Википедия) или 1700 м; ГПД-30 для АГС-30 — до 2100 м."
+      },
+      "effectiveRangeM": {
+        "area": {
+          "value": 1700,
+          "tag": "disputed",
+          "source": [
+            "WP_AGS17"
+          ],
+          "note": "Отдельной «эффективной» дальности не найдено; принята прицельная."
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 1700,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "directFireRangeM": {
+        "note": {
+          "value": null,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Навесная траектория; дальность прямого выстрела не применяется. Плато модели — до 600 м (допущение)."
+        }
+      },
+      "rateOfFire": {
+        "cyclic": {
+          "value": "350–400",
+          "tag": "confirmed",
+          "source": [
+            "WP_AGS17"
+          ]
+        }
+      },
+      "fragmentation": {
+        "lethal_radius_m": {
+          "value": 7,
+          "tag": "confirmed",
+          "source": [
+            "WP_AGS17"
+          ],
+          "note": "«Радиус сплошного поражения: 7 метров»."
+        }
+      },
+      "modelDirectFirePlateauM": 600,
+      "hitModelRef": {
+        "class": "agl",
+        "rEffM": 1700,
+        "directFirePlateauM": 600,
+        "minRangeM": 0
+      },
+      "ammoLoad": {
+        "unitName": "граната",
+        "bkRounds": 300,
+        "roundKg": 0.35,
+        "bkKg": 105,
+        "carriedBk": 1,
+        "spendPerFireTurn": 30,
+        "spendBreakContact": 30,
+        "storedOn": "crew",
+        "tag": "disputed",
+        "source": [
+          "ВП АГС-30",
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "rpg7_pg7vl",
+      "name": "РПГ-7В, выстрел ПГ-7ВЛ",
+      "category": "at_unguided",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "unguided_at",
+      "ammoClasses": [
+        "heat_pg7vl"
+      ],
+      "sightRangeM": {
+        "value": 300,
+        "tag": "confirmed",
+        "source": [
+          "WP_RPG7",
+          "GUNRF_PG7VL"
+        ]
+      },
+      "effectiveRangeM": {
+        "armor": {
+          "value": 300,
+          "tag": "confirmed",
+          "source": [
+            "WP_RPG7"
+          ],
+          "note": "Прицельная дальность ПГ-7ВЛ 300 м; для РПГ-7 в целом «эффективная — до 300 м»."
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 300,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "directFireRangeM": {
+        "tank_2m": {
+          "value": 250,
+          "tag": "confirmed",
+          "source": [
+            "GUNRF_PG7VL"
+          ],
+          "note": "Для ПГ-7В; для РПГ-7 в целом указано 330 м (WP_RPG7)."
+        }
+      },
+      "penetration": {
+        "rha_mm": {
+          "value": 500,
+          "tag": "confirmed",
+          "source": [
+            "WP_RPG7"
+          ]
+        },
+        "behind_era": {
+          "value": null,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Не найдено; одиночная БЧ, ДЗ снижает действие — в матрице учтено допущением."
+        }
+      },
+      "hitProbabilitySource": {
+        "moving_panel": {
+          "50": 1,
+          "100": 0.96,
+          "200": 0.51,
+          "300": 0.22,
+          "400": 0.09,
+          "500": 0.04
+        },
+        "note": "Оценка армии США 1976 г.: панель 5×2,5 м, движется вбок 4 м/с.",
+        "source": [
+          "WPEN_RPG7"
+        ],
+        "tag": "confirmed"
+      },
+      "hitModelRef": {
+        "class": "unguided_at",
+        "rEffM": 300,
+        "directFirePlateauM": 250,
+        "minRangeM": 0
+      },
+      "ammoLoad": {
+        "unitName": "выстрел",
+        "bkRounds": 20,
+        "roundKg": 2.05,
+        "bkKg": 41,
+        "carriedBk": 0.2,
+        "spendPerFireTurn": 1,
+        "spendBreakContact": 1,
+        "storedOn": "soldier",
+        "tag": "confirmed",
+        "source": [
+          "ГОР табл. 1–2",
+          "решение пользователя 25.12.2026"
+        ]
+      }
+    },
+    {
+      "id": "rpg7_pg7vr",
+      "name": "РПГ-7В, выстрел ПГ-7ВР (тандем)",
+      "category": "at_unguided",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "unguided_at",
+      "ammoClasses": [
+        "heat_tandem"
+      ],
+      "sightRangeM": {
+        "value": 200,
+        "tag": "confirmed",
+        "source": [
+          "WP_RPG7"
+        ],
+        "note": "550 м с УП-7В."
+      },
+      "effectiveRangeM": {
+        "armor": {
+          "value": 200,
+          "tag": "confirmed",
+          "source": [
+            "WP_RPG7"
+          ]
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 200,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "directFireRangeM": {
+        "tank_2m": {
+          "value": 150,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Не найдено; принято 150 м — допущение (меньше, чем 250 м у ПГ-7ВЛ, из-за большей массы)."
+        }
+      },
+      "penetration": {
+        "rha_mm": {
+          "value": 700,
+          "tag": "disputed",
+          "source": [
+            "WPEN_RPG7"
+          ],
+          "note": "Без ДЗ; рус. Википедия: «свыше 600»."
+        },
+        "behind_era_mm": {
+          "value": 600,
+          "tag": "disputed",
+          "source": [
+            "WP_RPG7",
+            "WPEN_RPG7"
+          ],
+          "note": "«ДЗ + 650» (рус.), 530 мм за ДЗ (англ.)."
+        }
+      },
+      "hitModelRef": {
+        "class": "unguided_at",
+        "rEffM": 200,
+        "directFirePlateauM": 150,
+        "minRangeM": 0
+      },
+      "ammoLoad": {
+        "unitName": "выстрел",
+        "bkRounds": 20,
+        "roundKg": 2.05,
+        "bkKg": 41,
+        "carriedBk": 0.2,
+        "spendPerFireTurn": 1,
+        "spendBreakContact": 1,
+        "storedOn": "soldier",
+        "tag": "confirmed",
+        "source": [
+          "ГОР табл. 1–2",
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "rpg7_tbg7v",
+      "name": "РПГ-7В, выстрел ТБГ-7В (термобарический)",
+      "category": "at_unguided",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "unguided_at",
+      "ammoClasses": [
+        "thermobaric"
+      ],
+      "sightRangeM": {
+        "value": 200,
+        "tag": "confirmed",
+        "source": [
+          "WP_RPG7"
+        ],
+        "note": "550 м с УП-7В."
+      },
+      "effectiveRangeM": {
+        "structures": {
+          "value": 200,
+          "tag": "confirmed",
+          "source": [
+            "WP_RPG7"
+          ]
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 200,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "directFireRangeM": {
+        "tank_2m": {
+          "value": 150,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Не найдено; принято 150 м — допущение."
+        }
+      },
+      "penetration": {
+        "note": {
+          "value": "30 мм (термобарический эффект)",
+          "tag": "disputed",
+          "source": [
+            "WPEN_RPG7"
+          ]
+        }
+      },
+      "fragmentation": {
+        "casualty_radius_m": {
+          "value": 10,
+          "tag": "confirmed",
+          "source": [
+            "WP_RPG7"
+          ],
+          "note": "«радиус поражения живой силы: 10 м»."
+        }
+      },
+      "hitModelRef": {
+        "class": "unguided_at",
+        "rEffM": 200,
+        "directFirePlateauM": 150,
+        "minRangeM": 0
+      },
+      "ammoLoad": {
+        "unitName": "выстрел",
+        "bkRounds": 20,
+        "roundKg": 2.05,
+        "bkKg": 41,
+        "carriedBk": 0.2,
+        "spendPerFireTurn": 1,
+        "spendBreakContact": 1,
+        "storedOn": "soldier",
+        "tag": "confirmed",
+        "source": [
+          "ГОР табл. 1–2",
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "rpg7_og7v",
+      "name": "РПГ-7В, выстрел ОГ-7В (осколочный)",
+      "category": "at_unguided",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "unguided_at",
+      "ammoClasses": [
+        "frag_og7v"
+      ],
+      "sightRangeM": {
+        "value": 350,
+        "tag": "confirmed",
+        "source": [
+          "WP_RPG7"
+        ],
+        "note": "700 м с УП-7В."
+      },
+      "effectiveRangeM": {
+        "personnel": {
+          "value": 350,
+          "tag": "disputed",
+          "source": [
+            "WP_RPG7"
+          ]
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 350,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "directFireRangeM": {
+        "tank_2m": {
+          "value": 200,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Не найдено; принято 200 м — допущение."
+        }
+      },
+      "fragmentation": {
+        "area_m2": {
+          "value": 150,
+          "tag": "confirmed",
+          "source": [
+            "WP_RPG7"
+          ]
+        },
+        "radius_m": {
+          "value": 7,
+          "tag": "disputed",
+          "source": [
+            "WPEN_RPG7"
+          ],
+          "note": "Против живой силы в бронежилетах; рус. Википедия даёт «радиус поражения 70 м», что похоже на разлёт осколков."
+        }
+      },
+      "hitModelRef": {
+        "class": "unguided_at",
+        "rEffM": 350,
+        "directFirePlateauM": 200,
+        "minRangeM": 0
+      },
+      "ammoLoad": {
+        "unitName": "выстрел",
+        "bkRounds": 20,
+        "roundKg": 2.05,
+        "bkKg": 41,
+        "carriedBk": 0.2,
+        "spendPerFireTurn": 1,
+        "spendBreakContact": 1,
+        "storedOn": "soldier",
+        "tag": "confirmed",
+        "source": [
+          "ГОР табл. 1–2",
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "rpg26",
+      "name": "РПГ-26 «Аглень» (или РПГ-22)",
+      "category": "at_unguided",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "unguided_at",
+      "ammoClasses": [
+        "heat_pg7vl"
+      ],
+      "sightRangeM": {
+        "value": 250,
+        "tag": "confirmed",
+        "source": [
+          "WP_RPG26",
+          "WPEN_RPG26"
+        ]
+      },
+      "effectiveRangeM": {
+        "armor": {
+          "value": 250,
+          "tag": "confirmed",
+          "source": [
+            "WPEN_RPG26"
+          ]
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 250,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "directFireRangeM": {
+        "tank_2m": {
+          "value": 170,
+          "tag": "confirmed",
+          "source": [
+            "WP_RPG26"
+          ],
+          "note": "РПГ-22 — 160 м (WP_RPG22)."
+        }
+      },
+      "penetration": {
+        "rha_mm": {
+          "value": 440,
+          "tag": "confirmed",
+          "source": [
+            "WP_RPG26"
+          ],
+          "note": "РПГ-22 — 400 мм."
+        },
+        "reinforced_concrete_m": {
+          "value": 1,
+          "tag": "confirmed",
+          "source": [
+            "WPEN_RPG26"
+          ]
+        },
+        "brick_m": {
+          "value": 1.5,
+          "tag": "confirmed",
+          "source": [
+            "WPEN_RPG26"
+          ]
+        }
+      },
+      "hitModelRef": {
+        "class": "unguided_at",
+        "rEffM": 250,
+        "directFirePlateauM": 170,
+        "minRangeM": 0
+      },
+      "ammoLoad": {
+        "unitName": "выстрел",
+        "bkRounds": 1,
+        "roundKg": 2.6,
+        "bkKg": 2.6,
+        "carriedBk": 0.5,
+        "spendPerFireTurn": 1,
+        "spendBreakContact": 1,
+        "storedOn": "soldier",
+        "tag": "confirmed",
+        "source": [
+          "ГОР табл. 1–2",
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "rpo_a",
+      "name": "РПО-А «Шмель»",
+      "category": "thermobaric",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "unguided_at",
+      "ammoClasses": [
+        "thermobaric"
+      ],
+      "sightRangeM": {
+        "value": 600,
+        "tag": "confirmed",
+        "source": [
+          "WP_RPO"
+        ],
+        "note": "Диоптрический прицел; ОПО — 450 м."
+      },
+      "effectiveRangeM": {
+        "structures": {
+          "value": 600,
+          "tag": "disputed",
+          "source": [
+            "WP_RPO"
+          ]
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 600,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "directFireRangeM": {
+        "note": {
+          "value": null,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Не найдено; плато модели — до 200 м (допущение)."
+        }
+      },
+      "fragmentation": {
+        "area_open_m2": {
+          "value": 50,
+          "tag": "confirmed",
+          "source": [
+            "WP_RPO"
+          ],
+          "note": "«на открытой местности — от 50 м², в замкнутом пространстве — до 80 м²»."
+        },
+        "volume_m3": {
+          "value": 80,
+          "tag": "confirmed",
+          "source": [
+            "WP_RPO"
+          ]
+        }
+      },
+      "modelDirectFirePlateauM": 200,
+      "hitModelRef": {
+        "class": "unguided_at",
+        "rEffM": 600,
+        "directFirePlateauM": 200,
+        "minRangeM": 0
+      },
+      "ammoLoad": {
+        "unitName": "выстрел",
+        "bkRounds": 1,
+        "roundKg": 11,
+        "bkKg": 11,
+        "carriedBk": 1,
+        "spendPerFireTurn": 1,
+        "spendBreakContact": 1,
+        "storedOn": "soldier",
+        "tag": "assumption",
+        "source": [
+          "ВП",
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "fagot",
+      "name": "ПТРК 9К111 «Фагот»",
+      "category": "atgm",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "atgm_saclos",
+      "ammoClasses": [
+        "atgm"
+      ],
+      "minRangeM": {
+        "value": 70,
+        "tag": "confirmed",
+        "source": [
+          "WP_FAGOT",
+          "WPEN_FAGOT"
+        ]
+      },
+      "effectiveRangeM": {
+        "armor": {
+          "value": 2000,
+          "tag": "confirmed",
+          "source": [
+            "WP_FAGOT",
+            "WPEN_FAGOT"
+          ],
+          "note": "9М111М — до 2500 м."
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 2000,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "directFireRangeM": {
+        "note": {
+          "value": null,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Управляемая ракета: дальность прямого выстрела не применяется."
+        }
+      },
+      "penetration": {
+        "text": {
+          "value": "400 мм RHA (9М111); до 460 мм (9М111-2)",
+          "tag": "disputed",
+          "source": [
+            "WP_FAGOT",
+            "WPEN_FAGOT"
+          ]
+        }
+      },
+      "guidance": "SACLOS по проводам",
+      "hitModelRef": {
+        "class": "atgm_saclos",
+        "rEffM": 2000,
+        "directFirePlateauM": null,
+        "minRangeM": 70
+      },
+      "ammoLoad": {
+        "unitName": "ракета",
+        "bkRounds": 8,
+        "roundKg": 13.42,
+        "bkKg": 107.36,
+        "carriedBk": 1,
+        "spendPerFireTurn": 1,
+        "spendBreakContact": 1,
+        "storedOn": "crew",
+        "tag": "confirmed",
+        "source": [
+          "ДОВ",
+          "ВП",
+          "решение пользователя 25.12.2026"
+        ]
+      }
+    },
+    {
+      "id": "konkurs",
+      "name": "ПТРК 9К113 «Конкурс» / «Конкурс-М»",
+      "category": "atgm",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "atgm_saclos",
+      "ammoClasses": [
+        "atgm"
+      ],
+      "minRangeM": {
+        "value": 75,
+        "tag": "confirmed",
+        "source": [
+          "WP_KONKURS",
+          "WPEN_KONKURS"
+        ]
+      },
+      "effectiveRangeM": {
+        "armor": {
+          "value": 4000,
+          "tag": "confirmed",
+          "source": [
+            "WP_KONKURS",
+            "WPEN_KONKURS"
+          ],
+          "note": "Днём 75–4000 м, ночью до 3500 м (Конкурс-М)."
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 4000,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "directFireRangeM": {
+        "note": {
+          "value": null,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Управляемая ракета: дальность прямого выстрела не применяется."
+        }
+      },
+      "penetration": {
+        "text": {
+          "value": "600 мм (9М113); 750–800 мм, в т. ч. за ДЗ (9М113М)",
+          "tag": "disputed",
+          "source": [
+            "WP_KONKURS",
+            "WPEN_KONKURS"
+          ]
+        }
+      },
+      "guidance": "SACLOS по проводам",
+      "hitModelRef": {
+        "class": "atgm_saclos",
+        "rEffM": 4000,
+        "directFirePlateauM": null,
+        "minRangeM": 75
+      },
+      "ammoLoad": {
+        "unitName": "ракета",
+        "bkRounds": 15,
+        "roundKg": 13.42,
+        "bkKg": 201.3,
+        "carriedBk": 1,
+        "spendPerFireTurn": 1,
+        "spendBreakContact": 1,
+        "storedOn": "vehicle",
+        "tag": "confirmed",
+        "source": [
+          "ДОВ",
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "kornet",
+      "name": "ПТРК 9К135 «Корнет»",
+      "category": "atgm",
+      "sides": [
+        "rf"
+      ],
+      "hitClass": "atgm_beam",
+      "ammoClasses": [
+        "atgm"
+      ],
+      "minRangeM": {
+        "value": 100,
+        "tag": "confirmed",
+        "source": [
+          "WP_KORNET"
+        ]
+      },
+      "effectiveRangeM": {
+        "armor": {
+          "value": 5500,
+          "tag": "confirmed",
+          "source": [
+            "WP_KORNET"
+          ],
+          "note": "9М133-1; базовый 9М133 — 5000 м."
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 5500,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "directFireRangeM": {
+        "note": {
+          "value": null,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Не применяется."
+        }
+      },
+      "penetration": {
+        "behind_era_mm": {
+          "value": "1000–1200",
+          "tag": "confirmed",
+          "source": [
+            "WP_KORNET"
+          ]
+        }
+      },
+      "guidance": "Полуавтоматическое по лазерному лучу",
+      "hitModelRef": {
+        "class": "atgm_beam",
+        "rEffM": 5500,
+        "directFirePlateauM": null,
+        "minRangeM": 100
+      },
+      "ammoLoad": {
+        "unitName": "ракета",
+        "bkRounds": 4,
+        "roundKg": 15,
+        "bkKg": 60,
+        "carriedBk": 1,
+        "spendPerFireTurn": 1,
+        "spendBreakContact": 1,
+        "storedOn": "crew",
+        "tag": "assumption",
+        "source": [
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "stugna",
+      "name": "ПТРК «Стугна-П»",
+      "category": "atgm",
+      "sides": [
+        "zsu"
+      ],
+      "hitClass": "atgm_beam",
+      "ammoClasses": [
+        "atgm"
+      ],
+      "minRangeM": {
+        "value": 100,
+        "tag": "confirmed",
+        "source": [
+          "WP_STUGNA"
+        ]
+      },
+      "effectiveRangeM": {
+        "armor": {
+          "value": 5000,
+          "tag": "confirmed",
+          "source": [
+            "WP_STUGNA"
+          ],
+          "note": "РК-2С; РК-2М-К — 5500 м."
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 5000,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "directFireRangeM": {
+        "note": {
+          "value": null,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Не применяется."
+        }
+      },
+      "penetration": {
+        "behind_era_mm": {
+          "value": "не менее 800",
+          "tag": "confirmed",
+          "source": [
+            "WP_STUGNA"
+          ],
+          "note": "РК-2М-К — 1100 мм."
+        }
+      },
+      "guidance": "По лазерному лучу, выносной пульт",
+      "hitModelRef": {
+        "class": "atgm_beam",
+        "rEffM": 5000,
+        "directFirePlateauM": null,
+        "minRangeM": 100
+      },
+      "ammoLoad": {
+        "unitName": "ракета",
+        "bkRounds": 4,
+        "roundKg": 15,
+        "bkKg": 60,
+        "carriedBk": 1,
+        "spendPerFireTurn": 1,
+        "spendBreakContact": 1,
+        "storedOn": "crew",
+        "tag": "assumption",
+        "source": [
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "korsar",
+      "name": "ПТРК РК-3 «Корсар»",
+      "category": "atgm",
+      "sides": [
+        "zsu"
+      ],
+      "hitClass": "atgm_beam",
+      "ammoClasses": [
+        "atgm"
+      ],
+      "effectiveRangeM": {
+        "armor": {
+          "value": 2500,
+          "tag": "confirmed",
+          "source": [
+            "WP_KORSAR"
+          ]
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 2500,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "directFireRangeM": {
+        "note": {
+          "value": null,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Не применяется."
+        }
+      },
+      "penetration": {
+        "behind_era_mm": {
+          "value": 550,
+          "tag": "confirmed",
+          "source": [
+            "WP_KORSAR"
+          ]
+        }
+      },
+      "hitProbabilitySource": {
+        "text": "Вероятность поражения цели 0,70–0,85",
+        "source": [
+          "WP_KORSAR"
+        ],
+        "tag": "disputed"
+      },
+      "hitModelRef": {
+        "class": "atgm_beam",
+        "rEffM": 2500,
+        "directFirePlateauM": null,
+        "minRangeM": 0
+      },
+      "ammoLoad": {
+        "unitName": "ракета",
+        "bkRounds": 4,
+        "roundKg": 14.6,
+        "bkKg": 58.4,
+        "carriedBk": 1,
+        "spendPerFireTurn": 1,
+        "spendBreakContact": 1,
+        "storedOn": "crew",
+        "tag": "assumption",
+        "source": [
+          "ВП Корсар",
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "nlaw",
+      "name": "NLAW",
+      "category": "atgm",
+      "sides": [
+        "zsu"
+      ],
+      "hitClass": "atgm_predicted",
+      "ammoClasses": [
+        "heat_tandem"
+      ],
+      "minRangeM": {
+        "value": 20,
+        "tag": "confirmed",
+        "source": [
+          "WPEN_NLAW"
+        ]
+      },
+      "effectiveRangeM": {
+        "moving": {
+          "value": 400,
+          "tag": "confirmed",
+          "source": [
+            "WPEN_NLAW"
+          ],
+          "note": "Требование: поразить движущуюся цель на 400 м, неподвижную на 600 м."
+        },
+        "stationary": {
+          "value": 600,
+          "tag": "confirmed",
+          "source": [
+            "WPEN_NLAW"
+          ],
+          "note": "Максимальная 1000 м."
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 600,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "directFireRangeM": {
+        "note": {
+          "value": null,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Не применяется."
+        }
+      },
+      "penetration": {
+        "mm": {
+          "value": "> 500",
+          "tag": "confirmed",
+          "source": [
+            "WPEN_NLAW"
+          ]
+        }
+      },
+      "guidance": "Прогнозируемая линия визирования; атака сверху или прямая",
+      "hitModelRef": {
+        "class": "atgm_predicted",
+        "rEffM": 600,
+        "directFirePlateauM": null,
+        "minRangeM": 20
+      },
+      "ammoLoad": {
+        "unitName": "ракета",
+        "bkRounds": 4,
+        "roundKg": 12.5,
+        "bkKg": 50,
+        "carriedBk": 1,
+        "spendPerFireTurn": 1,
+        "spendBreakContact": 1,
+        "storedOn": "crew",
+        "tag": "assumption",
+        "source": [
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "javelin",
+      "name": "FGM-148 Javelin",
+      "category": "atgm",
+      "sides": [
+        "zsu"
+      ],
+      "hitClass": "atgm_top",
+      "ammoClasses": [
+        "atgm"
+      ],
+      "effectiveRangeM": {
+        "original_clu": {
+          "value": 2500,
+          "tag": "confirmed",
+          "source": [
+            "WPEN_JAVELIN"
+          ],
+          "note": "Первые варианты — 2000 м."
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 2500,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "directFireRangeM": {
+        "note": {
+          "value": null,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Не применяется."
+        }
+      },
+      "penetration": {
+        "mm": {
+          "value": "> 762",
+          "tag": "disputed",
+          "source": [
+            "WPEN_JAVELIN"
+          ],
+          "note": "«well in excess of 30 inches»; точные данные закрыты."
+        }
+      },
+      "guidance": "Самонаведение, атака сверху или прямая",
+      "hitModelRef": {
+        "class": "atgm_top",
+        "rEffM": 2500,
+        "directFirePlateauM": null,
+        "minRangeM": 0
+      },
+      "ammoLoad": {
+        "unitName": "ракета",
+        "bkRounds": 4,
+        "roundKg": 15.9,
+        "bkKg": 63.6,
+        "carriedBk": 1,
+        "spendPerFireTurn": 1,
+        "spendBreakContact": 1,
+        "storedOn": "crew",
+        "tag": "assumption",
+        "source": [
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "igla",
+      "name": "ПЗРК 9К38 «Игла»",
+      "category": "manpads",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": null,
+      "ammoClasses": [],
+      "effectiveRangeM": {
+        "air": {
+          "value": 5200,
+          "tag": "confirmed",
+          "source": [
+            "WP_IGLA"
+          ],
+          "note": "До 5000 м по данным КБМ на странице; англ. Википедия: 5,2 км."
+        }
+      },
+      "altitudeM": {
+        "min": {
+          "value": 10,
+          "tag": "confirmed",
+          "source": [
+            "WP_IGLA"
+          ]
+        },
+        "max": {
+          "value": 3500,
+          "tag": "confirmed",
+          "source": [
+            "WP_IGLA"
+          ]
+        }
+      },
+      "note": "Только воздушные цели. В v1 авиации нет; параметры — для справки.",
+      "ammoLoad": {
+        "unitName": "ракета",
+        "bkRounds": 2,
+        "roundKg": 10.6,
+        "bkKg": 21.2,
+        "carriedBk": 1,
+        "spendPerFireTurn": 1,
+        "spendBreakContact": 1,
+        "storedOn": "crew",
+        "tag": "assumption",
+        "source": [
+          "ВП Игла",
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "strela2m",
+      "name": "ПЗРК 9К32М «Стрела-2М»",
+      "category": "manpads",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": null,
+      "ammoClasses": [],
+      "effectiveRangeM": {
+        "air": {
+          "value": "800–4200",
+          "tag": "confirmed",
+          "source": [
+            "WP_STRELA",
+            "WPEN_STRELA"
+          ]
+        }
+      },
+      "altitudeM": {
+        "min": {
+          "value": 50,
+          "tag": "confirmed",
+          "source": [
+            "WP_STRELA"
+          ]
+        },
+        "max": {
+          "value": 2300,
+          "tag": "confirmed",
+          "source": [
+            "WP_STRELA"
+          ]
+        }
+      },
+      "note": "Только воздушные цели.",
+      "ammoLoad": {
+        "unitName": "ракета",
+        "bkRounds": 2,
+        "roundKg": 10.6,
+        "bkKg": 21.2,
+        "carriedBk": 1,
+        "spendPerFireTurn": 1,
+        "spendBreakContact": 1,
+        "storedOn": "crew",
+        "tag": "assumption",
+        "source": [
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "stinger",
+      "name": "FIM-92 Stinger",
+      "category": "manpads",
+      "sides": [
+        "zsu"
+      ],
+      "hitClass": null,
+      "ammoClasses": [],
+      "effectiveRangeM": {
+        "air": {
+          "value": "около 160–4800",
+          "tag": "disputed",
+          "source": [
+            "WPEN_STINGER"
+          ],
+          "note": "В источнике 0,1–3 мили."
+        }
+      },
+      "altitudeM": {
+        "note": {
+          "value": null,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Высоты в просмотренном источнике нет."
+        }
+      },
+      "note": "Только воздушные цели.",
+      "ammoLoad": {
+        "unitName": "ракета",
+        "bkRounds": 2,
+        "roundKg": 10.1,
+        "bkKg": 20.2,
+        "carriedBk": 1,
+        "spendPerFireTurn": 1,
+        "spendBreakContact": 1,
+        "storedOn": "crew",
+        "tag": "assumption",
+        "source": [
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "2a42",
+      "name": "30-мм пушка 2А42 (БМП-2, БМД-2) / 2А72 (БТР-82А, БМД-4М)",
+      "category": "autocannon",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "autocannon",
+      "ammoClasses": [
+        "ac_30_ap",
+        "ac_30_he"
+      ],
+      "effectiveRangeM": {
+        "light_armor": {
+          "value": 1500,
+          "tag": "confirmed",
+          "source": [
+            "WP_2A42"
+          ]
+        },
+        "personnel": {
+          "value": 4000,
+          "tag": "confirmed",
+          "source": [
+            "WP_2A42"
+          ]
+        },
+        "air": {
+          "value": 2000,
+          "tag": "confirmed",
+          "source": [
+            "WP_2A42"
+          ]
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 1500,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ],
+        "note": "Против бронетехники; по пехоте огонь дальше 1500 м малоэффективен — допущение, предел 2000 м."
+      },
+      "directFireRangeM": {
+        "tank_2m": {
+          "value": null,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Не найдено; плато модели — до 1000 м (допущение)."
+        }
+      },
+      "rateOfFire": {
+        "low": {
+          "value": "200–300",
+          "tag": "confirmed",
+          "source": [
+            "WP_2A42"
+          ]
+        },
+        "high": {
+          "value": "550–800",
+          "tag": "confirmed",
+          "source": [
+            "WP_2A42"
+          ]
+        }
+      },
+      "penetration": {
+        "bt_3ubr6_60deg": {
+          "value": {
+            "100": 40,
+            "500": 25,
+            "1000": 18,
+            "1500": 15
+          },
+          "tag": "confirmed",
+          "source": [
+            "WP_2A42"
+          ],
+          "note": "мм под углом 60°."
+        },
+        "kerner_3ubr8_60deg": {
+          "value": {
+            "100": 45,
+            "500": 33,
+            "1000": 28,
+            "1500": 25
+          },
+          "tag": "confirmed",
+          "source": [
+            "WP_2A42"
+          ],
+          "note": "мм под углом 60°."
+        }
+      },
+      "modelDirectFirePlateauM": 1000,
+      "hitModelRef": {
+        "class": "autocannon",
+        "rEffM": 1500,
+        "directFirePlateauM": 1000,
+        "minRangeM": 0
+      },
+      "ammoLoad": {
+        "unitName": "выстрел",
+        "bkRounds": 300,
+        "roundKg": 0.858,
+        "bkKg": 257.4,
+        "carriedBk": 1,
+        "spendPerFireTurn": 20,
+        "spendBreakContact": 20,
+        "storedOn": "vehicle",
+        "tag": "confirmed",
+        "source": [
+          "ОШС16",
+          "ВП 2А42",
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "bmd4m",
+      "name": "БМД-4М: 100-мм 2А70 + 30-мм 2А72",
+      "category": "autocannon",
+      "sides": [
+        "rf"
+      ],
+      "hitClass": "autocannon",
+      "ammoClasses": [
+        "ac_30_ap",
+        "ac_30_he",
+        "he_100"
+      ],
+      "effectiveRangeM": {
+        "2a70_he": {
+          "value": 4000,
+          "tag": "confirmed",
+          "source": [
+            "WP_BMD4",
+            "WPEN_2A70"
+          ],
+          "note": "3ОФ32: 0,3–4,0 км."
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 4000,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "directFireRangeM": {
+        "tank_2m": {
+          "value": null,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Не найдено."
+        }
+      },
+      "fragmentation": {
+        "2a70_area_m2": {
+          "value": 160,
+          "tag": "disputed",
+          "source": [
+            "WPEN_2A70"
+          ],
+          "note": "Площадь поражения 3ОФ32."
+        }
+      },
+      "modelDirectFirePlateauM": 1000,
+      "hitModelRef": {
+        "class": "autocannon",
+        "rEffM": 4000,
+        "directFirePlateauM": 1000,
+        "minRangeM": 0
+      },
+      "ammoLoad": {
+        "unitName": "выстрел",
+        "bkRounds": 464,
+        "roundKg": 0.858,
+        "bkKg": 398.1,
+        "carriedBk": 1,
+        "spendPerFireTurn": 20,
+        "spendBreakContact": 20,
+        "storedOn": "vehicle",
+        "tag": "confirmed",
+        "source": [
+          "ОШС16",
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "2a28",
+      "name": "73-мм орудие 2А28 «Гром» (БМП-1, БМД-1)",
+      "category": "at_unguided",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "unguided_at",
+      "ammoClasses": [
+        "heat_pg7vl",
+        "frag_og7v"
+      ],
+      "effectiveRangeM": {
+        "pg15v": {
+          "value": 765,
+          "tag": "confirmed",
+          "source": [
+            "WP_2A28"
+          ],
+          "note": "Попадание в цель высотой 2 м; максимальная 1300 м. Англ. Википедия: в боевых условиях до 500 м."
+        },
+        "og15v_max": {
+          "value": 4400,
+          "tag": "confirmed",
+          "source": [
+            "WP_2A28"
+          ]
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 1000,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ],
+        "note": "Между боевой эффективной 500 м и максимальной 1300 м."
+      },
+      "directFireRangeM": {
+        "tank_2m": {
+          "value": 765,
+          "tag": "confirmed",
+          "source": [
+            "WP_2A28"
+          ],
+          "note": "Для гранаты ПГ-9."
+        }
+      },
+      "rateOfFire": {
+        "practical": {
+          "value": "6–8",
+          "tag": "confirmed",
+          "source": [
+            "WP_2A28"
+          ]
+        }
+      },
+      "penetration": {
+        "rha_mm": {
+          "value": "280–350",
+          "tag": "disputed",
+          "source": [
+            "WPEN_2A28"
+          ]
+        }
+      },
+      "hitModelRef": {
+        "class": "unguided_at",
+        "rEffM": 1000,
+        "directFirePlateauM": 765,
+        "minRangeM": 0
+      },
+      "ammoLoad": {
+        "unitName": "выстрел",
+        "bkRounds": 40,
+        "roundKg": 4,
+        "bkKg": 160,
+        "carriedBk": 1,
+        "spendPerFireTurn": 2,
+        "spendBreakContact": 2,
+        "storedOn": "vehicle",
+        "tag": "confirmed",
+        "source": [
+          "ГОР табл. 1–2",
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "mortar82",
+      "name": "82-мм миномёт (2Б14 «Поднос»)",
+      "category": "mortar",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "mortar",
+      "ammoClasses": [
+        "mortar_82"
+      ],
+      "effectiveRangeM": {
+        "max": {
+          "value": 3922,
+          "tag": "confirmed",
+          "source": [
+            "WP_2B14"
+          ],
+          "note": "Дальнобойный заряд; с полным переменным — 3100 м."
+        },
+        "min": {
+          "value": 85,
+          "tag": "confirmed",
+          "source": [
+            "WP_2B14"
+          ]
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 3900,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "minRangeM": {
+        "value": 85,
+        "tag": "confirmed",
+        "source": [
+          "WP_2B14"
+        ]
+      },
+      "rateOfFire": {
+        "with_correction": {
+          "value": 15,
+          "tag": "confirmed",
+          "source": [
+            "WP_2B14"
+          ]
+        },
+        "without_correction": {
+          "value": 22,
+          "tag": "confirmed",
+          "source": [
+            "WP_2B14"
+          ]
+        }
+      },
+      "fragmentation": {
+        "effect_radius_m": {
+          "value": 18,
+          "tag": "disputed",
+          "source": [
+            "AI_MORTAR"
+          ],
+          "note": "«радіус ураження 82-мм міни становить не менше 18 м»; стоящая пехота — до 30 м."
+        }
+      },
+      "directFireRangeM": {
+        "note": {
+          "value": null,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Навесной огонь."
+        }
+      },
+      "hitModelRef": {
+        "class": "mortar",
+        "rEffM": 3900,
+        "directFirePlateauM": null,
+        "minRangeM": 85
+      },
+      "ammoLoad": {
+        "unitName": "мина",
+        "bkRounds": 120,
+        "roundKg": 3.14,
+        "bkKg": 376.8,
+        "carriedBk": 0.5,
+        "spendPerFireTurn": 6,
+        "spendBreakContact": 6,
+        "storedOn": "crew",
+        "tag": "confirmed",
+        "source": [
+          "ДОВ",
+          "ВП 2Б14",
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "mortar120",
+      "name": "120-мм миномёт (2Б11 / 2С12)",
+      "category": "mortar",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "mortar",
+      "ammoClasses": [
+        "mortar_120"
+      ],
+      "effectiveRangeM": {
+        "max": {
+          "value": 7100,
+          "tag": "confirmed",
+          "source": [
+            "WPEN_2B11"
+          ],
+          "note": "3ОФ34/3ОФ36 — 7,1 км."
+        },
+        "min": {
+          "value": 460,
+          "tag": "confirmed",
+          "source": [
+            "WPEN_2B11"
+          ]
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 7100,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "minRangeM": {
+        "value": 460,
+        "tag": "confirmed",
+        "source": [
+          "WPEN_2B11"
+        ]
+      },
+      "rateOfFire": {
+        "practical": {
+          "value": 15,
+          "tag": "confirmed",
+          "source": [
+            "WPEN_2B11"
+          ]
+        }
+      },
+      "fragmentation": {
+        "area_personnel_m2": {
+          "value": {
+            "3OF36": 1700,
+            "53-OF-843B": 1200,
+            "3OF34": 2250
+          },
+          "tag": "confirmed",
+          "source": [
+            "WPEN_2B11"
+          ],
+          "note": "Площадь поражения живой силы."
+        },
+        "prone_radius_m": {
+          "value": 25,
+          "tag": "disputed",
+          "source": [
+            "AI_MORTAR"
+          ],
+          "note": "Залёгшая пехота — в радиусе 25 м; не успевшая лечь — 60 м."
+        }
+      },
+      "directFireRangeM": {
+        "note": {
+          "value": null,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "note": "Навесной огонь."
+        }
+      },
+      "hitModelRef": {
+        "class": "mortar",
+        "rEffM": 7100,
+        "directFirePlateauM": null,
+        "minRangeM": 460
+      },
+      "ammoLoad": {
+        "unitName": "мина",
+        "bkRounds": 80,
+        "roundKg": 16.8,
+        "bkKg": 1344,
+        "carriedBk": 0.6,
+        "spendPerFireTurn": 4,
+        "spendBreakContact": 4,
+        "storedOn": "crew",
+        "tag": "confirmed",
+        "source": [
+          "ДОВ",
+          "ВП 2Б11",
+          "решение пользователя 25.12.2026"
+        ]
+      }
+    },
+    {
+      "id": "tank125",
+      "name": "125-мм танковая пушка 2А46 (справочно)",
+      "category": "tank_gun",
+      "sides": [
+        "rf",
+        "zsu"
+      ],
+      "hitClass": "tank_gun",
+      "ammoClasses": [
+        "tank_125_ap",
+        "tank_125_he"
+      ],
+      "effectiveRangeM": {
+        "ap": {
+          "value": 3000,
+          "tag": "disputed",
+          "source": [
+            "WP_2A46"
+          ],
+          "note": "Дальность стрельбы БПС/БКС 3000 м."
+        },
+        "he_direct": {
+          "value": 5000,
+          "tag": "disputed",
+          "source": [
+            "WP_2A46"
+          ],
+          "note": "ОФС; максимальная дальность ОФС 9400 м (war-russia.info)."
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 3000,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "directFireRangeM": {
+        "tank_2m": {
+          "value": 2100,
+          "tag": "disputed",
+          "source": [
+            "WRU_D81"
+          ],
+          "note": "Требование 1961 г.: дальность прямого выстрела 2100 м; фактическое значение для 2А46 не найдено."
+        }
+      },
+      "rateOfFire": {
+        "practical": {
+          "value": "до 8",
+          "tag": "confirmed",
+          "source": [
+            "WP_2A46"
+          ]
+        }
+      },
+      "penetration": {
+        "3bm42_mango": {
+          "value": "520 мм при 0° и 230 мм при 60° на 2000 м",
+          "tag": "disputed",
+          "source": [
+            "WPEN_125"
+          ]
+        },
+        "3bm15": {
+          "value": "400 мм при 0° на 2000 м",
+          "tag": "disputed",
+          "source": [
+            "WPEN_125"
+          ]
+        }
+      },
+      "hitProbabilitySource": {
+        "text": "Т-62, БОПС: около 50 % попаданий первым выстрелом по неподвижной цели в пределах 1500 м",
+        "source": [
+          "TRADOC1"
+        ],
+        "tag": "confirmed"
+      },
+      "note": "В сценарии Гостомеля танков нет; справочно.",
+      "hitModelRef": {
+        "class": "tank_gun",
+        "rEffM": 3000,
+        "directFirePlateauM": 2100,
+        "minRangeM": 0
+      },
+      "ammoLoad": {
+        "unitName": "выстрел",
+        "bkRounds": 40,
+        "roundKg": 23,
+        "bkKg": 920,
+        "carriedBk": 1,
+        "spendPerFireTurn": 2,
+        "spendBreakContact": 2,
+        "storedOn": "vehicle",
+        "tag": "assumption",
+        "source": [
+          "formats.md 12.A.1"
+        ]
+      }
+    },
+    {
+      "id": "d30",
+      "name": "122-мм гаубица Д-30 (2А18) — для события обстрела полосы",
+      "category": "artillery",
+      "sides": [
+        "zsu"
+      ],
+      "hitClass": "mortar",
+      "ammoClasses": [
+        "arty_122_he"
+      ],
+      "effectiveRangeM": {
+        "max": {
+          "value": 15300,
+          "tag": "disputed",
+          "source": [
+            "VM_D30",
+            "NUOU_D30",
+            "WPEN_D30",
+            "WRU_D30"
+          ],
+          "note": "Наибольшая дальность ОФС 15 300 м. Рус. Википедия: 15,4 км — спорно."
+        },
+        "max_rap": {
+          "value": 21900,
+          "tag": "confirmed",
+          "source": [
+            "WPEN_D30",
+            "WRU_D30"
+          ],
+          "note": "Активно-реактивный снаряд; Музей Победы даёт 21 000 м."
+        },
+        "min": {
+          "value": 1000,
+          "tag": "disputed",
+          "source": [
+            "TS145"
+          ],
+          "note": "Наименьшая дальность в кратких таблицах стрельбы: заряд четвёртый, настильная траектория, первая строка 1000 м. Отдельной характеристики «наименьшая дальность» в просмотренных источниках нет."
+        }
+      },
+      "gameMaxRangeM": {
+        "value": 15300,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ],
+        "note": "Максимальная дальность ОФС."
+      },
+      "minRangeM": {
+        "value": 1000,
+        "tag": "disputed",
+        "source": [
+          "TS145"
+        ],
+        "note": "Первая строка таблиц для заряда четвёртого."
+      },
+      "directFireRangeM": {
+        "note": {
+          "value": 850,
+          "tag": "disputed",
+          "source": [
+            "VM_D30"
+          ],
+          "note": "Дальность прямого выстрела 850 м (цель не указана). Для навесного огня не используется."
+        }
+      },
+      "rateOfFire": {
+        "max": {
+          "value": "6–8",
+          "tag": "confirmed",
+          "source": [
+            "WP_D30",
+            "VM_D30",
+            "NUOU_D30"
+          ],
+          "unit": "выстр./мин"
+        },
+        "sustained": {
+          "value": "около 75",
+          "tag": "disputed",
+          "source": [
+            "WPEN_D30"
+          ],
+          "unit": "выстр./ч",
+          "note": "Англ. Википедия отмечает разногласия, достижима ли максимальная скорострельность при стрельбе с закрытых позиций."
+        }
+      },
+      "fragmentation": {
+        "fragments_total": {
+          "value": "около 1000",
+          "tag": "disputed",
+          "source": [
+            "AMMO122"
+          ],
+          "note": "ОФ-462; из них 400–500 убойных."
+        },
+        "effective_area": {
+          "value": "60 м по фронту × 20 м в глубину",
+          "tag": "disputed",
+          "source": [
+            "AMMO122"
+          ],
+          "note": "Площадь действительного поражения: вероятность попадания осколка в ростовую фигуру 50 %."
+        },
+        "continuous_area": {
+          "value": "18 × 8 м",
+          "tag": "disputed",
+          "source": [
+            "AMMO122"
+          ],
+          "note": "Площадь сплошного поражения: вероятность попадания в ростовую фигуру 90 %."
+        },
+        "simplified_area": {
+          "value": "40 × 8 м",
+          "tag": "disputed",
+          "source": [
+            "AMMO122"
+          ],
+          "note": "Позднейшая упрощённая характеристика."
+        },
+        "fragment_travel_m": {
+          "value": "250–300",
+          "tag": "disputed",
+          "source": [
+            "AMMO122"
+          ],
+          "note": "Отдельные осколки сохраняют убойное действие."
+        }
+      },
+      "scenarioEvent": {
+        "id": "ng_d30_runway_fire",
+        "turn": 9,
+        "localTime": "12:36",
+        "timeTag": "assumption",
+        "note": "Событие scenario.json: две гаубицы Д-30 4-й бригады оперативного назначения Нацгвардии Украины в Горенке обстреливают полосу. Время — допущение. Сам факт — спорно (BAR187). Эффект в scenario.json не задан; scenario.json не менялся.",
+        "source": [
+          "BAR187"
+        ]
+      },
+      "note": "Добавлено по решению пользователя 25.12.2026. Навесной огонь; модель — как у миномётов (класс mortar).",
+      "hitModelRef": {
+        "class": "mortar",
+        "rEffM": 15300,
+        "directFirePlateauM": null,
+        "minRangeM": 1000
+      },
+      "ammoLoad": {
+        "unitName": "выстрел",
+        "bkRounds": 80,
+        "roundKg": 21.76,
+        "bkKg": 1740.8,
+        "carriedBk": 1,
+        "spendPerFireTurn": 0,
+        "spendBreakContact": 0,
+        "storedOn": "crew",
+        "tag": "confirmed",
+        "source": [
+          "ДОВ",
+          "formats.md 12.A.1"
+        ]
+      }
+    }
+  ],
+  "hitModel": {
+    "formula": {
+      "direct": "d > R_eff: 0; d <= D_pb: P0; D_pb < d <= R_eff: P0 - (P0 - P_edge) * (d - D_pb) / (R_eff - D_pb)",
+      "unguided_at": "d > R_eff: 0; иначе P0 * (P_far / P0) ^ (max(0, d - D_pb) / (R_far - D_pb)), где R_far = R_eff + 200 м; на R_eff значение около 0,2–0,3, дальше нуль. Спад в постоянное число раз на каждые 100 м, как в оценке армии США для РПГ-7",
+      "guided": "d < R_min или d > R_eff: 0; иначе P0 (плато на всей дальности управляемого полёта)",
+      "indirect": "d < R_min или d > R_eff: 0; иначе P0 (накрытие площади разрывами за ход; от дальности почти не зависит)",
+      "total": "P_hit = P_base(d) * k_move_target * k_posture * k_shooter_suppressed * k_shooter_moved * k_visibility * k_cover_exposure; затем clamp(0, 1)"
+    },
+    "classes": {
+      "small_arms": {
+        "P0": 0.6,
+        "P_edge": 0.15,
+        "curve": "direct"
+      },
+      "sniper": {
+        "P0": 0.85,
+        "P_edge": 0.2,
+        "curve": "direct"
+      },
+      "hmg": {
+        "P0": 0.6,
+        "P_edge": 0.2,
+        "curve": "direct"
+      },
+      "agl": {
+        "P0": 0.5,
+        "P_edge": 0.15,
+        "curve": "direct"
+      },
+      "autocannon": {
+        "P0": 0.6,
+        "P_edge": 0.2,
+        "curve": "direct"
+      },
+      "unguided_at": {
+        "P0": 0.7,
+        "P_far": 0.1,
+        "curve": "unguided_at"
+      },
+      "atgm_saclos": {
+        "P0": 0.75,
+        "curve": "guided"
+      },
+      "atgm_beam": {
+        "P0": 0.8,
+        "curve": "guided"
+      },
+      "atgm_top": {
+        "P0": 0.85,
+        "curve": "guided"
+      },
+      "atgm_predicted": {
+        "P0": 0.8,
+        "curve": "guided"
+      },
+      "tank_gun": {
+        "P0": 0.75,
+        "P_edge": 0.4,
+        "curve": "direct"
+      },
+      "mortar": {
+        "P0": 0.45,
+        "curve": "indirect"
+      }
+    },
+    "classTags": {
+      "tag": "assumption",
+      "source": [
+        "DESIGN"
+      ],
+      "note": "P0 и P_edge — игровые параметры, подобранные для согласия с порядком величин источников (см. calibration). Не нормативы."
+    },
+    "modifiers": {
+      "k_move_target": {
+        "stationary": 1,
+        "moving": 0.77,
+        "basis": "НСД и РПК: по движущейся цели количество патронов увеличивается в 1,3 раза; 1/1,3 ≈ 0,77",
+        "tag": "assumption",
+        "source": [
+          "RPK_NSD",
+          "NSD1987"
+        ]
+      },
+      "k_move_target_by_class": {
+        "unguided_at": 0.75,
+        "guided": 0.9,
+        "note": "РПГ-7: оценка армии США дана для движущейся панели, поэтому для неподвижной цели P выше; управляемые ракеты слабо зависят от скорости цели (TRADOC: TOW практически не зависит от скорости до 20 миль/ч). Допущение.",
+        "tag": "assumption",
+        "source": [
+          "WPEN_RPG7",
+          "TRADOC1",
+          "DESIGN"
+        ]
+      },
+      "k_posture": {
+        "standing_running": 1,
+        "crouch_kneeling": 0.8,
+        "prone": 0.6,
+        "vehicle": 1,
+        "note": "Положение цели. Для стрелкового оружия размер цели сильно влияет на расход патронов (таблицы СВД, РПК). Значения — допущение.",
+        "tag": "assumption",
+        "source": [
+          "SVD_NSD",
+          "RPK_NSD",
+          "DESIGN"
+        ]
+      },
+      "k_shooter_suppressed": {
+        "no": 1,
+        "yes": 0.6,
+        "tag": "assumption",
+        "source": [
+          "DESIGN"
+        ]
+      },
+      "k_shooter_moved": {
+        "stationary": 1,
+        "moved": 0.7,
+        "fired_on_move": 0.5,
+        "basis": "РПК: с колена и стоя расход патронов больше в 1,6–2,5 раза",
+        "tag": "assumption",
+        "source": [
+          "RPK_NSD",
+          "DESIGN"
+        ]
+      },
+      "k_visibility": {
+        "detected_clear": 1,
+        "detected_near_threshold": 0.85,
+        "lost_marker": 0.5,
+        "note": "Цель обнаружена (P_обн ≥ 0,5). У порога обнаружения — 0,85. Огонь по маркеру потерянного контакта (возраст до 3 ходов) — только для навесного огня и подавления, 0,5. Допущение.",
+        "tag": "assumption",
+        "source": [
+          "DESIGN",
+          "docs/visibility.md"
+        ]
+      },
+      "k_cover_exposure": "Берётся из coverMatrix[cover].exposure[ammoClass]"
+    },
+    "distance": "d — расстояние в метрах между центрами клеток; минимальный шаг карты 100 м, поэтому ближе 100 м бывает только в одной клетке (считать d = 50 м — допущение)."
+  },
+  "hitModelSamples": {
+    "ak74": [
+      {
+        "rangeM": 100,
+        "p": 0.6
+      },
+      {
+        "rangeM": 200,
+        "p": 0.6
+      },
+      {
+        "rangeM": 300,
+        "p": 0.6
+      },
+      {
+        "rangeM": 400,
+        "p": 0.6
+      },
+      {
+        "rangeM": 440,
+        "p": 0.6
+      },
+      {
+        "rangeM": 500,
+        "p": 0.53
+      },
+      {
+        "rangeM": 600,
+        "p": 0.4
+      },
+      {
+        "rangeM": 800,
+        "p": 0.15
+      },
+      {
+        "rangeM": 1000,
+        "p": 0
+      }
+    ],
+    "pkm": [
+      {
+        "rangeM": 100,
+        "p": 0.6
+      },
+      {
+        "rangeM": 200,
+        "p": 0.6
+      },
+      {
+        "rangeM": 300,
+        "p": 0.6
+      },
+      {
+        "rangeM": 400,
+        "p": 0.6
+      },
+      {
+        "rangeM": 420,
+        "p": 0.6
+      },
+      {
+        "rangeM": 500,
+        "p": 0.54
+      },
+      {
+        "rangeM": 600,
+        "p": 0.46
+      },
+      {
+        "rangeM": 800,
+        "p": 0.31
+      },
+      {
+        "rangeM": 1000,
+        "p": 0.15
+      }
+    ],
+    "svd": [
+      {
+        "rangeM": 100,
+        "p": 0.85
+      },
+      {
+        "rangeM": 200,
+        "p": 0.85
+      },
+      {
+        "rangeM": 300,
+        "p": 0.85
+      },
+      {
+        "rangeM": 400,
+        "p": 0.85
+      },
+      {
+        "rangeM": 430,
+        "p": 0.85
+      },
+      {
+        "rangeM": 500,
+        "p": 0.73
+      },
+      {
+        "rangeM": 600,
+        "p": 0.55
+      },
+      {
+        "rangeM": 800,
+        "p": 0.2
+      },
+      {
+        "rangeM": 1000,
+        "p": 0
+      }
+    ],
+    "nsv": [
+      {
+        "rangeM": 100,
+        "p": 0.6
+      },
+      {
+        "rangeM": 200,
+        "p": 0.6
+      },
+      {
+        "rangeM": 300,
+        "p": 0.6
+      },
+      {
+        "rangeM": 400,
+        "p": 0.6
+      },
+      {
+        "rangeM": 480,
+        "p": 0.6
+      },
+      {
+        "rangeM": 500,
+        "p": 0.59
+      },
+      {
+        "rangeM": 600,
+        "p": 0.55
+      },
+      {
+        "rangeM": 800,
+        "p": 0.47
+      },
+      {
+        "rangeM": 1000,
+        "p": 0.4
+      },
+      {
+        "rangeM": 1500,
+        "p": 0.2
+      }
+    ],
+    "ags17": [
+      {
+        "rangeM": 100,
+        "p": 0.5
+      },
+      {
+        "rangeM": 200,
+        "p": 0.5
+      },
+      {
+        "rangeM": 300,
+        "p": 0.5
+      },
+      {
+        "rangeM": 400,
+        "p": 0.5
+      },
+      {
+        "rangeM": 500,
+        "p": 0.5
+      },
+      {
+        "rangeM": 600,
+        "p": 0.5
+      },
+      {
+        "rangeM": 800,
+        "p": 0.44
+      },
+      {
+        "rangeM": 1000,
+        "p": 0.37
+      },
+      {
+        "rangeM": 1500,
+        "p": 0.21
+      },
+      {
+        "rangeM": 1700,
+        "p": 0.15
+      }
+    ],
+    "rpg7_pg7vl": [
+      {
+        "rangeM": 100,
+        "p": 0.7
+      },
+      {
+        "rangeM": 200,
+        "p": 0.7
+      },
+      {
+        "rangeM": 250,
+        "p": 0.7
+      },
+      {
+        "rangeM": 300,
+        "p": 0.47
+      },
+      {
+        "rangeM": 400,
+        "p": 0
+      },
+      {
+        "rangeM": 500,
+        "p": 0
+      }
+    ],
+    "rpg7_pg7vr": [
+      {
+        "rangeM": 100,
+        "p": 0.7
+      },
+      {
+        "rangeM": 150,
+        "p": 0.7
+      },
+      {
+        "rangeM": 200,
+        "p": 0.47
+      },
+      {
+        "rangeM": 300,
+        "p": 0
+      },
+      {
+        "rangeM": 400,
+        "p": 0
+      }
+    ],
+    "rpg7_tbg7v": [
+      {
+        "rangeM": 100,
+        "p": 0.7
+      },
+      {
+        "rangeM": 150,
+        "p": 0.7
+      },
+      {
+        "rangeM": 200,
+        "p": 0.47
+      },
+      {
+        "rangeM": 300,
+        "p": 0
+      },
+      {
+        "rangeM": 400,
+        "p": 0
+      }
+    ],
+    "rpg7_og7v": [
+      {
+        "rangeM": 100,
+        "p": 0.7
+      },
+      {
+        "rangeM": 200,
+        "p": 0.7
+      },
+      {
+        "rangeM": 300,
+        "p": 0.4
+      },
+      {
+        "rangeM": 350,
+        "p": 0.3
+      },
+      {
+        "rangeM": 400,
+        "p": 0
+      },
+      {
+        "rangeM": 500,
+        "p": 0
+      }
+    ],
+    "rpg26": [
+      {
+        "rangeM": 100,
+        "p": 0.7
+      },
+      {
+        "rangeM": 170,
+        "p": 0.7
+      },
+      {
+        "rangeM": 200,
+        "p": 0.57
+      },
+      {
+        "rangeM": 250,
+        "p": 0.4
+      },
+      {
+        "rangeM": 300,
+        "p": 0
+      },
+      {
+        "rangeM": 400,
+        "p": 0
+      }
+    ],
+    "rpo_a": [
+      {
+        "rangeM": 100,
+        "p": 0.7
+      },
+      {
+        "rangeM": 200,
+        "p": 0.7
+      },
+      {
+        "rangeM": 300,
+        "p": 0.51
+      },
+      {
+        "rangeM": 400,
+        "p": 0.37
+      },
+      {
+        "rangeM": 500,
+        "p": 0.26
+      },
+      {
+        "rangeM": 600,
+        "p": 0.19
+      },
+      {
+        "rangeM": 800,
+        "p": 0
+      }
+    ],
+    "fagot": [
+      {
+        "rangeM": 100,
+        "p": 0.75
+      },
+      {
+        "rangeM": 200,
+        "p": 0.75
+      },
+      {
+        "rangeM": 300,
+        "p": 0.75
+      },
+      {
+        "rangeM": 400,
+        "p": 0.75
+      },
+      {
+        "rangeM": 500,
+        "p": 0.75
+      },
+      {
+        "rangeM": 600,
+        "p": 0.75
+      },
+      {
+        "rangeM": 800,
+        "p": 0.75
+      },
+      {
+        "rangeM": 1000,
+        "p": 0.75
+      },
+      {
+        "rangeM": 1500,
+        "p": 0.75
+      },
+      {
+        "rangeM": 2000,
+        "p": 0.75
+      }
+    ],
+    "konkurs": [
+      {
+        "rangeM": 100,
+        "p": 0.75
+      },
+      {
+        "rangeM": 200,
+        "p": 0.75
+      },
+      {
+        "rangeM": 300,
+        "p": 0.75
+      },
+      {
+        "rangeM": 400,
+        "p": 0.75
+      },
+      {
+        "rangeM": 500,
+        "p": 0.75
+      },
+      {
+        "rangeM": 600,
+        "p": 0.75
+      },
+      {
+        "rangeM": 800,
+        "p": 0.75
+      },
+      {
+        "rangeM": 1000,
+        "p": 0.75
+      },
+      {
+        "rangeM": 1500,
+        "p": 0.75
+      },
+      {
+        "rangeM": 2000,
+        "p": 0.75
+      },
+      {
+        "rangeM": 3000,
+        "p": 0.75
+      },
+      {
+        "rangeM": 4000,
+        "p": 0.75
+      }
+    ],
+    "kornet": [
+      {
+        "rangeM": 100,
+        "p": 0.8
+      },
+      {
+        "rangeM": 200,
+        "p": 0.8
+      },
+      {
+        "rangeM": 300,
+        "p": 0.8
+      },
+      {
+        "rangeM": 400,
+        "p": 0.8
+      },
+      {
+        "rangeM": 500,
+        "p": 0.8
+      },
+      {
+        "rangeM": 600,
+        "p": 0.8
+      },
+      {
+        "rangeM": 800,
+        "p": 0.8
+      },
+      {
+        "rangeM": 1000,
+        "p": 0.8
+      },
+      {
+        "rangeM": 1500,
+        "p": 0.8
+      },
+      {
+        "rangeM": 2000,
+        "p": 0.8
+      },
+      {
+        "rangeM": 3000,
+        "p": 0.8
+      },
+      {
+        "rangeM": 5500,
+        "p": 0.8
+      }
+    ],
+    "stugna": [
+      {
+        "rangeM": 100,
+        "p": 0.8
+      },
+      {
+        "rangeM": 200,
+        "p": 0.8
+      },
+      {
+        "rangeM": 300,
+        "p": 0.8
+      },
+      {
+        "rangeM": 400,
+        "p": 0.8
+      },
+      {
+        "rangeM": 500,
+        "p": 0.8
+      },
+      {
+        "rangeM": 600,
+        "p": 0.8
+      },
+      {
+        "rangeM": 800,
+        "p": 0.8
+      },
+      {
+        "rangeM": 1000,
+        "p": 0.8
+      },
+      {
+        "rangeM": 1500,
+        "p": 0.8
+      },
+      {
+        "rangeM": 2000,
+        "p": 0.8
+      },
+      {
+        "rangeM": 3000,
+        "p": 0.8
+      },
+      {
+        "rangeM": 5000,
+        "p": 0.8
+      }
+    ],
+    "korsar": [
+      {
+        "rangeM": 100,
+        "p": 0.8
+      },
+      {
+        "rangeM": 200,
+        "p": 0.8
+      },
+      {
+        "rangeM": 300,
+        "p": 0.8
+      },
+      {
+        "rangeM": 400,
+        "p": 0.8
+      },
+      {
+        "rangeM": 500,
+        "p": 0.8
+      },
+      {
+        "rangeM": 600,
+        "p": 0.8
+      },
+      {
+        "rangeM": 800,
+        "p": 0.8
+      },
+      {
+        "rangeM": 1000,
+        "p": 0.8
+      },
+      {
+        "rangeM": 1500,
+        "p": 0.8
+      },
+      {
+        "rangeM": 2000,
+        "p": 0.8
+      },
+      {
+        "rangeM": 2500,
+        "p": 0.8
+      }
+    ],
+    "nlaw": [
+      {
+        "rangeM": 100,
+        "p": 0.8
+      },
+      {
+        "rangeM": 200,
+        "p": 0.8
+      },
+      {
+        "rangeM": 300,
+        "p": 0.8
+      },
+      {
+        "rangeM": 400,
+        "p": 0.8
+      },
+      {
+        "rangeM": 500,
+        "p": 0.8
+      },
+      {
+        "rangeM": 600,
+        "p": 0.8
+      },
+      {
+        "rangeM": 800,
+        "p": 0
+      }
+    ],
+    "javelin": [
+      {
+        "rangeM": 100,
+        "p": 0.85
+      },
+      {
+        "rangeM": 200,
+        "p": 0.85
+      },
+      {
+        "rangeM": 300,
+        "p": 0.85
+      },
+      {
+        "rangeM": 400,
+        "p": 0.85
+      },
+      {
+        "rangeM": 500,
+        "p": 0.85
+      },
+      {
+        "rangeM": 600,
+        "p": 0.85
+      },
+      {
+        "rangeM": 800,
+        "p": 0.85
+      },
+      {
+        "rangeM": 1000,
+        "p": 0.85
+      },
+      {
+        "rangeM": 1500,
+        "p": 0.85
+      },
+      {
+        "rangeM": 2000,
+        "p": 0.85
+      },
+      {
+        "rangeM": 2500,
+        "p": 0.85
+      }
+    ],
+    "2a42": [
+      {
+        "rangeM": 100,
+        "p": 0.6
+      },
+      {
+        "rangeM": 200,
+        "p": 0.6
+      },
+      {
+        "rangeM": 300,
+        "p": 0.6
+      },
+      {
+        "rangeM": 400,
+        "p": 0.6
+      },
+      {
+        "rangeM": 500,
+        "p": 0.6
+      },
+      {
+        "rangeM": 600,
+        "p": 0.6
+      },
+      {
+        "rangeM": 800,
+        "p": 0.6
+      },
+      {
+        "rangeM": 1000,
+        "p": 0.6
+      },
+      {
+        "rangeM": 1500,
+        "p": 0.2
+      }
+    ],
+    "bmd4m": [
+      {
+        "rangeM": 100,
+        "p": 0.6
+      },
+      {
+        "rangeM": 200,
+        "p": 0.6
+      },
+      {
+        "rangeM": 300,
+        "p": 0.6
+      },
+      {
+        "rangeM": 400,
+        "p": 0.6
+      },
+      {
+        "rangeM": 500,
+        "p": 0.6
+      },
+      {
+        "rangeM": 600,
+        "p": 0.6
+      },
+      {
+        "rangeM": 800,
+        "p": 0.6
+      },
+      {
+        "rangeM": 1000,
+        "p": 0.6
+      },
+      {
+        "rangeM": 1500,
+        "p": 0.53
+      },
+      {
+        "rangeM": 2000,
+        "p": 0.47
+      },
+      {
+        "rangeM": 3000,
+        "p": 0.33
+      },
+      {
+        "rangeM": 4000,
+        "p": 0.2
+      }
+    ],
+    "2a28": [
+      {
+        "rangeM": 100,
+        "p": 0.7
+      },
+      {
+        "rangeM": 200,
+        "p": 0.7
+      },
+      {
+        "rangeM": 300,
+        "p": 0.7
+      },
+      {
+        "rangeM": 400,
+        "p": 0.7
+      },
+      {
+        "rangeM": 500,
+        "p": 0.7
+      },
+      {
+        "rangeM": 600,
+        "p": 0.7
+      },
+      {
+        "rangeM": 765,
+        "p": 0.7
+      },
+      {
+        "rangeM": 800,
+        "p": 0.6
+      },
+      {
+        "rangeM": 1000,
+        "p": 0.24
+      }
+    ],
+    "mortar82": [
+      {
+        "rangeM": 100,
+        "p": 0.45
+      },
+      {
+        "rangeM": 200,
+        "p": 0.45
+      },
+      {
+        "rangeM": 300,
+        "p": 0.45
+      },
+      {
+        "rangeM": 400,
+        "p": 0.45
+      },
+      {
+        "rangeM": 500,
+        "p": 0.45
+      },
+      {
+        "rangeM": 600,
+        "p": 0.45
+      },
+      {
+        "rangeM": 800,
+        "p": 0.45
+      },
+      {
+        "rangeM": 1000,
+        "p": 0.45
+      },
+      {
+        "rangeM": 1500,
+        "p": 0.45
+      },
+      {
+        "rangeM": 2000,
+        "p": 0.45
+      },
+      {
+        "rangeM": 3000,
+        "p": 0.45
+      },
+      {
+        "rangeM": 3900,
+        "p": 0.45
+      }
+    ],
+    "mortar120": [
+      {
+        "rangeM": 100,
+        "p": 0
+      },
+      {
+        "rangeM": 200,
+        "p": 0
+      },
+      {
+        "rangeM": 300,
+        "p": 0
+      },
+      {
+        "rangeM": 400,
+        "p": 0
+      },
+      {
+        "rangeM": 500,
+        "p": 0.45
+      },
+      {
+        "rangeM": 600,
+        "p": 0.45
+      },
+      {
+        "rangeM": 800,
+        "p": 0.45
+      },
+      {
+        "rangeM": 1000,
+        "p": 0.45
+      },
+      {
+        "rangeM": 1500,
+        "p": 0.45
+      },
+      {
+        "rangeM": 2000,
+        "p": 0.45
+      },
+      {
+        "rangeM": 3000,
+        "p": 0.45
+      },
+      {
+        "rangeM": 7100,
+        "p": 0.45
+      }
+    ],
+    "tank125": [
+      {
+        "rangeM": 100,
+        "p": 0.75
+      },
+      {
+        "rangeM": 200,
+        "p": 0.75
+      },
+      {
+        "rangeM": 300,
+        "p": 0.75
+      },
+      {
+        "rangeM": 400,
+        "p": 0.75
+      },
+      {
+        "rangeM": 500,
+        "p": 0.75
+      },
+      {
+        "rangeM": 600,
+        "p": 0.75
+      },
+      {
+        "rangeM": 800,
+        "p": 0.75
+      },
+      {
+        "rangeM": 1000,
+        "p": 0.75
+      },
+      {
+        "rangeM": 1500,
+        "p": 0.75
+      },
+      {
+        "rangeM": 2000,
+        "p": 0.75
+      },
+      {
+        "rangeM": 2100,
+        "p": 0.75
+      },
+      {
+        "rangeM": 3000,
+        "p": 0.4
+      }
+    ],
+    "d30": [
+      {
+        "rangeM": 100,
+        "p": 0
+      },
+      {
+        "rangeM": 200,
+        "p": 0
+      },
+      {
+        "rangeM": 300,
+        "p": 0
+      },
+      {
+        "rangeM": 400,
+        "p": 0
+      },
+      {
+        "rangeM": 500,
+        "p": 0
+      },
+      {
+        "rangeM": 600,
+        "p": 0
+      },
+      {
+        "rangeM": 800,
+        "p": 0
+      },
+      {
+        "rangeM": 1000,
+        "p": 0.45
+      },
+      {
+        "rangeM": 1500,
+        "p": 0.45
+      },
+      {
+        "rangeM": 2000,
+        "p": 0.45
+      },
+      {
+        "rangeM": 3000,
+        "p": 0.45
+      },
+      {
+        "rangeM": 15300,
+        "p": 0.45
+      }
+    ]
+  },
+  "calibration": [
+    {
+      "weapon": "svd",
+      "label": "СВД, грудная фигура; источник — расход патронов, p ≈ 1/n",
+      "rows": [
+        {
+          "rangeM": 100,
+          "model": 0.85,
+          "source_roundsNeeded": 1,
+          "source_p_estimate": 1
+        },
+        {
+          "rangeM": 200,
+          "model": 0.85,
+          "source_roundsNeeded": 1,
+          "source_p_estimate": 1
+        },
+        {
+          "rangeM": 300,
+          "model": 0.85,
+          "source_roundsNeeded": 1,
+          "source_p_estimate": 1
+        },
+        {
+          "rangeM": 400,
+          "model": 0.85,
+          "source_roundsNeeded": 1,
+          "source_p_estimate": 1
+        },
+        {
+          "rangeM": 500,
+          "model": 0.73,
+          "source_roundsNeeded": 1,
+          "source_p_estimate": 1
+        },
+        {
+          "rangeM": 600,
+          "model": 0.55,
+          "source_roundsNeeded": 2,
+          "source_p_estimate": 0.5
+        },
+        {
+          "rangeM": 700,
+          "model": 0.38,
+          "source_roundsNeeded": 2,
+          "source_p_estimate": 0.5
+        },
+        {
+          "rangeM": 800,
+          "model": 0.2,
+          "source_roundsNeeded": 3,
+          "source_p_estimate": 0.33
+        },
+        {
+          "rangeM": 900,
+          "model": 0,
+          "source_roundsNeeded": 4,
+          "source_p_estimate": 0.25
+        },
+        {
+          "rangeM": 1000,
+          "model": 0,
+          "source_roundsNeeded": 6,
+          "source_p_estimate": 0.17
+        }
+      ]
+    },
+    {
+      "weapon": "nsv",
+      "label": "НСВ, бегущая фигура; p очереди ≈ 5/n",
+      "rows": [
+        {
+          "rangeM": 100,
+          "model": 0.6,
+          "source_roundsNeeded_burst5": 5,
+          "source_p_per_burst_estimate": 1
+        },
+        {
+          "rangeM": 200,
+          "model": 0.6,
+          "source_roundsNeeded_burst5": 5,
+          "source_p_per_burst_estimate": 1
+        },
+        {
+          "rangeM": 300,
+          "model": 0.6,
+          "source_roundsNeeded_burst5": 5,
+          "source_p_per_burst_estimate": 1
+        },
+        {
+          "rangeM": 400,
+          "model": 0.6,
+          "source_roundsNeeded_burst5": 6,
+          "source_p_per_burst_estimate": 0.83
+        },
+        {
+          "rangeM": 500,
+          "model": 0.59,
+          "source_roundsNeeded_burst5": 8,
+          "source_p_per_burst_estimate": 0.62
+        },
+        {
+          "rangeM": 600,
+          "model": 0.55,
+          "source_roundsNeeded_burst5": 9,
+          "source_p_per_burst_estimate": 0.56
+        },
+        {
+          "rangeM": 700,
+          "model": 0.51,
+          "source_roundsNeeded_burst5": 11,
+          "source_p_per_burst_estimate": 0.45
+        },
+        {
+          "rangeM": 800,
+          "model": 0.47,
+          "source_roundsNeeded_burst5": 14,
+          "source_p_per_burst_estimate": 0.36
+        },
+        {
+          "rangeM": 900,
+          "model": 0.44,
+          "source_roundsNeeded_burst5": 17,
+          "source_p_per_burst_estimate": 0.29
+        },
+        {
+          "rangeM": 1000,
+          "model": 0.4,
+          "source_roundsNeeded_burst5": 20,
+          "source_p_per_burst_estimate": 0.25
+        },
+        {
+          "rangeM": 1200,
+          "model": 0.32,
+          "source_roundsNeeded_burst5": 28,
+          "source_p_per_burst_estimate": 0.18
+        },
+        {
+          "rangeM": 1500,
+          "model": 0.2,
+          "source_roundsNeeded_burst5": 43,
+          "source_p_per_burst_estimate": 0.12
+        }
+      ]
+    },
+    {
+      "weapon": "rpg7_pg7vl",
+      "label": "РПГ-7, движущаяся панель 5×2,5 м",
+      "rows": [
+        {
+          "rangeM": 50,
+          "model": 0.7,
+          "source_p_moving_panel": 1,
+          "model_moving": 0.52
+        },
+        {
+          "rangeM": 100,
+          "model": 0.7,
+          "source_p_moving_panel": 0.96,
+          "model_moving": 0.52
+        },
+        {
+          "rangeM": 200,
+          "model": 0.7,
+          "source_p_moving_panel": 0.51,
+          "model_moving": 0.52
+        },
+        {
+          "rangeM": 300,
+          "model": 0.47,
+          "source_p_moving_panel": 0.22,
+          "model_moving": 0.36
+        },
+        {
+          "rangeM": 400,
+          "model": 0,
+          "source_p_moving_panel": 0.09,
+          "model_moving": 0
+        },
+        {
+          "rangeM": 500,
+          "model": 0,
+          "source_p_moving_panel": 0.04,
+          "model_moving": 0
+        }
+      ]
+    },
+    {
+      "weapon": "ak74",
+      "label": "АК-74 (данных по расходу АК-74 в открытом виде не найдено; для сравнения — РПК, грудная фигура, короткие очереди)",
+      "rows": [
+        {
+          "rangeM": 100,
+          "model": 0.6,
+          "rpk_source_roundsNeeded_chest": 3
+        },
+        {
+          "rangeM": 200,
+          "model": 0.6,
+          "rpk_source_roundsNeeded_chest": 3
+        },
+        {
+          "rangeM": 300,
+          "model": 0.6,
+          "rpk_source_roundsNeeded_chest": 4
+        },
+        {
+          "rangeM": 400,
+          "model": 0.6,
+          "rpk_source_roundsNeeded_chest": 6
+        },
+        {
+          "rangeM": 500,
+          "model": 0.53,
+          "rpk_source_roundsNeeded_chest": 8
+        },
+        {
+          "rangeM": 600,
+          "model": 0.4,
+          "rpk_source_roundsNeeded_chest": 10
+        }
+      ]
+    }
+  ],
+  "coverMatrix": {
+    "note": "exposure — множитель вероятности попадания (какая доля цели доступна); pPenetrateOrDestroy — вероятность, что попавший боеприпас пробьёт укрытие или выведет цель из строя. Все значения — допущение, выведенное из опубликованных данных о пробитии и защитных толщах (см. basis).",
+    "tag": "assumption",
+    "source": [
+      "DESIGN"
+    ],
+    "basis": [
+      {
+        "text": "Защитные толщи от пуль и осколков: кирпич 50 см, бетон 10 см, дерево 100 см, стальные листы 2 см, броня 1 см.",
+        "source": [
+          "ENG1984"
+        ],
+        "tag": "confirmed"
+      },
+      {
+        "text": "Кирпичная кладка: 7,62-мм пуля на 200 м — 10–12 см; 5,45-мм — 10–12 см.",
+        "source": [
+          "WP_762",
+          "SVD_NSD",
+          "AK74_APP"
+        ],
+        "tag": "confirmed"
+      },
+      {
+        "text": "Пробитие стен сосредоточенным огнём (число пуль на начальное пробитие, 25–100 м): 5,56 мм — двойная кирпичная 70, тройная 90; 7,62 мм — двойная кирпичная 45, тройная 170, железобетон 8 дюймов 100; 12,7 мм — тройная кирпичная: начальное 12, брешь 50.",
+        "source": [
+          "FM30611"
+        ],
+        "tag": "confirmed"
+      },
+      {
+        "text": "РПГ-26: до 1 м железобетона, 1,5 м кирпича; РПГ-22: 1,2 м кирпича, 1 м железобетона.",
+        "source": [
+          "WPEN_RPG26",
+          "WPEN_RPG22"
+        ],
+        "tag": "confirmed"
+      },
+      {
+        "text": "Лёгкие противотанковые средства могут требовать 3–5 выстрелов для пробития кирпичной стены; деревянные стены пробиваются.",
+        "source": [
+          "FM30611"
+        ],
+        "tag": "confirmed"
+      },
+      {
+        "text": "Защитная толща от осколков мин, разорвавшихся в 50 футах: кирпич 4 дюйма (82 мм) и 6 дюймов (120 мм); железобетон 3 и 4 дюйма. OCR таблицы частично нечитаем.",
+        "source": [
+          "FM5103"
+        ],
+        "tag": "disputed"
+      },
+      {
+        "text": "Броня БТР-80 5–9 мм; БМП-2 5–19 мм, лоб башни 23 мм; борт БМП-1 не держит 12,7 мм с близкой дистанции.",
+        "source": [
+          "WP_BTR80",
+          "WP_BMP2",
+          "WP_BMP1"
+        ],
+        "tag": "confirmed"
+      },
+      {
+        "text": "12,7 мм Б-32: около 20 мм; 30-мм БТ 2А42: 25 мм под 60° на 500 м.",
+        "source": [
+          "WP_127",
+          "WP_2A42"
+        ],
+        "tag": "disputed"
+      }
+    ],
+    "covers": [
+      {
+        "id": "open",
+        "name": "Открыто, стоя или в рост"
+      },
+      {
+        "id": "prone",
+        "name": "Лёжа на открытом месте"
+      },
+      {
+        "id": "trench",
+        "name": "Окоп, одиночная ячейка, траншея"
+      },
+      {
+        "id": "bunker",
+        "name": "Блиндаж: брёвна/накатник с грунтовой обсыпкой",
+        "note": "Перекрытая щель: накатник d = 12 см (ENG1984, рис. 80); перекрытие с обсыпкой не менее 60 см у приспособленной стены (ENG1984)."
+      },
+      {
+        "id": "brick_1",
+        "name": "Кирпичная стена в 1 кирпич (~25 см)",
+        "note": "FM 3-06.11: двойная кирпичная стена 9 дюймов (~23 см)."
+      },
+      {
+        "id": "brick_2",
+        "name": "Кирпичная стена в 2 кирпича (~51 см)",
+        "note": "ENG1984, табл. 10: кирпич 50 см — минимальная толща защиты от пуль и осколков."
+      },
+      {
+        "id": "brick_2_5",
+        "name": "Кирпичная стена в 2,5 кирпича (~64 см)",
+        "note": "FM 3-06.11: тройная кирпичная стена 14 дюймов (~36 см) — ближе к 1,5 кирпича."
+      },
+      {
+        "id": "concrete",
+        "name": "Железобетонная стена / панельный дом",
+        "note": "ENG1984, табл. 10: бетон 10 см — минимальная толща защиты от пуль и осколков."
+      },
+      {
+        "id": "btr_side",
+        "name": "Лёгкая бронемашина, борт БТР",
+        "note": "БТР-80: листы 5–9 мм (WP_BTR80)."
+      },
+      {
+        "id": "bmp_front",
+        "name": "БМП/БМД, лоб",
+        "note": "БМП-2: листы 5–19 мм, лоб башни 23 мм (WP_BMP2); БМП-1: лоб держит 12,7 мм в лобовом секторе (WP_BMP1)."
+      },
+      {
+        "id": "bmp_side",
+        "name": "БМП/БМД, борт",
+        "note": "БМП-1: борт защищает от 7,62 мм, но не от 12,7 мм с близкой дистанции (WP_BMP1)."
+      },
+      {
+        "id": "tank_front",
+        "name": "Танк, лоб",
+        "note": "Эквивалент сильно зависит от машины и ДЗ; число не задаётся."
+      },
+      {
+        "id": "tank_side",
+        "name": "Танк, борт",
+        "note": "Эквивалент сильно зависит от машины; число не задаётся."
+      }
+    ],
+    "ammoClasses": [
+      {
+        "id": "ball_545",
+        "name": "Пуля 5,45/7,62 (обыкновенная)"
+      },
+      {
+        "id": "ap_762_545",
+        "name": "Бронебойная пуля 5,45/7,62"
+      },
+      {
+        "id": "hmg_127",
+        "name": "12,7 мм Б-32"
+      },
+      {
+        "id": "agl_30",
+        "name": "30-мм граната АГС (осколочная)"
+      },
+      {
+        "id": "ac_30_ap",
+        "name": "30-мм бронебойный 2А42"
+      },
+      {
+        "id": "ac_30_he",
+        "name": "30-мм ОФЗ 2А42"
+      },
+      {
+        "id": "heat_pg7vl",
+        "name": "ПГ-7ВЛ / РПГ-26 (кумулятивный)"
+      },
+      {
+        "id": "heat_tandem",
+        "name": "Тандемная БЧ (ПГ-7ВР, NLAW)"
+      },
+      {
+        "id": "thermobaric",
+        "name": "Термобарический (ТБГ-7В, РПО-А)"
+      },
+      {
+        "id": "frag_og7v",
+        "name": "ОГ-7В (осколочный)"
+      },
+      {
+        "id": "atgm",
+        "name": "ПТРК (кумулятивная/тандемная БЧ)"
+      },
+      {
+        "id": "mortar_82",
+        "name": "82-мм мина, ОФ"
+      },
+      {
+        "id": "mortar_120",
+        "name": "120-мм мина, ОФ"
+      },
+      {
+        "id": "tank_125_ap",
+        "name": "125-мм БОПС"
+      },
+      {
+        "id": "tank_125_he",
+        "name": "125-мм ОФС"
+      },
+      {
+        "id": "arty_122_he",
+        "name": "122-мм ОФС Д-30"
+      }
+    ],
+    "cells": {
+      "open": {
+        "ball_545": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ap_762_545": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "hmg_127": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.95,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "agl_30": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.8,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_ap": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.8,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_pg7vl": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.8,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_tandem": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.8,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "thermobaric": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "frag_og7v": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.7,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "atgm": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.85,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_82": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.7,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_120": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.85,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_ap": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "arty_122_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        }
+      },
+      "prone": {
+        "ball_545": {
+          "exposure": 0.6,
+          "pPenetrateOrDestroy": 0.85,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ap_762_545": {
+          "exposure": 0.6,
+          "pPenetrateOrDestroy": 0.85,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "hmg_127": {
+          "exposure": 0.6,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "agl_30": {
+          "exposure": 0.7,
+          "pPenetrateOrDestroy": 0.6,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_ap": {
+          "exposure": 0.6,
+          "pPenetrateOrDestroy": 0.85,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_he": {
+          "exposure": 0.7,
+          "pPenetrateOrDestroy": 0.6,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_pg7vl": {
+          "exposure": 0.7,
+          "pPenetrateOrDestroy": 0.7,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_tandem": {
+          "exposure": 0.7,
+          "pPenetrateOrDestroy": 0.7,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "thermobaric": {
+          "exposure": 0.7,
+          "pPenetrateOrDestroy": 0.75,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "frag_og7v": {
+          "exposure": 0.7,
+          "pPenetrateOrDestroy": 0.5,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "atgm": {
+          "exposure": 0.7,
+          "pPenetrateOrDestroy": 0.8,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_82": {
+          "exposure": 0.7,
+          "pPenetrateOrDestroy": 0.5,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_120": {
+          "exposure": 0.7,
+          "pPenetrateOrDestroy": 0.65,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_ap": {
+          "exposure": 0.7,
+          "pPenetrateOrDestroy": 0.85,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_he": {
+          "exposure": 0.7,
+          "pPenetrateOrDestroy": 0.7,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "arty_122_he": {
+          "exposure": 0.7,
+          "pPenetrateOrDestroy": 0.7,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        }
+      },
+      "trench": {
+        "ball_545": {
+          "exposure": 0.35,
+          "pPenetrateOrDestroy": 0.8,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ap_762_545": {
+          "exposure": 0.35,
+          "pPenetrateOrDestroy": 0.8,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "hmg_127": {
+          "exposure": 0.35,
+          "pPenetrateOrDestroy": 0.85,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "agl_30": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.4,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_ap": {
+          "exposure": 0.35,
+          "pPenetrateOrDestroy": 0.8,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_he": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.45,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_pg7vl": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.6,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_tandem": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.6,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "thermobaric": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.6,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "frag_og7v": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.35,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "atgm": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.7,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_82": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.3,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_120": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.45,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_ap": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.8,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_he": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.5,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "arty_122_he": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.5,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        }
+      },
+      "bunker": {
+        "ball_545": {
+          "exposure": 0.25,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ap_762_545": {
+          "exposure": 0.25,
+          "pPenetrateOrDestroy": 0.1,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "hmg_127": {
+          "exposure": 0.25,
+          "pPenetrateOrDestroy": 0.2,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "agl_30": {
+          "exposure": 0.35,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_ap": {
+          "exposure": 0.25,
+          "pPenetrateOrDestroy": 0.3,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_he": {
+          "exposure": 0.35,
+          "pPenetrateOrDestroy": 0.1,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_pg7vl": {
+          "exposure": 0.35,
+          "pPenetrateOrDestroy": 0.5,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_tandem": {
+          "exposure": 0.35,
+          "pPenetrateOrDestroy": 0.6,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "thermobaric": {
+          "exposure": 0.35,
+          "pPenetrateOrDestroy": 0.7,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "frag_og7v": {
+          "exposure": 0.35,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "atgm": {
+          "exposure": 0.35,
+          "pPenetrateOrDestroy": 0.7,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_82": {
+          "exposure": 0.35,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_120": {
+          "exposure": 0.35,
+          "pPenetrateOrDestroy": 0.15,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_ap": {
+          "exposure": 0.35,
+          "pPenetrateOrDestroy": 0.6,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_he": {
+          "exposure": 0.35,
+          "pPenetrateOrDestroy": 0.4,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "arty_122_he": {
+          "exposure": 0.35,
+          "pPenetrateOrDestroy": 0.35,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        }
+      },
+      "brick_1": {
+        "ball_545": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.3,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ap_762_545": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.4,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "hmg_127": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.8,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "agl_30": {
+          "exposure": 0.6,
+          "pPenetrateOrDestroy": 0.1,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_ap": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_he": {
+          "exposure": 0.6,
+          "pPenetrateOrDestroy": 0.3,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_pg7vl": {
+          "exposure": 0.6,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_tandem": {
+          "exposure": 0.6,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "thermobaric": {
+          "exposure": 0.6,
+          "pPenetrateOrDestroy": 0.8,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "frag_og7v": {
+          "exposure": 0.6,
+          "pPenetrateOrDestroy": 0.2,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "atgm": {
+          "exposure": 0.6,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_82": {
+          "exposure": 0.6,
+          "pPenetrateOrDestroy": 0.2,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_120": {
+          "exposure": 0.6,
+          "pPenetrateOrDestroy": 0.4,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_ap": {
+          "exposure": 0.6,
+          "pPenetrateOrDestroy": 0.95,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_he": {
+          "exposure": 0.6,
+          "pPenetrateOrDestroy": 0.7,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "arty_122_he": {
+          "exposure": 0.6,
+          "pPenetrateOrDestroy": 0.6,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        }
+      },
+      "brick_2": {
+        "ball_545": {
+          "exposure": 0.45,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ap_762_545": {
+          "exposure": 0.45,
+          "pPenetrateOrDestroy": 0.1,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "hmg_127": {
+          "exposure": 0.45,
+          "pPenetrateOrDestroy": 0.4,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "agl_30": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_ap": {
+          "exposure": 0.45,
+          "pPenetrateOrDestroy": 0.6,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_he": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.1,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_pg7vl": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.8,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_tandem": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.85,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "thermobaric": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.7,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "frag_og7v": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "atgm": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_82": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_120": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.15,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_ap": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_he": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.4,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "arty_122_he": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.3,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        }
+      },
+      "brick_2_5": {
+        "ball_545": {
+          "exposure": 0.45,
+          "pPenetrateOrDestroy": 0.02,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ap_762_545": {
+          "exposure": 0.45,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "hmg_127": {
+          "exposure": 0.45,
+          "pPenetrateOrDestroy": 0.25,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "agl_30": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.02,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_ap": {
+          "exposure": 0.45,
+          "pPenetrateOrDestroy": 0.45,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_he": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_pg7vl": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.7,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_tandem": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.8,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "thermobaric": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.6,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "frag_og7v": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.03,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "atgm": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.85,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_82": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.03,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_120": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.1,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_ap": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.85,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_he": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.3,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "arty_122_he": {
+          "exposure": 0.55,
+          "pPenetrateOrDestroy": 0.2,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        }
+      },
+      "concrete": {
+        "ball_545": {
+          "exposure": 0.4,
+          "pPenetrateOrDestroy": 0.02,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ap_762_545": {
+          "exposure": 0.4,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "hmg_127": {
+          "exposure": 0.4,
+          "pPenetrateOrDestroy": 0.15,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "agl_30": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.02,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_ap": {
+          "exposure": 0.4,
+          "pPenetrateOrDestroy": 0.3,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_he": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_pg7vl": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.6,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_tandem": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.7,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "thermobaric": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.6,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "frag_og7v": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.02,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "atgm": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.8,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_82": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.02,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_120": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.1,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_ap": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.7,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_he": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.3,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "arty_122_he": {
+          "exposure": 0.5,
+          "pPenetrateOrDestroy": 0.2,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        }
+      },
+      "btr_side": {
+        "ball_545": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.1,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ap_762_545": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.3,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "hmg_127": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.85,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "agl_30": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_ap": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.95,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.2,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_pg7vl": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.95,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_tandem": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.95,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "thermobaric": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.6,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "frag_og7v": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "atgm": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.95,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_82": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.1,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_120": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.3,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_ap": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.98,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.6,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "arty_122_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.5,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        }
+      },
+      "bmp_front": {
+        "ball_545": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ap_762_545": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.02,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "hmg_127": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.15,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "agl_30": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_ap": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.35,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_pg7vl": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_tandem": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.95,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "thermobaric": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.4,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "frag_og7v": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "atgm": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.95,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_82": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.02,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_120": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.1,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_ap": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.95,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.3,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "arty_122_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.2,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        }
+      },
+      "bmp_side": {
+        "ball_545": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.02,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ap_762_545": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.1,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "hmg_127": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.7,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "agl_30": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.02,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_ap": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.1,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_pg7vl": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.95,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_tandem": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.95,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "thermobaric": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.5,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "frag_og7v": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.02,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "atgm": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.95,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_82": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_120": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.2,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_ap": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.98,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.5,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "arty_122_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.35,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        }
+      },
+      "tank_front": {
+        "ball_545": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ap_762_545": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "hmg_127": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "agl_30": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_ap": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_pg7vl": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.2,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_tandem": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.6,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "thermobaric": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "frag_og7v": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "atgm": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.7,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_82": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_120": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_ap": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.5,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "arty_122_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.03,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        }
+      },
+      "tank_side": {
+        "ball_545": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ap_762_545": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "hmg_127": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "agl_30": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_ap": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.3,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "ac_30_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_pg7vl": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.8,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "heat_tandem": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "thermobaric": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.1,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "frag_og7v": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "atgm": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.9,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_82": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "mortar_120": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.05,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_ap": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.85,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "tank_125_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.2,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        },
+        "arty_122_he": {
+          "exposure": 1,
+          "pPenetrateOrDestroy": 0.1,
+          "tag": "assumption",
+          "source": [
+            "DESIGN"
+          ],
+          "basis": "coverMatrix.basis"
+        }
+      }
+    }
+  },
+  "turnResolutionProposal": {
+    "status": "proposal",
+    "tag": "assumption",
+    "source": [
+      "DESIGN"
+    ],
+    "engagementsPerTurn": {
+      "small_arms": 1,
+      "hmg": 1,
+      "agl": 1,
+      "autocannon": 1,
+      "rpg": 1,
+      "atgm": 1,
+      "mortar": 1
+    },
+    "note": "Ход 12 минут. Один приказ «огонь» = одно огневое воздействие за ход: для стрелкового оружия и пулемётов — несколько очередей, для РПГ и ПТРК — 1 выстрел/пуск, для миномётов — огневой налёт из нескольких мин. P_hit — вероятность того, что воздействие даст хотя бы одно попадание в цель-отряд.",
+    "effect": "Если попадание есть, вторым броском проверяется pPenetrateOrDestroy укрытия. Успех — потеря прочности отряда (величина по классу боеприпаса — задать на этапе 3). Неудача или промах рядом — подавление: рост подавления без потери прочности.",
+    "suppression": "Подавление растёт от любого огня по отряду (включая промахи и попадания, не пробившие укрытие), сильнее от автоматического огня, АГС и миномётов. Подавленный отряд хуже стреляет (k_shooter_suppressed) и видит хуже (docs/visibility.md).",
+    "ammo": "Расход боеприпасов за воздействие — 1 единица боезапаса отряда (как в текущих данных ammo); уточнить на этапе 3.",
+    "mortar_spotting": "Миномёт стреляет только по цели, обнаруженной им самим или другим отрядом своей стороны (наблюдатель). Иначе — только по маркеру потерянного контакта с пониженной вероятностью."
+  },
+  "unitWeaponsProposal": {
+    "status": "proposal — unit_types.json не меняется",
+    "note": "Состав вооружения отрядов по доктрине готовится отдельной задачей; здесь только привязка типов сценария к оружию из weapons[].",
+    "map": {
+      "hq": [
+        "ak74"
+      ],
+      "airassault": [
+        "ak74",
+        "pkm",
+        "rpg7_pg7vl",
+        "rpg26"
+      ],
+      "mech": [
+        "2a42",
+        "pkm"
+      ],
+      "manpads": [
+        "ak74",
+        "igla"
+      ],
+      "atgm": [
+        "ak74",
+        "fagot"
+      ],
+      "infantry": [
+        "ak74",
+        "pkm",
+        "rpg7_pg7vl"
+      ],
+      "mortar": [
+        "mortar120"
+      ],
+      "recon": [
+        "ak74",
+        "svd"
+      ]
+    },
+    "byUnit": {
+      "zsu_mortar": [
+        "mortar120"
+      ]
+    },
+    "decisions": [
+      "25.12.2026: миномётный взвод ВСУ (zsu_mortar) использует 120-мм миномёты (по данным UVMA), а не 82-мм.",
+      "25.12.2026: штабы РФ и ВСУ — уровня батальона."
+    ],
+    "tag": "assumption"
+  }
+}

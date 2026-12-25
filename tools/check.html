@@ -1,0 +1,5 @@
+<!DOCTYPE html><html><body><canvas id="c"></canvas><pre id="o"></pre><script src="../js/tiles.js"></script>
+<script>
+window.onerror=(m,s,l)=>{document.getElementById('o').textContent+='ERR '+m+' '+l+'\n'};
+(async()=>{try{const t=await fetch('../data/terrain.json').then(r=>r.json());const m=await fetch('../data/map.json').then(r=>r.json());HostomelTiles.expandMap(m);const c=document.getElementById('c');c.width=512;c.height=384;HostomelTiles.drawMap(c.getContext('2d'),m,t,{});document.getElementById('o').textContent+='drawn '+m.grid.length;}catch(e){document.getElementById('o').textContent+='EX '+e.stack}})();
+</script></body></html>

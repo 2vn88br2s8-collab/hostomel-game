@@ -1,0 +1,919 @@
+{
+  "schema": "frago-orbat-v1",
+  "id": "preset_zsu_tank_bn_2020",
+  "name": "ЗСУ: Танковий батальйон ОМБр (навчальний зразок ~2020)",
+  "side": "zsu",
+  "isPreset": true,
+  "presetMeta": {
+    "presetId": "zsu_tank_bn_2020",
+    "variantLabel": "Танковий батальйон ОМБр (31 танк, 160 чел.)",
+    "sourceDocuments": [
+      "справочный документ (п.14–20, п.23)",
+      "docs/orbat_doctrine.md §4.2"
+    ],
+    "disclaimer": "ОПЦИОНАЛЬНЫЙ СТАРТОВЫЙ ВАРИАНТ (ПРЕСЕТ). Не является единственной или обязательной структурой — реальные батальоны могут кардинально отличаться по штату, технике, вооружению и вложенности.",
+    "clonedFrom": null
+  },
+  "tags": {
+    "status": "disputed",
+    "source": [
+      "справочный документ п.23"
+    ],
+    "note": "31 танк (3×10 + 1 КБ) подтверждено; численность тыловых взводов отмечена как допущение (растровые схемы в справочнике)."
+  },
+  "notes": "Учебный танковый батальон отдельной механизированной бригады ЗСУ (31 танк).",
+  "root": {
+    "id": "tk_bn_root",
+    "name": "Танковий батальйон ОМБр",
+    "shortName": "ТБ",
+    "role": "armor",
+    "echelon": "battalion",
+    "attachmentStatus": "organic",
+    "deployable": false,
+    "unitTypeRef": "mech",
+    "mobility": "tracked",
+    "symbolSpec": {
+      "affiliation": "friendly",
+      "icon": "armor",
+      "echelon": "battalion",
+      "fallbackSymbol": "armour",
+      "label": "ТБ"
+    },
+    "personnel": {
+      "authorized": 0,
+      "current": 0
+    },
+    "equipment": [],
+    "weapons": [],
+    "children": [
+      {
+        "id": "tk_bn_hq",
+        "name": "Управління та штаб ТБ (з танком КБ)",
+        "shortName": "Упр.ТБ",
+        "role": "hq",
+        "echelon": "section",
+        "attachmentStatus": "organic",
+        "deployable": true,
+        "unitTypeRef": "hq",
+        "mobility": "tracked",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "armor",
+          "echelon": "battalion",
+          "hq": true,
+          "fallbackSymbol": "hq"
+        },
+        "personnel": {
+          "authorized": 12,
+          "current": 12,
+          "tag": "assumption"
+        },
+        "equipment": [
+          {
+            "id": "t64bv",
+            "name": "Танк Т-64БВ (или аналог)",
+            "category": "tank",
+            "authorized": 1,
+            "current": 1,
+            "crew": 3,
+            "maxPassengers": 0,
+            "fuelTankL": 1270,
+            "fuelLPerKmRoad": 2.8,
+            "fuelLPerKmOffroad": 3.6,
+            "fuelLPerHourIdle": 12,
+            "maxCargoKg": 200,
+            "tag": "confirmed",
+            "source": [
+              "справочный документ п.23",
+              "docs/orbat_doctrine.md §4.2"
+            ]
+          }
+        ],
+        "weapons": [
+          {
+            "id": "tank125",
+            "count": 1,
+            "role": "primary",
+            "requiresEquipment": "t64bv",
+            "tag": "confirmed"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "tk_co1",
+        "name": "1-ша танкова рота",
+        "shortName": "1тр",
+        "role": "armor",
+        "echelon": "company",
+        "attachmentStatus": "organic",
+        "deployable": false,
+        "unitTypeRef": "mech",
+        "mobility": "tracked",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "armor",
+          "echelon": "company",
+          "fallbackSymbol": "armour",
+          "label": "1"
+        },
+        "personnel": {
+          "authorized": 3,
+          "current": 3,
+          "tag": "confirmed",
+          "source": [
+            "справочный документ п.23"
+          ],
+          "note": "Танк командира роты (1 танк, 3 чел.)."
+        },
+        "equipment": [
+          {
+            "id": "t64bv",
+            "name": "Танк Т-64БВ (или аналог)",
+            "category": "tank",
+            "authorized": 1,
+            "current": 1,
+            "crew": 3,
+            "maxPassengers": 0,
+            "fuelTankL": 1270,
+            "fuelLPerKmRoad": 2.8,
+            "fuelLPerKmOffroad": 3.6,
+            "fuelLPerHourIdle": 12,
+            "maxCargoKg": 200,
+            "tag": "confirmed",
+            "source": [
+              "справочный документ п.23",
+              "docs/orbat_doctrine.md §4.2"
+            ]
+          }
+        ],
+        "weapons": [
+          {
+            "id": "tank125",
+            "count": 1,
+            "role": "primary",
+            "requiresEquipment": "t64bv",
+            "tag": "confirmed"
+          }
+        ],
+        "children": [
+          {
+            "id": "tk_co1_pl1",
+            "name": "1-й танковий взвод",
+            "shortName": "1тв",
+            "role": "armor",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "mech",
+            "mobility": "tracked",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "armor",
+              "echelon": "platoon",
+              "fallbackSymbol": "armour",
+              "label": "1"
+            },
+            "personnel": {
+              "authorized": 9,
+              "current": 9,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ п.23"
+              ],
+              "note": "3 танка × 3 чел. экипажа = 9 чел."
+            },
+            "equipment": [
+              {
+                "id": "t64bv",
+                "name": "Танк Т-64БВ (или аналог)",
+                "category": "tank",
+                "authorized": 3,
+                "current": 3,
+                "crew": 3,
+                "maxPassengers": 0,
+                "fuelTankL": 1270,
+                "fuelLPerKmRoad": 2.8,
+                "fuelLPerKmOffroad": 3.6,
+                "fuelLPerHourIdle": 12,
+                "maxCargoKg": 200,
+                "tag": "confirmed",
+                "source": [
+                  "справочный документ п.23",
+                  "docs/orbat_doctrine.md §4.2"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "tank125",
+                "count": 3,
+                "role": "primary",
+                "requiresEquipment": "t64bv",
+                "tag": "confirmed"
+              },
+              {
+                "id": "nsv",
+                "count": 3,
+                "role": "support",
+                "requiresEquipment": "t64bv",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "tk_co1_pl2",
+            "name": "2-й танковий взвод",
+            "shortName": "2тв",
+            "role": "armor",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "mech",
+            "mobility": "tracked",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "armor",
+              "echelon": "platoon",
+              "fallbackSymbol": "armour",
+              "label": "2"
+            },
+            "personnel": {
+              "authorized": 9,
+              "current": 9,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ п.23"
+              ],
+              "note": "3 танка × 3 чел. экипажа = 9 чел."
+            },
+            "equipment": [
+              {
+                "id": "t64bv",
+                "name": "Танк Т-64БВ (или аналог)",
+                "category": "tank",
+                "authorized": 3,
+                "current": 3,
+                "crew": 3,
+                "maxPassengers": 0,
+                "fuelTankL": 1270,
+                "fuelLPerKmRoad": 2.8,
+                "fuelLPerKmOffroad": 3.6,
+                "fuelLPerHourIdle": 12,
+                "maxCargoKg": 200,
+                "tag": "confirmed",
+                "source": [
+                  "справочный документ п.23",
+                  "docs/orbat_doctrine.md §4.2"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "tank125",
+                "count": 3,
+                "role": "primary",
+                "requiresEquipment": "t64bv",
+                "tag": "confirmed"
+              },
+              {
+                "id": "nsv",
+                "count": 3,
+                "role": "support",
+                "requiresEquipment": "t64bv",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "tk_co1_pl3",
+            "name": "3-й танковий взвод",
+            "shortName": "3тв",
+            "role": "armor",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "mech",
+            "mobility": "tracked",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "armor",
+              "echelon": "platoon",
+              "fallbackSymbol": "armour",
+              "label": "3"
+            },
+            "personnel": {
+              "authorized": 9,
+              "current": 9,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ п.23"
+              ],
+              "note": "3 танка × 3 чел. экипажа = 9 чел."
+            },
+            "equipment": [
+              {
+                "id": "t64bv",
+                "name": "Танк Т-64БВ (или аналог)",
+                "category": "tank",
+                "authorized": 3,
+                "current": 3,
+                "crew": 3,
+                "maxPassengers": 0,
+                "fuelTankL": 1270,
+                "fuelLPerKmRoad": 2.8,
+                "fuelLPerKmOffroad": 3.6,
+                "fuelLPerHourIdle": 12,
+                "maxCargoKg": 200,
+                "tag": "confirmed",
+                "source": [
+                  "справочный документ п.23",
+                  "docs/orbat_doctrine.md §4.2"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "tank125",
+                "count": 3,
+                "role": "primary",
+                "requiresEquipment": "t64bv",
+                "tag": "confirmed"
+              },
+              {
+                "id": "nsv",
+                "count": 3,
+                "role": "support",
+                "requiresEquipment": "t64bv",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "tk_co2",
+        "name": "2-ша танкова рота",
+        "shortName": "2тр",
+        "role": "armor",
+        "echelon": "company",
+        "attachmentStatus": "organic",
+        "deployable": false,
+        "unitTypeRef": "mech",
+        "mobility": "tracked",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "armor",
+          "echelon": "company",
+          "fallbackSymbol": "armour",
+          "label": "2"
+        },
+        "personnel": {
+          "authorized": 3,
+          "current": 3,
+          "tag": "confirmed",
+          "source": [
+            "справочный документ п.23"
+          ],
+          "note": "Танк командира роты (1 танк, 3 чел.)."
+        },
+        "equipment": [
+          {
+            "id": "t64bv",
+            "name": "Танк Т-64БВ (или аналог)",
+            "category": "tank",
+            "authorized": 1,
+            "current": 1,
+            "crew": 3,
+            "maxPassengers": 0,
+            "fuelTankL": 1270,
+            "fuelLPerKmRoad": 2.8,
+            "fuelLPerKmOffroad": 3.6,
+            "fuelLPerHourIdle": 12,
+            "maxCargoKg": 200,
+            "tag": "confirmed",
+            "source": [
+              "справочный документ п.23",
+              "docs/orbat_doctrine.md §4.2"
+            ]
+          }
+        ],
+        "weapons": [
+          {
+            "id": "tank125",
+            "count": 1,
+            "role": "primary",
+            "requiresEquipment": "t64bv",
+            "tag": "confirmed"
+          }
+        ],
+        "children": [
+          {
+            "id": "tk_co2_pl1",
+            "name": "1-й танковий взвод",
+            "shortName": "1тв",
+            "role": "armor",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "mech",
+            "mobility": "tracked",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "armor",
+              "echelon": "platoon",
+              "fallbackSymbol": "armour",
+              "label": "1"
+            },
+            "personnel": {
+              "authorized": 9,
+              "current": 9,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ п.23"
+              ],
+              "note": "3 танка × 3 чел. экипажа = 9 чел."
+            },
+            "equipment": [
+              {
+                "id": "t64bv",
+                "name": "Танк Т-64БВ (или аналог)",
+                "category": "tank",
+                "authorized": 3,
+                "current": 3,
+                "crew": 3,
+                "maxPassengers": 0,
+                "fuelTankL": 1270,
+                "fuelLPerKmRoad": 2.8,
+                "fuelLPerKmOffroad": 3.6,
+                "fuelLPerHourIdle": 12,
+                "maxCargoKg": 200,
+                "tag": "confirmed",
+                "source": [
+                  "справочный документ п.23",
+                  "docs/orbat_doctrine.md §4.2"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "tank125",
+                "count": 3,
+                "role": "primary",
+                "requiresEquipment": "t64bv",
+                "tag": "confirmed"
+              },
+              {
+                "id": "nsv",
+                "count": 3,
+                "role": "support",
+                "requiresEquipment": "t64bv",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "tk_co2_pl2",
+            "name": "2-й танковий взвод",
+            "shortName": "2тв",
+            "role": "armor",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "mech",
+            "mobility": "tracked",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "armor",
+              "echelon": "platoon",
+              "fallbackSymbol": "armour",
+              "label": "2"
+            },
+            "personnel": {
+              "authorized": 9,
+              "current": 9,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ п.23"
+              ],
+              "note": "3 танка × 3 чел. экипажа = 9 чел."
+            },
+            "equipment": [
+              {
+                "id": "t64bv",
+                "name": "Танк Т-64БВ (или аналог)",
+                "category": "tank",
+                "authorized": 3,
+                "current": 3,
+                "crew": 3,
+                "maxPassengers": 0,
+                "fuelTankL": 1270,
+                "fuelLPerKmRoad": 2.8,
+                "fuelLPerKmOffroad": 3.6,
+                "fuelLPerHourIdle": 12,
+                "maxCargoKg": 200,
+                "tag": "confirmed",
+                "source": [
+                  "справочный документ п.23",
+                  "docs/orbat_doctrine.md §4.2"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "tank125",
+                "count": 3,
+                "role": "primary",
+                "requiresEquipment": "t64bv",
+                "tag": "confirmed"
+              },
+              {
+                "id": "nsv",
+                "count": 3,
+                "role": "support",
+                "requiresEquipment": "t64bv",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "tk_co2_pl3",
+            "name": "3-й танковий взвод",
+            "shortName": "3тв",
+            "role": "armor",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "mech",
+            "mobility": "tracked",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "armor",
+              "echelon": "platoon",
+              "fallbackSymbol": "armour",
+              "label": "3"
+            },
+            "personnel": {
+              "authorized": 9,
+              "current": 9,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ п.23"
+              ],
+              "note": "3 танка × 3 чел. экипажа = 9 чел."
+            },
+            "equipment": [
+              {
+                "id": "t64bv",
+                "name": "Танк Т-64БВ (или аналог)",
+                "category": "tank",
+                "authorized": 3,
+                "current": 3,
+                "crew": 3,
+                "maxPassengers": 0,
+                "fuelTankL": 1270,
+                "fuelLPerKmRoad": 2.8,
+                "fuelLPerKmOffroad": 3.6,
+                "fuelLPerHourIdle": 12,
+                "maxCargoKg": 200,
+                "tag": "confirmed",
+                "source": [
+                  "справочный документ п.23",
+                  "docs/orbat_doctrine.md §4.2"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "tank125",
+                "count": 3,
+                "role": "primary",
+                "requiresEquipment": "t64bv",
+                "tag": "confirmed"
+              },
+              {
+                "id": "nsv",
+                "count": 3,
+                "role": "support",
+                "requiresEquipment": "t64bv",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "tk_co3",
+        "name": "3-ша танкова рота",
+        "shortName": "3тр",
+        "role": "armor",
+        "echelon": "company",
+        "attachmentStatus": "organic",
+        "deployable": false,
+        "unitTypeRef": "mech",
+        "mobility": "tracked",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "armor",
+          "echelon": "company",
+          "fallbackSymbol": "armour",
+          "label": "3"
+        },
+        "personnel": {
+          "authorized": 3,
+          "current": 3,
+          "tag": "confirmed",
+          "source": [
+            "справочный документ п.23"
+          ],
+          "note": "Танк командира роты (1 танк, 3 чел.)."
+        },
+        "equipment": [
+          {
+            "id": "t64bv",
+            "name": "Танк Т-64БВ (или аналог)",
+            "category": "tank",
+            "authorized": 1,
+            "current": 1,
+            "crew": 3,
+            "maxPassengers": 0,
+            "fuelTankL": 1270,
+            "fuelLPerKmRoad": 2.8,
+            "fuelLPerKmOffroad": 3.6,
+            "fuelLPerHourIdle": 12,
+            "maxCargoKg": 200,
+            "tag": "confirmed",
+            "source": [
+              "справочный документ п.23",
+              "docs/orbat_doctrine.md §4.2"
+            ]
+          }
+        ],
+        "weapons": [
+          {
+            "id": "tank125",
+            "count": 1,
+            "role": "primary",
+            "requiresEquipment": "t64bv",
+            "tag": "confirmed"
+          }
+        ],
+        "children": [
+          {
+            "id": "tk_co3_pl1",
+            "name": "1-й танковий взвод",
+            "shortName": "1тв",
+            "role": "armor",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "mech",
+            "mobility": "tracked",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "armor",
+              "echelon": "platoon",
+              "fallbackSymbol": "armour",
+              "label": "1"
+            },
+            "personnel": {
+              "authorized": 9,
+              "current": 9,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ п.23"
+              ],
+              "note": "3 танка × 3 чел. экипажа = 9 чел."
+            },
+            "equipment": [
+              {
+                "id": "t64bv",
+                "name": "Танк Т-64БВ (или аналог)",
+                "category": "tank",
+                "authorized": 3,
+                "current": 3,
+                "crew": 3,
+                "maxPassengers": 0,
+                "fuelTankL": 1270,
+                "fuelLPerKmRoad": 2.8,
+                "fuelLPerKmOffroad": 3.6,
+                "fuelLPerHourIdle": 12,
+                "maxCargoKg": 200,
+                "tag": "confirmed",
+                "source": [
+                  "справочный документ п.23",
+                  "docs/orbat_doctrine.md §4.2"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "tank125",
+                "count": 3,
+                "role": "primary",
+                "requiresEquipment": "t64bv",
+                "tag": "confirmed"
+              },
+              {
+                "id": "nsv",
+                "count": 3,
+                "role": "support",
+                "requiresEquipment": "t64bv",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "tk_co3_pl2",
+            "name": "2-й танковий взвод",
+            "shortName": "2тв",
+            "role": "armor",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "mech",
+            "mobility": "tracked",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "armor",
+              "echelon": "platoon",
+              "fallbackSymbol": "armour",
+              "label": "2"
+            },
+            "personnel": {
+              "authorized": 9,
+              "current": 9,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ п.23"
+              ],
+              "note": "3 танка × 3 чел. экипажа = 9 чел."
+            },
+            "equipment": [
+              {
+                "id": "t64bv",
+                "name": "Танк Т-64БВ (или аналог)",
+                "category": "tank",
+                "authorized": 3,
+                "current": 3,
+                "crew": 3,
+                "maxPassengers": 0,
+                "fuelTankL": 1270,
+                "fuelLPerKmRoad": 2.8,
+                "fuelLPerKmOffroad": 3.6,
+                "fuelLPerHourIdle": 12,
+                "maxCargoKg": 200,
+                "tag": "confirmed",
+                "source": [
+                  "справочный документ п.23",
+                  "docs/orbat_doctrine.md §4.2"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "tank125",
+                "count": 3,
+                "role": "primary",
+                "requiresEquipment": "t64bv",
+                "tag": "confirmed"
+              },
+              {
+                "id": "nsv",
+                "count": 3,
+                "role": "support",
+                "requiresEquipment": "t64bv",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "tk_co3_pl3",
+            "name": "3-й танковий взвод",
+            "shortName": "3тв",
+            "role": "armor",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "mech",
+            "mobility": "tracked",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "armor",
+              "echelon": "platoon",
+              "fallbackSymbol": "armour",
+              "label": "3"
+            },
+            "personnel": {
+              "authorized": 9,
+              "current": 9,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ п.23"
+              ],
+              "note": "3 танка × 3 чел. экипажа = 9 чел."
+            },
+            "equipment": [
+              {
+                "id": "t64bv",
+                "name": "Танк Т-64БВ (или аналог)",
+                "category": "tank",
+                "authorized": 3,
+                "current": 3,
+                "crew": 3,
+                "maxPassengers": 0,
+                "fuelTankL": 1270,
+                "fuelLPerKmRoad": 2.8,
+                "fuelLPerKmOffroad": 3.6,
+                "fuelLPerHourIdle": 12,
+                "maxCargoKg": 200,
+                "tag": "confirmed",
+                "source": [
+                  "справочный документ п.23",
+                  "docs/orbat_doctrine.md §4.2"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "tank125",
+                "count": 3,
+                "role": "primary",
+                "requiresEquipment": "t64bv",
+                "tag": "confirmed"
+              },
+              {
+                "id": "nsv",
+                "count": 3,
+                "role": "support",
+                "requiresEquipment": "t64bv",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "tk_bn_support",
+        "name": "Підрозділи забезпечення ТБ (ІСВ, ЗРВ, ВЗ, рота МТЗ, медпункт)",
+        "shortName": "Забезп.ТБ",
+        "role": "logistics",
+        "echelon": "company",
+        "attachmentStatus": "organic",
+        "deployable": true,
+        "unitTypeRef": "infantry",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "supply",
+          "echelon": "company",
+          "fallbackSymbol": "infantry"
+        },
+        "personnel": {
+          "authorized": 58,
+          "current": 58,
+          "tag": "assumption",
+          "note": "Оценка численности тыловых подразделений ТБ."
+        },
+        "equipment": [
+          {
+            "id": "truck_cargo",
+            "name": "Вантажний автомобіль (КрАЗ/Урал/MAN)",
+            "category": "truck",
+            "authorized": 10,
+            "current": 10,
+            "crew": 2,
+            "maxPassengers": 16,
+            "fuelTankL": 250,
+            "fuelLPerKmRoad": 0.4,
+            "fuelLPerKmOffroad": 0.55,
+            "fuelLPerHourIdle": 4,
+            "maxCargoKg": 5000,
+            "tag": "assumption",
+            "source": [
+              "DESIGN"
+            ]
+          }
+        ],
+        "weapons": [
+          {
+            "id": "ak74",
+            "count": 58,
+            "role": "primary",
+            "tag": "assumption"
+          }
+        ],
+        "children": []
+      }
+    ]
+  }
+}

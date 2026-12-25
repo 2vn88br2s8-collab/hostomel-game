@@ -1,0 +1,471 @@
+{
+  "schema": "frago-orbat-v1",
+  "id": "preset_custom_ad_hoc_btg",
+  "name": "Пример: Нестандартная сводная батальонная группа (не по шаблону ОШС)",
+  "side": "zsu",
+  "isPreset": true,
+  "presetMeta": {
+    "presetId": "custom_ad_hoc_btg",
+    "variantLabel": "Произвольная боевая сборка (~74% укомплектованности, приданные и позаштатные группы)",
+    "sourceDocuments": [
+      "Пользовательский пример гибкой структуры (не привязан к типовым ОШС)"
+    ],
+    "disclaimer": "ОПЦИОНАЛЬНЫЙ СТАРТОВЫЙ ВАРИАНТ (ПРЕСЕТ). Не является единственной или обязательной структурой — реальные батальоны могут кардинально отличаться по штату, технике, вооружению и вложенности.",
+    "clonedFrom": null
+  },
+  "tags": {
+    "status": "custom",
+    "source": [
+      "CUSTOM"
+    ],
+    "note": "Демонстрация того, что редактор поддерживает любые нетиповые, сводные, некомплектные и усиленные батальоны."
+  },
+  "notes": "Реальный боевой батальон редко совпадает с типовым штатом: здесь 2 штурмовые роты на пикапах (некомплект), сводная группа БпАК, приданный танковый взвод (attached), нештатная снайперская пара (opcon) и миномётная секция 60/82 мм.",
+  "root": {
+    "id": "btg_root",
+    "name": "Зведена тактична група «Північ»",
+    "shortName": "ЗТГ",
+    "role": "ad_hoc_assault",
+    "echelon": "task_force",
+    "attachmentStatus": "ad_hoc",
+    "deployable": false,
+    "unitTypeRef": "hq",
+    "mobility": "mixed",
+    "symbolSpec": {
+      "affiliation": "friendly",
+      "icon": "infantry",
+      "echelon": "battalion",
+      "taskForce": true,
+      "fallbackSymbol": "infantry",
+      "label": "ЗТГ"
+    },
+    "personnel": {
+      "authorized": 0,
+      "current": 0
+    },
+    "equipment": [],
+    "weapons": [],
+    "children": [
+      {
+        "id": "btg_hq",
+        "name": "КСП батальйону + група планування БпЛА",
+        "shortName": "КСП",
+        "role": "hq",
+        "echelon": "section",
+        "attachmentStatus": "organic",
+        "deployable": true,
+        "unitTypeRef": "hq",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "hq",
+          "echelon": "battalion",
+          "hq": true,
+          "fallbackSymbol": "command_post"
+        },
+        "personnel": {
+          "authorized": 14,
+          "current": 11,
+          "tag": "custom"
+        },
+        "equipment": [
+          {
+            "id": "pickup_4x4",
+            "name": "Пікап / позашляховик (4×4)",
+            "category": "pickup",
+            "authorized": 2,
+            "current": 2,
+            "crew": 1,
+            "maxPassengers": 4,
+            "fuelTankL": 80,
+            "fuelLPerKmRoad": 0.14,
+            "fuelLPerKmOffroad": 0.2,
+            "fuelLPerHourIdle": 1.5,
+            "maxCargoKg": 900,
+            "tag": "custom",
+            "source": [
+              "CUSTOM"
+            ]
+          }
+        ],
+        "weapons": [
+          {
+            "id": "ak74",
+            "count": 11,
+            "role": "primary"
+          },
+          {
+            "id": "uav_recon",
+            "count": 2,
+            "role": "uav"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "btg_assault1",
+        "name": "1-ша штурмова рота (на пікапах, некомплект)",
+        "shortName": "1ШР",
+        "role": "assault",
+        "echelon": "company",
+        "attachmentStatus": "organic",
+        "deployable": false,
+        "unitTypeRef": "infantry",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "infantry",
+          "modifier1": "assault",
+          "echelon": "company",
+          "fallbackSymbol": "infantry",
+          "label": "1ШР"
+        },
+        "personnel": {
+          "authorized": 0,
+          "current": 0
+        },
+        "equipment": [],
+        "weapons": [],
+        "children": [
+          {
+            "id": "btg_a1_g1",
+            "name": "1-ша штурмова група",
+            "shortName": "1ШГ",
+            "role": "assault",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "infantry",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "infantry",
+              "echelon": "platoon",
+              "fallbackSymbol": "infantry"
+            },
+            "personnel": {
+              "authorized": 28,
+              "current": 19,
+              "tag": "custom"
+            },
+            "equipment": [
+              {
+                "id": "pickup_4x4",
+                "name": "Пікап / позашляховик (4×4)",
+                "category": "pickup",
+                "authorized": 4,
+                "current": 4,
+                "crew": 1,
+                "maxPassengers": 4,
+                "fuelTankL": 80,
+                "fuelLPerKmRoad": 0.14,
+                "fuelLPerKmOffroad": 0.2,
+                "fuelLPerHourIdle": 1.5,
+                "maxCargoKg": 900,
+                "tag": "custom",
+                "source": [
+                  "CUSTOM"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "ak74",
+                "count": 15,
+                "role": "primary"
+              },
+              {
+                "id": "pkm",
+                "count": 2,
+                "role": "support"
+              },
+              {
+                "id": "rpg7_pg7vl",
+                "count": 2,
+                "role": "anti_armor"
+              },
+              {
+                "id": "nlaw",
+                "count": 2,
+                "role": "anti_armor"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "btg_a1_g2",
+            "name": "2-га штурмова група",
+            "shortName": "2ШГ",
+            "role": "assault",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "infantry",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "infantry",
+              "echelon": "platoon",
+              "fallbackSymbol": "infantry"
+            },
+            "personnel": {
+              "authorized": 28,
+              "current": 17,
+              "tag": "custom"
+            },
+            "equipment": [
+              {
+                "id": "pickup_4x4",
+                "name": "Пікап / позашляховик (4×4)",
+                "category": "pickup",
+                "authorized": 3,
+                "current": 3,
+                "crew": 1,
+                "maxPassengers": 4,
+                "fuelTankL": 80,
+                "fuelLPerKmRoad": 0.14,
+                "fuelLPerKmOffroad": 0.2,
+                "fuelLPerHourIdle": 1.5,
+                "maxCargoKg": 900,
+                "tag": "custom",
+                "source": [
+                  "CUSTOM"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "ak74",
+                "count": 13,
+                "role": "primary"
+              },
+              {
+                "id": "pkm",
+                "count": 2,
+                "role": "support"
+              },
+              {
+                "id": "mk19",
+                "count": 1,
+                "role": "support"
+              },
+              {
+                "id": "javelin",
+                "count": 1,
+                "role": "anti_armor"
+              }
+            ],
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "btg_attached_tank",
+        "name": "Приданий танковий взвод (від танкового батальйону бригади)",
+        "shortName": "Прид.ТВ",
+        "role": "armor",
+        "echelon": "platoon",
+        "attachmentStatus": "attached",
+        "deployable": true,
+        "unitTypeRef": "mech",
+        "mobility": "tracked",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "armor",
+          "echelon": "platoon",
+          "fallbackSymbol": "armour",
+          "label": "+ТВ"
+        },
+        "personnel": {
+          "authorized": 9,
+          "current": 6,
+          "tag": "custom",
+          "note": "2 боеготовых танка из 3."
+        },
+        "equipment": [
+          {
+            "id": "t64bv",
+            "name": "Танк Т-64БВ (или аналог)",
+            "category": "tank",
+            "authorized": 3,
+            "current": 2,
+            "crew": 3,
+            "maxPassengers": 0,
+            "fuelTankL": 1270,
+            "fuelLPerKmRoad": 2.8,
+            "fuelLPerKmOffroad": 3.6,
+            "fuelLPerHourIdle": 12,
+            "maxCargoKg": 200,
+            "tag": "confirmed",
+            "source": [
+              "справочный документ п.23",
+              "docs/orbat_doctrine.md §4.2"
+            ]
+          }
+        ],
+        "weapons": [
+          {
+            "id": "tank125",
+            "count": 2,
+            "role": "primary",
+            "requiresEquipment": "t64bv"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "btg_uav_mix",
+        "name": "Зведена група БпАК (FPV + розвідка + важкі бомбери)",
+        "shortName": "БпАК",
+        "role": "uav_strike",
+        "echelon": "platoon",
+        "attachmentStatus": "ad_hoc",
+        "deployable": true,
+        "unitTypeRef": "recon",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "uav",
+          "echelon": "platoon",
+          "fallbackSymbol": "recon",
+          "label": "БпАК"
+        },
+        "personnel": {
+          "authorized": 24,
+          "current": 21,
+          "tag": "custom"
+        },
+        "equipment": [
+          {
+            "id": "pickup_4x4",
+            "name": "Пікап / позашляховик (4×4)",
+            "category": "pickup",
+            "authorized": 4,
+            "current": 4,
+            "crew": 1,
+            "maxPassengers": 4,
+            "fuelTankL": 80,
+            "fuelLPerKmRoad": 0.14,
+            "fuelLPerKmOffroad": 0.2,
+            "fuelLPerHourIdle": 1.5,
+            "maxCargoKg": 900,
+            "tag": "custom",
+            "source": [
+              "CUSTOM"
+            ]
+          }
+        ],
+        "weapons": [
+          {
+            "id": "fpv_strike",
+            "count": 14,
+            "role": "uav"
+          },
+          {
+            "id": "uav_recon",
+            "count": 6,
+            "role": "uav"
+          },
+          {
+            "id": "ak74",
+            "count": 21,
+            "role": "primary"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "btg_sniper_adhoc",
+        "name": "Позаштатна снайперська пара (OPCON)",
+        "shortName": "Снайп.",
+        "role": "recon",
+        "echelon": "fireteam",
+        "attachmentStatus": "opcon",
+        "deployable": true,
+        "unitTypeRef": "recon",
+        "mobility": "foot",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "recon",
+          "echelon": "fireteam",
+          "fallbackSymbol": "recon",
+          "label": "Сн"
+        },
+        "personnel": {
+          "authorized": 2,
+          "current": 2,
+          "tag": "custom"
+        },
+        "equipment": [],
+        "weapons": [
+          {
+            "id": "svd",
+            "count": 2,
+            "role": "primary"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "btg_mortar_sec",
+        "name": "Зведена мінометна секція (60/82 мм)",
+        "shortName": "МінСек",
+        "role": "mortar",
+        "echelon": "section",
+        "attachmentStatus": "organic",
+        "deployable": true,
+        "unitTypeRef": "mortar",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "mortar",
+          "echelon": "section",
+          "fallbackSymbol": "mortar"
+        },
+        "personnel": {
+          "authorized": 14,
+          "current": 12,
+          "tag": "custom"
+        },
+        "equipment": [
+          {
+            "id": "pickup_4x4",
+            "name": "Пікап / позашляховик (4×4)",
+            "category": "pickup",
+            "authorized": 2,
+            "current": 2,
+            "crew": 1,
+            "maxPassengers": 4,
+            "fuelTankL": 80,
+            "fuelLPerKmRoad": 0.14,
+            "fuelLPerKmOffroad": 0.2,
+            "fuelLPerHourIdle": 1.5,
+            "maxCargoKg": 900,
+            "tag": "custom",
+            "source": [
+              "CUSTOM"
+            ]
+          }
+        ],
+        "weapons": [
+          {
+            "id": "mortar60",
+            "count": 2,
+            "role": "indirect"
+          },
+          {
+            "id": "mortar82",
+            "count": 2,
+            "role": "indirect"
+          },
+          {
+            "id": "ak74",
+            "count": 12,
+            "role": "primary"
+          }
+        ],
+        "children": []
+      }
+    ]
+  }
+}

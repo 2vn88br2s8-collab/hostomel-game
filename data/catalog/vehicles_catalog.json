@@ -1,0 +1,5725 @@
+{
+  "schema": "frago-vehicles-catalog-v1",
+  "sources": {
+    "MINOMETY_2025": {
+      "title": "СВП 7-(07)274 Довідник «З використання мінометних пострілів та мінометів різних виробників» (Березень 2025)",
+      "file": "ВИКОРИСТАННЯ МІНОМЕТНИХ ПОСТРІЛІВ ТА МІНОМЕТІВ"
+    },
+    "DOVIDNYK_SV_2021": {
+      "title": "ВП 7-00(11)60.01 Справочник офицера Сухопутных войск ЗС України (Лютий 2021)",
+      "file": "справочный документ"
+    },
+    "ALBOM_RF_NRK": {
+      "title": "Альбом наземных робототехнических комплексов, используемых в Вооруженных Силах Украины (РФ)",
+      "file": "Альбом РФ з наземних РНК в ЗСУ"
+    },
+    "ZAGALNA_TAKTYKA_2026": {
+      "title": "МО України. Учебный курс общей тактики (Київ, 2026)",
+      "file": "учебный курс общей тактики"
+    },
+    "GABTU_FPV_2023": {
+      "title": "ГАБТУ МО РФ. Методические рекомендации по обеспечению защиты танков/БМП/БТР/ВАТ от FPV дронов (Москва, 2023)",
+      "file": "04. Защита танков от FPV-дронов"
+    }
+  },
+  "vehicles": [
+    {
+      "id": "ugv_ayronkled",
+      "name": "НРТК «Айронклед» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 1.95,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 350,
+      "speedKmh": {
+        "road": 20,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 100,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": "дальность стрельбы – до 2000 м) противопульная бронезащита"
+      },
+      "armament": [
+        {
+          "weaponId": "browning_m2",
+          "ammoOnBoard": 1000,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: огневая поддержка."
+    },
+    {
+      "id": "ugv_lyut_2_0",
+      "name": "НРТК «Лють-2.0» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.38,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 20,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 20,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": "9 м противопульная бронезащита"
+      },
+      "armament": [
+        {
+          "weaponId": "pkm",
+          "ammoOnBoard": 550,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: огневая поддержка."
+    },
+    {
+      "id": "ugv_d_21_11",
+      "name": "НРТК «Д-21-11» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.74,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 12,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 20,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "browning_m2",
+          "ammoOnBoard": 1000,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: огневая поддержка."
+    },
+    {
+      "id": "ugv_sharys",
+      "name": "НРТК «ШаРысь» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.35,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 8,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 13,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "pkm",
+          "ammoOnBoard": 550,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: огневая поддержка."
+    },
+    {
+      "id": "ugv_laska",
+      "name": "НРТК «Ласка» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.31,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 100,
+      "speedKmh": {
+        "road": 8,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 13,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "pkm",
+          "ammoOnBoard": 550,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: огневая поддержка."
+    },
+    {
+      "id": "ugv_gnom_kiborg",
+      "name": "НРТК «Гном киборг» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.1,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 40,
+      "speedKmh": {
+        "road": 6,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "pkm",
+          "ammoOnBoard": 550,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: огневая поддержка."
+    },
+    {
+      "id": "ugv_krab_m1",
+      "name": "НРТК «Краб-М1» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.18,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 12,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 20,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "pkm",
+          "ammoOnBoard": 550,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: транспортировка прицепом)."
+    },
+    {
+      "id": "ugv_khanter_rsvk_m3",
+      "name": "НРТК «Хантер» РСВК-М3 (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.6,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 350,
+      "speedKmh": {
+        "road": 30,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 20,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "browning_m2",
+          "ammoOnBoard": 500,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: огневая поддержка)."
+    },
+    {
+      "id": "ugv_moroz",
+      "name": "НРТК «Мороз» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.45,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 20,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 20,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": "3 м до 300 кг Тяговое усилие противопульная бронезащита"
+      },
+      "armament": [
+        {
+          "weaponId": "pkm",
+          "ammoOnBoard": 550,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: транспортировка прицепом)."
+    },
+    {
+      "id": "ugv_protektor",
+      "name": "НРТК «Протектор» (Украина) (на базе автомобиля «Исудзу Тропер»)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 4.0,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 1000,
+      "speedKmh": {
+        "road": 60,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 400,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": "2 м до 2500 кг Тяговое усилие противопульное бронирование"
+      },
+      "armament": [
+        {
+          "weaponId": "browning_m2",
+          "ammoOnBoard": 1000,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: огневая поддержка)."
+    },
+    {
+      "id": "ugv_gnom",
+      "name": "НРТК «Гном» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.088,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 40,
+      "speedKmh": {
+        "road": 5,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "pkm",
+          "ammoOnBoard": null,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: (огневая поддержка, минирование)."
+    },
+    {
+      "id": "ugv_d_21",
+      "name": "НРТК «Д-21» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.37,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 200,
+      "speedKmh": {
+        "road": 12,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: транспортировка и эвакуация."
+    },
+    {
+      "id": "ugv_rys_pro",
+      "name": "НРТК «Рысь Про»(Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.295,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 300,
+      "speedKmh": {
+        "road": 8,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "pkm",
+          "ammoOnBoard": 550,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: огневая поддержка)."
+    },
+    {
+      "id": "ugv_ratel_n",
+      "name": "НРТК «Ратель-Н» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 1.0,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 400,
+      "speedKmh": {
+        "road": 20,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 20,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: транспортировка, эвакуация."
+    },
+    {
+      "id": "ugv_ratel_m",
+      "name": "НРТК «Ратель-М» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.5,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 200,
+      "speedKmh": {
+        "road": 7,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: транспортировка, эвакуация."
+    },
+    {
+      "id": "ugv_ravlik_2",
+      "name": "НРТК «Равлик-2» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.65,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 300,
+      "speedKmh": {
+        "road": 6.5,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 20,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка)."
+    },
+    {
+      "id": "ugv_gutsulik_2_0",
+      "name": "НРТК «Гуцулик-2.0» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.135,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 140,
+      "speedKmh": {
+        "road": 5.6,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: минирование)."
+    },
+    {
+      "id": "ugv_teslya",
+      "name": "НРТК «Тесля» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.19,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 150,
+      "speedKmh": {
+        "road": 10,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": true,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: мобильная станция РЭБ, ретранслятор)."
+    },
+    {
+      "id": "ugv_targan_3k",
+      "name": "НРТК «Тарган-3К» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.266,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 200,
+      "speedKmh": {
+        "road": 10,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 20,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка)."
+    },
+    {
+      "id": "ugv_drondrin",
+      "name": "НРТК «ДронДрин» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.185,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 300,
+      "speedKmh": {
+        "road": 20,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка)."
+    },
+    {
+      "id": "ugv_sirko_s1",
+      "name": "НРТК «Сирко-С1» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.08,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 200,
+      "speedKmh": {
+        "road": 14,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": true,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, минирование)."
+    },
+    {
+      "id": "ugv_tayra",
+      "name": "НРТК «Тайра» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.12,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 150,
+      "speedKmh": {
+        "road": 7,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: мобильная станция РЭБ, ретранслятор)."
+    },
+    {
+      "id": "ugv_mul",
+      "name": "НРТК «Мул» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.25,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 400,
+      "speedKmh": {
+        "road": 10,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 20,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка)."
+    },
+    {
+      "id": "ugv_bro_1409",
+      "name": "НРТК «БРО-1409» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.17,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 450,
+      "speedKmh": {
+        "road": 15,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_shlemak",
+      "name": "НРТК «ШлемАК» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.14,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 100,
+      "speedKmh": {
+        "road": 7,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 20,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_kemel",
+      "name": "НРТК «Кэмел» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.992,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 350,
+      "speedKmh": {
+        "road": 20,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 100,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": "НРТК «Кэмел» (Украина) 30 гибридный Тип двигателя до 350 кг Грузоподъемность противопульное бронирование"
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_uni_1",
+      "name": "НРТК «Уни-1» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.155,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 300,
+      "speedKmh": {
+        "road": 15,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: платформа для запуска дронов)."
+    },
+    {
+      "id": "ugv_plastun",
+      "name": "НРТК «Пластун» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.045,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 50,
+      "speedKmh": {
+        "road": 25,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: платформа для запуска дронов)."
+    },
+    {
+      "id": "ugv_mangust",
+      "name": "НРТК «Мангуст» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.13,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 100,
+      "speedKmh": {
+        "road": 10,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: минирование, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_gnom_logist",
+      "name": "НРТК «Гном логист» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.05,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 50,
+      "speedKmh": {
+        "road": 25,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: ретранслятор)."
+    },
+    {
+      "id": "ugv_piksel",
+      "name": "НРТК «Пиксель» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.07,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 50,
+      "speedKmh": {
+        "road": 20,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: (транспортировка, минирование)."
+    },
+    {
+      "id": "ugv_ratel_s",
+      "name": "НРТК «Ратель-С» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.09,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 24,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_khimera_kh_01",
+      "name": "НРТК «Химера» Х-01 (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.03,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 30,
+      "speedKmh": {
+        "road": 30,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: мобильная станция РЭБ, ретранслятор)."
+    },
+    {
+      "id": "ugv_ark_1",
+      "name": "НРТК «AРK-1» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.012,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 15,
+      "speedKmh": {
+        "road": 40,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 5,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: минирование, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_mangal",
+      "name": "НРТК «Мангал» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.064,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 50,
+      "speedKmh": {
+        "road": 30,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 5,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_targan_1s_1k",
+      "name": "НРТК «Тарган-1С, -1К» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.03,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 50,
+      "speedKmh": {
+        "road": 22,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_pd15_foksi",
+      "name": "НРТК PD15 «Фокси» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.021,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 15,
+      "speedKmh": {
+        "road": 20,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 5,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_khimera_kh_02",
+      "name": "НРТК «Химера» Х-02 (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.042,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 100,
+      "speedKmh": {
+        "road": 40,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: ретранслятор)."
+    },
+    {
+      "id": "ugv_tarantul",
+      "name": "НРТК «Тарантул» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.03,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 30,
+      "speedKmh": {
+        "road": 30,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_vozik",
+      "name": "НРТК «Возик» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.13,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 170,
+      "speedKmh": {
+        "road": 7,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: транспортировка и эвакуация."
+    },
+    {
+      "id": "ugv_konik_one",
+      "name": "НРТК «Коник ONE» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.28,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 300,
+      "speedKmh": {
+        "road": 14,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка."
+    },
+    {
+      "id": "ugv_robotrak_evak",
+      "name": "НРТК «Роботрак Евак» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.05,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 150,
+      "speedKmh": {
+        "road": 20,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: транспортировка и эвакуация."
+    },
+    {
+      "id": "ugv_valiza",
+      "name": "НРТК «Вализа» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.375,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 350,
+      "speedKmh": {
+        "road": 8,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: транспортировка и эвакуация."
+    },
+    {
+      "id": "ugv_t_10",
+      "name": "НРТК Т 10 (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.095,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 150,
+      "speedKmh": {
+        "road": 10,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: транспортировка и эвакуация."
+    },
+    {
+      "id": "ugv_dobrota_7",
+      "name": "НРТК «Доброта 7» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.055,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 100,
+      "speedKmh": {
+        "road": 20,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 5,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: транспортировка и эвакуация."
+    },
+    {
+      "id": "ugv_zmey",
+      "name": "НРТК «Змей» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.85,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 500,
+      "speedKmh": {
+        "road": 10,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: транспортировка и эвакуация."
+    },
+    {
+      "id": "ugv_varan",
+      "name": "НРТК «Варан» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.15,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 500,
+      "speedKmh": {
+        "road": 55,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 50,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: транспортировка и эвакуация."
+    },
+    {
+      "id": "ugv_ratel_elektronosilki",
+      "name": "НРТК «Ратель Электроносилки» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.07,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 150,
+      "speedKmh": {
+        "road": 7,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 6,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: эвакуация."
+    },
+    {
+      "id": "ugv_droid_tw",
+      "name": "НРТК «Дроид TW»",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.55,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 300,
+      "speedKmh": {
+        "road": 10,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 14,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "browning_m2",
+          "ammoOnBoard": 1000,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": true
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: огневая поддержка, разведка."
+    },
+    {
+      "id": "ugv_ute_mt_1",
+      "name": "НРТК «UTE MT-1» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.5,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 200,
+      "speedKmh": {
+        "road": 8,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": "1 м противопульное бронирование"
+      },
+      "armament": [
+        {
+          "weaponId": "browning_m2",
+          "ammoOnBoard": 1000,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: огневая поддержка, разведка."
+    },
+    {
+      "id": "ugv_skorpion_2",
+      "name": "НРТК «Скорпион-2» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.75,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 350,
+      "speedKmh": {
+        "road": 15,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 40,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "browning_m2",
+          "ammoOnBoard": 1000,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: огневая поддержка, разведка."
+    },
+    {
+      "id": "ugv_bogomol_na_baze_murakha",
+      "name": "НРТК «Богомол» на базе НРТК «Мураха» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.775,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 150,
+      "speedKmh": {
+        "road": 9,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "browning_m2",
+          "ammoOnBoard": 1000,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе."
+    },
+    {
+      "id": "ugv_dum",
+      "name": "НРТК «Дум» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.4,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 400,
+      "speedKmh": {
+        "road": 14,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "rpg7_pg7vl",
+          "ammoOnBoard": 64,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_volya_e",
+      "name": "НРТК «Воля Е» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.174,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 150,
+      "speedKmh": {
+        "road": 20,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "pkm",
+          "ammoOnBoard": 550,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, минирование)."
+    },
+    {
+      "id": "ugv_temis",
+      "name": "НРТК «Темис» (Эстония)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.9,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 750,
+      "speedKmh": {
+        "road": 24,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 60,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_tanchik",
+      "name": "НРТК «Танчик» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.35,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 200,
+      "speedKmh": {
+        "road": 6,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_bureviy",
+      "name": "НРТК «Буревий» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 1.1,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 1000,
+      "speedKmh": {
+        "road": 36,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_stokhod",
+      "name": "НРТК «Стоход» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.18,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 200,
+      "speedKmh": {
+        "road": 8,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_gorgan",
+      "name": "НРТК «ГорГан» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.08,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 150,
+      "speedKmh": {
+        "road": 7,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 8,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_murakha",
+      "name": "НРТК «Мураха» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.58,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 300,
+      "speedKmh": {
+        "road": 11,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_plyushch_na_baze_murakha",
+      "name": "НРТК «Плющ» на базе НРТК «Мураха» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.75,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 9,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: (для установки ретранслятора или станции РЭБ)."
+    },
+    {
+      "id": "ugv_kiber_droid",
+      "name": "НРТК «Кибер Дроид» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.49,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 500,
+      "speedKmh": {
+        "road": 18,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 20,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_droid_universal",
+      "name": "НРТК «Дроид универсал» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.45,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 450,
+      "speedKmh": {
+        "road": 18,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_droid_standart",
+      "name": "НРТК «Дроид стандарт» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.3,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 300,
+      "speedKmh": {
+        "road": 18,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_droid_mini",
+      "name": "НРТК «Дроид мини» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.35,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 300,
+      "speedKmh": {
+        "road": 18,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_bro_l2_2",
+      "name": "НРТК «БРО Л2.2» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.48,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 350,
+      "speedKmh": {
+        "road": 7,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_bro_l2_3",
+      "name": "НРТК «БРО Л2.3» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.48,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 500,
+      "speedKmh": {
+        "road": 7,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_bro_yu6",
+      "name": "НРТК «БРО Ю6» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.2,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 120,
+      "speedKmh": {
+        "road": 10,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_arkan",
+      "name": "НРТК «Аркан» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.22,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 200,
+      "speedKmh": {
+        "road": 12,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": "бронирования корпуса"
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_gekkon",
+      "name": "НРТК «Геккон» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.195,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 150,
+      "speedKmh": {
+        "road": 7,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_foks_2_0",
+      "name": "НРТК «Фокс 2.0» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.25,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 300,
+      "speedKmh": {
+        "road": 7,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_veprik_6_1",
+      "name": "НРТК «Веприк 6.1» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.45,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 1000,
+      "speedKmh": {
+        "road": 6,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_visluk",
+      "name": "НРТК «Вислук» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.45,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 200,
+      "speedKmh": {
+        "road": 10,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_nars_tb20",
+      "name": "НРТК «Нарс ТБ20» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.12,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 150,
+      "speedKmh": {
+        "road": 6,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 8,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_robotrak_2",
+      "name": "НРТК «Роботрак 2» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.08,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 80,
+      "speedKmh": {
+        "road": 16,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_termit",
+      "name": "НРТК «Термит» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.28,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 300,
+      "speedKmh": {
+        "road": 10,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 14,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_vepr",
+      "name": "НРТК «Вепрь» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.3,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 300,
+      "speedKmh": {
+        "road": 5.5,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": "5 м до 450 кг Тяговое усилие противопульное бронирование"
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_drobot",
+      "name": "НРТК «Дробот» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.25,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 250,
+      "speedKmh": {
+        "road": 7,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_gnom_2",
+      "name": "НРТК «Гном» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.13,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 120,
+      "speedKmh": {
+        "road": 5,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 10,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_gereon_rsc",
+      "name": "НРТК «Гереон» RSC (ФРГ)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.4,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 500,
+      "speedKmh": {
+        "road": 10,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": "3 м до 700 кг Тяговое усилие противопульное бронирование"
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разведка, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_chetveronogiy_bad_2",
+      "name": "Четвероногий НРТК «BAD.2» (Великобритания)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.015,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 7,
+      "speedKmh": {
+        "road": 15,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 8,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": true
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: установки боевых модулей, НРТК-камикадзе)."
+    },
+    {
+      "id": "ugv_tyazhelyy_mv_10_bizon",
+      "name": "Тяжелый НРТК разминирования MV-10 «Бизон» (Хорватия)",
+      "side": "ua",
+      "category": "other",
+      "chassis": null,
+      "combatWeightT": 20.6,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 3,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": 50
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разминирование местности."
+    },
+    {
+      "id": "ugv_mv_4_skorpion",
+      "name": "НРТК разминирования MV-4 «Скорпион» (Хорватия)",
+      "side": "ua",
+      "category": "other",
+      "chassis": null,
+      "combatWeightT": 6.2,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 1.3,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": 25
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: устройство проходов и дорог."
+    },
+    {
+      "id": "ugv_bozhena_5",
+      "name": "НРТК разминирования «Божена-5» (Словакия)",
+      "side": "ua",
+      "category": "other",
+      "chassis": null,
+      "combatWeightT": 9.9,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 1.2,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": 20
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разминирование местности."
+    },
+    {
+      "id": "ugv_gcs_200",
+      "name": "НРТК разминирования GCS-200 (Швейцария, ФРГ)",
+      "side": "ua",
+      "category": "other",
+      "chassis": null,
+      "combatWeightT": 10.6,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 7,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разминирование местности."
+    },
+    {
+      "id": "ugv_mv_2",
+      "name": "НРТК разминирования MV-2 (Хорватия)",
+      "side": "ua",
+      "category": "other",
+      "chassis": null,
+      "combatWeightT": 2.5,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 4,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": 12
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разминирование местности."
+    },
+    {
+      "id": "ugv_digger_d_250",
+      "name": "НРТК разминирования «Диггер» D-250 (Швейцария)",
+      "side": "ua",
+      "category": "other",
+      "chassis": null,
+      "combatWeightT": 8.0,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 9,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разминирование местности."
+    },
+    {
+      "id": "ugv_temis_2",
+      "name": "НРТК «Темис» (Эстония)",
+      "side": "ua",
+      "category": "other",
+      "chassis": null,
+      "combatWeightT": 1.6,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 750,
+      "speedKmh": {
+        "road": 35,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разминирование местности."
+    },
+    {
+      "id": "ugv_zmey_2",
+      "name": "НРТК разминирования «Змей» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": null,
+      "combatWeightT": 0.95,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 8,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разминирование местности."
+    },
+    {
+      "id": "ugv_chugaystr",
+      "name": "НРТК разминирования «Чугайстр» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": null,
+      "combatWeightT": 0.09,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 3,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разминирование местности."
+    },
+    {
+      "id": "ugv_kaban",
+      "name": "НРТК разминирования «Кабан» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": null,
+      "combatWeightT": 0.11,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 40,
+      "speedKmh": {
+        "road": 6,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разминирование местности."
+    },
+    {
+      "id": "ugv_ratel_demayner",
+      "name": "НРТК разминирования «Ратель демайнер» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": null,
+      "combatWeightT": 0.5,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 200,
+      "speedKmh": {
+        "road": 7,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: разминирование местности."
+    },
+    {
+      "id": "ugv_neo_1",
+      "name": "НРТК разминирования «НEO-1» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "chassis": null,
+      "combatWeightT": 0.06,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 40,
+      "speedKmh": {
+        "road": 7,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: поиск мин и металлических предметов."
+    },
+    {
+      "id": "ugv_inzhenernyy_mk_3_kaliber",
+      "name": "Инженерный НРТК Мк-3 «Калибер» (Канада)",
+      "side": "ua",
+      "category": "other",
+      "chassis": null,
+      "combatWeightT": 0.2,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 3,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: обезвреживание взрывных устройств."
+    },
+    {
+      "id": "ugv_inzhenernyy_teodor",
+      "name": "Инженерный НРТК «Теодор» (ФРГ)",
+      "side": "ua",
+      "category": "other",
+      "chassis": null,
+      "combatWeightT": 0.36,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 3,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: обезвреживание взрывных устройств."
+    },
+    {
+      "id": "ugv_inzhenernyy_talon",
+      "name": "Инженерный НРТК «Талон» (США)",
+      "side": "ua",
+      "category": "other",
+      "chassis": null,
+      "combatWeightT": 0.052,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": 8,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Наземний роботизований комплекс (НРК). Призначення: обезвреживание взрывных устройств."
+    },
+    {
+      "id": "ugv_gnom_miner_zsu",
+      "name": "НРК для мінування «Гном-Мінер» (ЗСУ)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": 0.14,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 150,
+      "speedKmh": {
+        "road": 8,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 15,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ZAGALNA_TAKTYKA_2026, рис. 1.76",
+      "note": "Вага 140 кг (без навісного), вантажопідйомність 150 кг, запас ходу по сухому ґрунту з вантажем 150 кг до 15 км, швидкість до 8 км/год, дальність керування до 2 км (915 МГц)."
+    },
+    {
+      "id": "ugv_lyut_zsu",
+      "name": "РУНРК «Лють» (ЗСУ)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 20,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": "Бронювання 4-го класу"
+      },
+      "armament": [
+        {
+          "weaponId": "pkm",
+          "ammoOnBoard": 550,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": true,
+        "thermal": true
+      },
+      "tag": "confirmed",
+      "source": "ZAGALNA_TAKTYKA_2026, рис. 1.76",
+      "note": "Озброєння ПКТ або М240 (FN MAG), БК 550 набоїв, дальність зв'язку до 10 км, запас ходу від 20 км, час роботи від 2 год (чергування від 72 год), нічні та тепловізійні камери, Starlink/LTE."
+    },
+    {
+      "id": "ugv_termit_zsu",
+      "name": "Універсальна роботизована платформа «TerMIT» (ЗСУ)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "tracked",
+      "combatWeightT": 0.28,
+      "crew": 0,
+      "maxPassengers": null,
+      "maxCargoKg": 300,
+      "speedKmh": {
+        "road": 10,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": 20,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": false,
+        "summary": "4-й рівень захисту (витримує 7,62 мм з 50 м)"
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "ZAGALNA_TAKTYKA_2026, рис. 1.76",
+      "note": "Вага 280 кг (базова), вантажопідйомність 300 кг, швидкість до 10 км/год, запас ходу до 20 км (2 АКБ), час роботи до 12 год, кут підйому до 30°, Starlink/LTE."
+    },
+    {
+      "id": "uaz_3151",
+      "name": "УАЗ-3151 (3151-01, 31512, 31512-01)",
+      "side": "both",
+      "category": "car",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 16.0,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Норма №60: основна 16,0 л/100 км."
+    },
+    {
+      "id": "gaz_66",
+      "name": "ГАЗ-66",
+      "side": "both",
+      "category": "truck",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 28.0,
+        "consumptionOffRoadLPer100Km": 31.5,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Норма №60: лінійна 28,0 л/100 км, основна 31,5 л/100 км."
+    },
+    {
+      "id": "zil_131",
+      "name": "ЗіЛ-131 / ЗіЛ-131Н",
+      "side": "both",
+      "category": "truck",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 41.0,
+        "consumptionOffRoadLPer100Km": 49.5,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Норма №60: лінійна 41,0 л/100 км, основна 49,5 л/100 км."
+    },
+    {
+      "id": "ural_4320",
+      "name": "Урал-4320 (43202, 43202-01)",
+      "side": "both",
+      "category": "truck",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 32.0,
+        "consumptionOffRoadLPer100Km": 44.5,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Норма №60: лінійна 32,0 л/100 км, основна 44,5 л/100 км."
+    },
+    {
+      "id": "kamaz_4310",
+      "name": "КамАЗ-4310 / КамАЗ-43101",
+      "side": "both",
+      "category": "truck",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 31.0,
+        "consumptionOffRoadLPer100Km": 46.0,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Норма №60: лінійна 31,0 л/100 км, основна 46,0 л/100 км."
+    },
+    {
+      "id": "maz_537",
+      "name": "МАЗ-537 з напівпричепом",
+      "side": "both",
+      "category": "truck",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 125.0,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Норма №60: основна 125,0 л/100 км (важкий сідельний тягач)."
+    },
+    {
+      "id": "kamaz_5511",
+      "name": "КамАЗ-5511",
+      "side": "both",
+      "category": "truck",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 34.0,
+        "consumptionOffRoadLPer100Km": 41.0,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Норма №60: лінійна 34,0 л/100 км, основна 41,0 л/100 км."
+    },
+    {
+      "id": "kraz_260",
+      "name": "КрАЗ-260",
+      "side": "ua",
+      "category": "truck",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 42.5,
+        "consumptionOffRoadLPer100Km": 54.0,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Норма №60: лінійна 42,5 л/100 км, основна 54,0 л/100 км."
+    },
+    {
+      "id": "kraz_spartan_apc",
+      "name": "СБА КрАЗ-Spartan-APC",
+      "side": "ua",
+      "category": "apc",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 28.5,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Спеціалізований бронеавтомобіль. Норма №60: основна 28,5 л/100 км."
+    },
+    {
+      "id": "kozak_2",
+      "name": "ББМ «Козак-2»",
+      "side": "ua",
+      "category": "apc",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 23.7,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Бронеавтомобіль. Норма №60: основна 23,7 л/100 км."
+    },
+    {
+      "id": "mitsubishi_l200",
+      "name": "Mitsubishi L-200",
+      "side": "ua",
+      "category": "car",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 8.2,
+        "consumptionOffRoadLPer100Km": 11.0,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Пікап. Норма №60: лінійна 8,2 л/100 км, основна 11,0 л/100 км."
+    },
+    {
+      "id": "toyota_land_cruiser",
+      "name": "Toyota Land Cruiser SUV",
+      "side": "ua",
+      "category": "car",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 13.2,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Позашляховик. Норма №60: основна 13,2 л/100 км."
+    },
+    {
+      "id": "bohdan_2251",
+      "name": "Санітарний автомобіль Богдан 2251",
+      "side": "ua",
+      "category": "car",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 12.0,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Санітарний автомобіль. Норма №60: основна 12,0 л/100 км."
+    },
+    {
+      "id": "hmmwv_m998",
+      "name": "Hummer (HMMWV) M998",
+      "side": "ua",
+      "category": "car",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 21.9,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Багатоцільовий позашляховик. Норма №60: основна 21,9 л/100 км."
+    },
+    {
+      "id": "bohdan_a091",
+      "name": "Автобус Богдан А091",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 20.0,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Військовий автобус. Норма №60: основна 20,0 л/100 км."
+    },
+    {
+      "id": "baz_a07",
+      "name": "Автобус БАЗ-А-07 (дв. TATA 697 TC55L)",
+      "side": "ua",
+      "category": "other",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 22.0,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Військовий автобус. Норма №60: основна 22,0 л/100 км."
+    },
+    {
+      "id": "kraz_6322",
+      "name": "КрАЗ-6322",
+      "side": "ua",
+      "category": "truck",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 35.0,
+        "consumptionOffRoadLPer100Km": 49.3,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Вантажівка підвищеної прохідності. Норма №60: лінійна 35,0 л/100 км, основна 49,3 л/100 км."
+    },
+    {
+      "id": "kraz_5233ve",
+      "name": "КрАЗ-5233ВЕ",
+      "side": "ua",
+      "category": "truck",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 30.0,
+        "consumptionOffRoadLPer100Km": 45.8,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Вантажівка підвищеної прохідності. Норма №60: лінійна 30,0 л/100 км, основна 45,8 л/100 км."
+    },
+    {
+      "id": "kraz_6446",
+      "name": "КрАЗ-6446 з напівпричепом ВАРЗ-НПВ-6009",
+      "side": "ua",
+      "category": "truck",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 50.0,
+        "consumptionOffRoadLPer100Km": 68.0,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Сідельний тягач (дв. ЯМЗ-7511.10-44). Норма №60: лінійна 50,0 л/100 км, основна 68,0 л/100 км."
+    },
+    {
+      "id": "mt_lbu",
+      "name": "МТ-ЛБУ / МТ-ЛБУ-2 (без причепа)",
+      "side": "both",
+      "category": "apc",
+      "chassis": "tracked",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": 140.0,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": 8.0
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021, Норма №60",
+      "note": "Норма витрати пального для гусеничних машин: 1,4 л/км дороги (=140 л/100 км), 30,4 л/год в русі, 8,0 л/год на місці без навантаження."
+    },
+    {
+      "id": "spg_2s4_tyulpan",
+      "name": "240-мм самохідний міномет 2С4 «Тюльпан»",
+      "side": "rf",
+      "category": "spg",
+      "chassis": "tracked",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "mortar_240_2s4_tyulpan",
+          "ammoOnBoard": 20,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Боєкомплект на БМ: 20 мін (1 БК = 40)."
+    },
+    {
+      "id": "spg_2s9_nona_s",
+      "name": "120-мм САО 2С9 «Нона-С»",
+      "side": "both",
+      "category": "spg",
+      "chassis": "tracked",
+      "combatWeightT": 8.0,
+      "crew": 4,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "mortar_120_2s9",
+          "ammoOnBoard": 25,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021; MINOMETY_2025, табл. 2.30",
+      "note": "Боєкомплект на БМ: 25 пострілів (1 БК = 80)."
+    },
+    {
+      "id": "atgm_veh_9p148_konkurs",
+      "name": "Бойова машина ПТРК 9П148 «Конкурс»",
+      "side": "both",
+      "category": "recon_veh",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "atgm_9p148_konkurs",
+          "ammoOnBoard": 15,
+          "role": "atgm"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Самохідний ПТРК, БК на БМ: 15 (20) ракет."
+    },
+    {
+      "id": "atgm_veh_9p149_shturm_s",
+      "name": "Бойова машина ПТРК 9П149 «Штурм-С»",
+      "side": "both",
+      "category": "apc",
+      "chassis": "tracked",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "atgm_9p149_shturm_s",
+          "ammoOnBoard": 12,
+          "role": "atgm"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Самохідний ПТРК, БК на БМ: 12 ракет."
+    },
+    {
+      "id": "mlrs_9k79_tochka_u",
+      "name": "Пускова установка ТРК 9К79 «Точка» / «Точка-У»",
+      "side": "both",
+      "category": "mlrs",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "otrk_9k79_tochka_u",
+          "ammoOnBoard": 1,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "1 ракета на ПУ (1 БК = 2). Час пуску з маршу 16–20 хв, згортання 1,5 хв."
+    },
+    {
+      "id": "mlrs_9a52_smerch",
+      "name": "БМ 9А52 (300-мм РСЗВ 9К58 «Смерч»)",
+      "side": "both",
+      "category": "mlrs",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "mlrs_300_9a52_smerch",
+          "ammoOnBoard": 12,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "12 направляючих на БМ (1 БК = 24), час залпу 38 с."
+    },
+    {
+      "id": "mlrs_9p140_uragan",
+      "name": "БМ 9П140 (220-мм РСЗВ 9К57 «Ураган»)",
+      "side": "both",
+      "category": "mlrs",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "mlrs_220_9p140_uragan",
+          "ammoOnBoard": 16,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "16 направляючих на БМ (1 БК = 48), час залпу 9 с."
+    },
+    {
+      "id": "mlrs_bm21_grad",
+      "name": "БМ-21 (122-мм РСЗВ 9К51 «Град»)",
+      "side": "both",
+      "category": "mlrs",
+      "chassis": "wheeled",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "mlrs_122_bm21_grad",
+          "ammoOnBoard": 40,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "40 направляючих на БМ (1 БК = 120), час залпу 20 с."
+    },
+    {
+      "id": "spg_2s7_pion",
+      "name": "203-мм САУ 2С7 «Піон»",
+      "side": "both",
+      "category": "spg",
+      "chassis": "tracked",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "spg_203_2s7_pion",
+          "ammoOnBoard": 4,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "4 постріли на БМ (1 БК = 40)."
+    },
+    {
+      "id": "spg_2s19_msta_s",
+      "name": "152-мм САУ 2С19 «Мста-С»",
+      "side": "both",
+      "category": "spg",
+      "chassis": "tracked",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "spg_152_2s19_msta_s",
+          "ammoOnBoard": 42,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "42 постріли на БМ (1 БК = 60)."
+    },
+    {
+      "id": "spg_2s5_giatsint_s",
+      "name": "152-мм САУ 2С5 «Гіацинт-С»",
+      "side": "both",
+      "category": "spg",
+      "chassis": "tracked",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "spg_152_2s5_giatsint_s",
+          "ammoOnBoard": 30,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "30 пострілів на БМ (1 БК = 60)."
+    },
+    {
+      "id": "spg_2s3_akatsiya",
+      "name": "152-мм САУ 2С3 «Акація»",
+      "side": "both",
+      "category": "spg",
+      "chassis": "tracked",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "spg_152_2s3_akatsiya",
+          "ammoOnBoard": 42,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "42/46 пострілів на БМ (1 БК = 60)."
+    },
+    {
+      "id": "spg_2s1_gvozdika",
+      "name": "122-мм САУ 2С1 «Гвоздика»",
+      "side": "both",
+      "category": "spg",
+      "chassis": "tracked",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "spg_122_2s1_gvozdika",
+          "ammoOnBoard": 40,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "40 пострілів на БМ (1 БК = 80)."
+    },
+    {
+      "id": "spg_pzmrs_m113",
+      "name": "120-мм самохідний міномет PzMrs (на базі M113)",
+      "side": "ua",
+      "category": "spg",
+      "chassis": "tracked",
+      "combatWeightT": null,
+      "crew": null,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "mortar_120_pzmrs",
+          "ammoOnBoard": null,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.31",
+      "note": "Самохідний 120-мм міномет на гусеничному шасі M113."
+    },
+    {
+      "id": "spg_alakran_120",
+      "name": "120-мм самохідний міномет NTGS 23-0160 (ALAKRAN)",
+      "side": "ua",
+      "category": "spg",
+      "chassis": "wheeled",
+      "combatWeightT": 3.25,
+      "crew": 2,
+      "maxPassengers": null,
+      "maxCargoKg": null,
+      "speedKmh": {
+        "road": null,
+        "offRoad": null,
+        "swim": null
+      },
+      "fuel": {
+        "tankL": null,
+        "rangeRoadKm": null,
+        "rangeOffRoadKm": null,
+        "consumptionRoadLPer100Km": null,
+        "consumptionOffRoadLPer100Km": null,
+        "idleLPerHour": null
+      },
+      "armor": {
+        "frontMm": null,
+        "sideMm": null,
+        "rearMm": null,
+        "roofMm": null,
+        "era": null,
+        "summary": null
+      },
+      "armament": [
+        {
+          "weaponId": "mortar_120_ntgs_23_0160_alakran",
+          "ammoOnBoard": null,
+          "role": "main"
+        }
+      ],
+      "optics": {
+        "day": null,
+        "night": null,
+        "thermal": null
+      },
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.39",
+      "note": "Самохідний 120-мм мінометний комплекс на колісному шасі."
+    }
+  ]
+}

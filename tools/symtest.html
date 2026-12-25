@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#b3ab6c;font:12px sans-serif}canvas{image-rendering:pixelated}</style></head><body><canvas id="c" width="1000" height="420"></canvas>
+<script src="../js/symbols.js"></script>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+const fns=['infantry','airassault','airborne','antitank','airdefence','mortar','recon','recon_airassault','armour','mech','helicopter','command_post'];
+const ech=['squad','platoon','company','platoon'];
+fns.forEach((f,i)=>{
+  const x=50+ (i%6)*160, y=60+Math.floor(i/6)*200;
+  UnitSymbols.drawSymbol(ctx,x,y,{affiliation:'zsu',fn:f,echelon:ech[i%4],scale:3});
+  UnitSymbols.drawSymbol(ctx,x+70,y,{affiliation:'rf',fn:f,echelon:ech[i%4],scale:3});
+  UnitSymbols.drawSymbol(ctx,x+20,y+80,{affiliation:'zsu',fn:f,echelon:ech[i%4],scale:1});
+  UnitSymbols.drawSymbol(ctx,x+70,y+80,{affiliation:'rf',fn:f,echelon:ech[i%4],scale:1});
+  ctx.fillStyle='#000'; ctx.fillText(f,x-30,y+120);
+});
+</script></body></html>

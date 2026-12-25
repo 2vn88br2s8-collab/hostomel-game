@@ -1,0 +1,779 @@
+{
+  "schema": "hostomel-weather-v1",
+  "protocol": "VWTF",
+  "protocolName": "Видимость, Ветер, Температура, Туман",
+  "note": "Погода по ходам по протоколу VWTF, 33 хода 11:00–17:36. Значения UKKM 24.02.2022 — подтверждено (METAR). Эффекты ветра и температуры в коде не реализованы.",
+  "station": "UKKM",
+  "source": "https://www.ogimet.com/cgi-bin/getmetar?icao=UKKM&begin=202202240400&end=202202241800",
+  "tag": "confirmed",
+  "mode": "perTurn",
+  "startLocalTime": "11:00",
+  "turnMinutes": 12,
+  "turns": [
+    {
+      "turn": 1,
+      "localTime": "11:00",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 300,
+          "speedMps": 2,
+          "gustMps": null
+        },
+        "temperatureC": 3,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 240900Z 30002MPS 260V330 9999 BKN007 BKN033 03/02 Q1024 TEMPO OVC005",
+      "metarLocalTime": "11:00",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed"
+    },
+    {
+      "turn": 2,
+      "localTime": "11:12",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 300,
+          "speedMps": 2,
+          "gustMps": null
+        },
+        "temperatureC": 3,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 240900Z 30002MPS 260V330 9999 BKN007 BKN033 03/02 Q1024 TEMPO OVC005",
+      "metarLocalTime": "11:00",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 11:12 нет; взята ближайшая сводка не позже начала хода — 11:00."
+    },
+    {
+      "turn": 3,
+      "localTime": "11:24",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 300,
+          "speedMps": 2,
+          "gustMps": null
+        },
+        "temperatureC": 3,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 240900Z 30002MPS 260V330 9999 BKN007 BKN033 03/02 Q1024 TEMPO OVC005",
+      "metarLocalTime": "11:00",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 11:24 нет; взята ближайшая сводка не позже начала хода — 11:00."
+    },
+    {
+      "turn": 4,
+      "localTime": "11:36",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 300,
+          "speedMps": 3,
+          "gustMps": null
+        },
+        "temperatureC": 3,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 240930Z AUTO 30003MPS 9999 // ///012/// 03/01 Q1024",
+      "metarLocalTime": "11:30",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 11:36 нет; взята ближайшая сводка не позже начала хода — 11:30."
+    },
+    {
+      "turn": 5,
+      "localTime": "11:48",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 300,
+          "speedMps": 3,
+          "gustMps": null
+        },
+        "temperatureC": 3,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 240930Z AUTO 30003MPS 9999 // ///012/// 03/01 Q1024",
+      "metarLocalTime": "11:30",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 11:48 нет; взята ближайшая сводка не позже начала хода — 11:30."
+    },
+    {
+      "turn": 6,
+      "localTime": "12:00",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 290,
+          "speedMps": 3,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241000Z AUTO 29003MPS 9999 // ///019/// 04/01 Q1024",
+      "metarLocalTime": "12:00",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed"
+    },
+    {
+      "turn": 7,
+      "localTime": "12:12",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 290,
+          "speedMps": 3,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241000Z AUTO 29003MPS 9999 // ///019/// 04/01 Q1024",
+      "metarLocalTime": "12:00",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 12:12 нет; взята ближайшая сводка не позже начала хода — 12:00."
+    },
+    {
+      "turn": 8,
+      "localTime": "12:24",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 290,
+          "speedMps": 3,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241000Z AUTO 29003MPS 9999 // ///019/// 04/01 Q1024",
+      "metarLocalTime": "12:00",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 12:24 нет; взята ближайшая сводка не позже начала хода — 12:00. Раньше для хода 12:24 бралась сводка 12:30 (позже начала хода); теперь по общему правилу взята сводка 12:00."
+    },
+    {
+      "turn": 9,
+      "localTime": "12:36",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 310,
+          "speedMps": 3,
+          "gustMps": 9
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241030Z AUTO 31003G09MPS 280V040 9999 // ///028/// 04/01 Q1023",
+      "metarLocalTime": "12:30",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 12:36 нет; взята ближайшая сводка не позже начала хода — 12:30."
+    },
+    {
+      "turn": 10,
+      "localTime": "12:48",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 310,
+          "speedMps": 3,
+          "gustMps": 9
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241030Z AUTO 31003G09MPS 280V040 9999 // ///028/// 04/01 Q1023",
+      "metarLocalTime": "12:30",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 12:48 нет; взята ближайшая сводка не позже начала хода — 12:30."
+    },
+    {
+      "turn": 11,
+      "localTime": "13:00",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 300,
+          "speedMps": 4,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241100Z AUTO 30004MPS 9999 // ///027/// 04/00 Q1023",
+      "metarLocalTime": "13:00",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed"
+    },
+    {
+      "turn": 12,
+      "localTime": "13:12",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 300,
+          "speedMps": 4,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241100Z AUTO 30004MPS 9999 // ///027/// 04/00 Q1023",
+      "metarLocalTime": "13:00",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 13:12 нет; взята ближайшая сводка не позже начала хода — 13:00."
+    },
+    {
+      "turn": 13,
+      "localTime": "13:24",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 300,
+          "speedMps": 4,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241100Z AUTO 30004MPS 9999 // ///027/// 04/00 Q1023",
+      "metarLocalTime": "13:00",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 13:24 нет; взята ближайшая сводка не позже начала хода — 13:00."
+    },
+    {
+      "turn": 14,
+      "localTime": "13:36",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 310,
+          "speedMps": 4,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241130Z AUTO 31004MPS 9999 // ///026/// 04/M00 Q1023",
+      "metarLocalTime": "13:30",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 13:36 нет; взята ближайшая сводка не позже начала хода — 13:30."
+    },
+    {
+      "turn": 15,
+      "localTime": "13:48",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 310,
+          "speedMps": 4,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241130Z AUTO 31004MPS 9999 // ///026/// 04/M00 Q1023",
+      "metarLocalTime": "13:30",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 13:48 нет; взята ближайшая сводка не позже начала хода — 13:30."
+    },
+    {
+      "turn": 16,
+      "localTime": "14:00",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 300,
+          "speedMps": 2,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241200Z AUTO 30002MPS 260V340 9999 // ///024/// 04/M00 Q1023",
+      "metarLocalTime": "14:00",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed"
+    },
+    {
+      "turn": 17,
+      "localTime": "14:12",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 300,
+          "speedMps": 2,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241200Z AUTO 30002MPS 260V340 9999 // ///024/// 04/M00 Q1023",
+      "metarLocalTime": "14:00",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 14:12 нет; взята ближайшая сводка не позже начала хода — 14:00."
+    },
+    {
+      "turn": 18,
+      "localTime": "14:24",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 300,
+          "speedMps": 2,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241200Z AUTO 30002MPS 260V340 9999 // ///024/// 04/M00 Q1023",
+      "metarLocalTime": "14:00",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 14:24 нет; взята ближайшая сводка не позже начала хода — 14:00."
+    },
+    {
+      "turn": 19,
+      "localTime": "14:36",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 280,
+          "speedMps": 3,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241230Z AUTO 28003MPS 240V310 9999 // ///029/// 04/M01 Q1023",
+      "metarLocalTime": "14:30",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 14:36 нет; взята ближайшая сводка не позже начала хода — 14:30."
+    },
+    {
+      "turn": 20,
+      "localTime": "14:48",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 280,
+          "speedMps": 3,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241230Z AUTO 28003MPS 240V310 9999 // ///029/// 04/M01 Q1023",
+      "metarLocalTime": "14:30",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 14:48 нет; взята ближайшая сводка не позже начала хода — 14:30."
+    },
+    {
+      "turn": 21,
+      "localTime": "15:00",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 280,
+          "speedMps": 3,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241230Z AUTO 28003MPS 240V310 9999 // ///029/// 04/M01 Q1023",
+      "metarLocalTime": "14:30",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 15:00 нет; взята ближайшая сводка не позже начала хода — 14:30. Сводки UKKM за 15:00 местного (1300Z) в архиве Ogimet нет."
+    },
+    {
+      "turn": 22,
+      "localTime": "15:12",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 280,
+          "speedMps": 3,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241230Z AUTO 28003MPS 240V310 9999 // ///029/// 04/M01 Q1023",
+      "metarLocalTime": "14:30",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 15:12 нет; взята ближайшая сводка не позже начала хода — 14:30. Сводки UKKM за 15:00 местного (1300Z) в архиве Ogimet нет."
+    },
+    {
+      "turn": 23,
+      "localTime": "15:24",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 280,
+          "speedMps": 3,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241230Z AUTO 28003MPS 240V310 9999 // ///029/// 04/M01 Q1023",
+      "metarLocalTime": "14:30",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 15:24 нет; взята ближайшая сводка не позже начала хода — 14:30. Сводки UKKM за 15:00 местного (1300Z) в архиве Ogimet нет."
+    },
+    {
+      "turn": 24,
+      "localTime": "15:36",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 260,
+          "speedMps": 2,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241330Z AUTO 26002MPS 230V290 9999 // ///026/// 04/M01 Q1023",
+      "metarLocalTime": "15:30",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 15:36 нет; взята ближайшая сводка не позже начала хода — 15:30."
+    },
+    {
+      "turn": 25,
+      "localTime": "15:48",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 260,
+          "speedMps": 2,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241330Z AUTO 26002MPS 230V290 9999 // ///026/// 04/M01 Q1023",
+      "metarLocalTime": "15:30",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 15:48 нет; взята ближайшая сводка не позже начала хода — 15:30."
+    },
+    {
+      "turn": 26,
+      "localTime": "16:00",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": null,
+          "speedMps": 1,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241400Z AUTO VRB01MPS 9999 // ///028/// 04/M01 Q1023",
+      "metarLocalTime": "16:00",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "VRB — направление ветра переменное, dirDeg = null."
+    },
+    {
+      "turn": 27,
+      "localTime": "16:12",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": null,
+          "speedMps": 1,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241400Z AUTO VRB01MPS 9999 // ///028/// 04/M01 Q1023",
+      "metarLocalTime": "16:00",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 16:12 нет; взята ближайшая сводка не позже начала хода — 16:00. VRB — направление ветра переменное, dirDeg = null."
+    },
+    {
+      "turn": 28,
+      "localTime": "16:24",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": null,
+          "speedMps": 1,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241400Z AUTO VRB01MPS 9999 // ///028/// 04/M01 Q1023",
+      "metarLocalTime": "16:00",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 16:24 нет; взята ближайшая сводка не позже начала хода — 16:00. VRB — направление ветра переменное, dirDeg = null."
+    },
+    {
+      "turn": 29,
+      "localTime": "16:36",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 220,
+          "speedMps": 1,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241430Z AUTO 22001MPS 9999 // ///027/// 04/M01 Q1023",
+      "metarLocalTime": "16:30",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 16:36 нет; взята ближайшая сводка не позже начала хода — 16:30."
+    },
+    {
+      "turn": 30,
+      "localTime": "16:48",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 220,
+          "speedMps": 1,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241430Z AUTO 22001MPS 9999 // ///027/// 04/M01 Q1023",
+      "metarLocalTime": "16:30",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 16:48 нет; взята ближайшая сводка не позже начала хода — 16:30."
+    },
+    {
+      "turn": 31,
+      "localTime": "17:00",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 220,
+          "speedMps": 1,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241500Z AUTO 22001MPS 9999 // ///028/// 04/M01 Q1023",
+      "metarLocalTime": "17:00",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed"
+    },
+    {
+      "turn": 32,
+      "localTime": "17:12",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 220,
+          "speedMps": 1,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241500Z AUTO 22001MPS 9999 // ///028/// 04/M01 Q1023",
+      "metarLocalTime": "17:00",
+      "tag": "confirmed",
+      "light": "day",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 17:12 нет; взята ближайшая сводка не позже начала хода — 17:00."
+    },
+    {
+      "turn": 33,
+      "localTime": "17:24",
+      "conditions": {
+        "visibilityM": 10000,
+        "wind": {
+          "dirDeg": 220,
+          "speedMps": 1,
+          "gustMps": null
+        },
+        "temperatureC": 4,
+        "fog": {
+          "kind": "none",
+          "intensity": 0
+        }
+      },
+      "metar": "UKKM 241500Z AUTO 22001MPS 9999 // ///028/// 04/M01 Q1023",
+      "metarLocalTime": "17:00",
+      "tag": "confirmed",
+      "light": "twilight",
+      "lightTag": "confirmed",
+      "metarNote": "Сводки за 17:24 нет; взята ближайшая сводка не позже начала хода — 17:00. Ход 17:24–17:36 включает закат около 17:31, поэтому свет — сумерки (twilight). Расчёт заката — docs/visibility.md."
+    }
+  ],
+  "light": "day",
+  "ground": {
+    "state": "wet",
+    "tag": "disputed",
+    "reason": "UKKM: слабый дождь -RA в 05:00–05:14; UKKK: -RA весь день; температура выше 0 °C, поэтому грунт не мёрзлый. Прямых наблюдений влажности грунта нет.",
+    "source": "METAR UKKM/UKKK 24.02.2022; Open-Meteo Historical Weather API (ERA5), 50.60N 30.19E"
+  },
+  "endLocalTime": "17:36",
+  "selectionRule": "Для хода берётся ближайшая сводка METAR UKKM не позже начала хода. Время METAR — UTC, местное = UTC+2.",
+  "lightNote": "Ходы 1–32 — день. Ход 33 (17:24–17:36) включает закат около 17:31, поэтому у него light = twilight. Свет по ходам — поле light в записи хода. Закат около 17:31 — расчёт, docs/visibility.md.",
+  "lightTag": "confirmed"
+}

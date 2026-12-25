@@ -1,0 +1,5096 @@
+{
+  "schema": "frago-orbat-v1",
+  "id": "preset_zsu_mb_btr_var3",
+  "name": "ЗСУ: Механізований батальйон на БТР (Варіант 3)",
+  "side": "zsu",
+  "isPreset": true,
+  "presetMeta": {
+    "presetId": "zsu_mb_btr_var3",
+    "variantLabel": "Варіант 3 (875 чел.: 2 мінбатр + рота БпАК (84) + рота НРС (130))",
+    "sourceDocuments": [
+      "справочный документ"
+    ],
+    "disclaimer": "ОПЦИОНАЛЬНЫЙ СТАРТОВЫЙ ВАРИАНТ (ПРЕСЕТ). Не является единственной или обязательной структурой — реальные батальоны могут кардинально отличаться по штату, технике, вооружению и вложенности.",
+    "clonedFrom": null
+  },
+  "tags": {
+    "status": "confirmed",
+    "source": [
+      "справочный документ"
+    ],
+    "note": "875 чел.: 2 мінбатр + рота БпАК (84) + рота НРС (130)"
+  },
+  "notes": "Извлечено из справочного документа. Численность подразделений соответствует схеме в справочнике; детализация стрелкового вооружения и марок БТР отмечена как assumption.",
+  "root": {
+    "id": "mb_btr_v3_root",
+    "name": "Механізований батальйон на БТР (варіант 3)",
+    "shortName": "МБ(БТР) в.3",
+    "role": "mechanized",
+    "echelon": "battalion",
+    "attachmentStatus": "organic",
+    "deployable": false,
+    "unitTypeRef": "mech",
+    "mobility": "wheeled",
+    "symbolSpec": {
+      "affiliation": "friendly",
+      "icon": "mechanized",
+      "echelon": "battalion",
+      "fallbackSymbol": "mech",
+      "label": "МБ в.3"
+    },
+    "personnel": {
+      "authorized": 0,
+      "current": 0
+    },
+    "equipment": [],
+    "weapons": [],
+    "children": [
+      {
+        "id": "bn_upr",
+        "name": "Управління батальйону",
+        "shortName": "Упр.МБ",
+        "role": "hq",
+        "echelon": "section",
+        "attachmentStatus": "organic",
+        "deployable": true,
+        "unitTypeRef": "hq",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "mechanized",
+          "echelon": "battalion",
+          "hq": true,
+          "fallbackSymbol": "hq",
+          "label": "Упр"
+        },
+        "personnel": {
+          "authorized": 10,
+          "current": 10,
+          "roles": [
+            {
+              "title": "Командир батальйону (КБ)",
+              "count": 1,
+              "weaponId": "pm_pistol"
+            },
+            {
+              "title": "Заступники КБ (озброєння, тил, артилерія та ін.)",
+              "count": 4,
+              "weaponId": "ak74"
+            },
+            {
+              "title": "Офіцери РАО, тилу, психолог та ін.",
+              "count": 4,
+              "weaponId": "ak74"
+            },
+            {
+              "title": "Головний сержант батальйону",
+              "count": 1,
+              "weaponId": "ak74"
+            }
+          ],
+          "tag": "confirmed",
+          "source": [
+            "справочный документ"
+          ]
+        },
+        "equipment": [
+          {
+            "id": "btr80",
+            "name": "БТР-70/80 (или БТР-3/4)",
+            "category": "apc",
+            "authorized": 1,
+            "current": 1,
+            "crew": 3,
+            "maxPassengers": 7,
+            "fuelTankL": 300,
+            "fuelLPerKmRoad": 0.65,
+            "fuelLPerKmOffroad": 0.85,
+            "fuelLPerHourIdle": 6,
+            "maxCargoKg": 500,
+            "tag": "assumption",
+            "source": [
+              "docs/orbat_doctrine.md [UVMA]"
+            ],
+            "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+          }
+        ],
+        "weapons": [
+          {
+            "id": "ak74",
+            "count": 8,
+            "role": "primary",
+            "tag": "assumption"
+          },
+          {
+            "id": "pm_pistol",
+            "count": 2,
+            "role": "secondary",
+            "tag": "assumption"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "bn_shtab",
+        "name": "Штаб батальйону",
+        "shortName": "Штаб",
+        "role": "staff",
+        "echelon": "section",
+        "attachmentStatus": "organic",
+        "deployable": true,
+        "unitTypeRef": "hq",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "hq",
+          "echelon": "battalion",
+          "hq": true,
+          "fallbackSymbol": "command_post",
+          "label": "Штаб"
+        },
+        "personnel": {
+          "authorized": 7,
+          "current": 7,
+          "roles": [
+            {
+              "title": "Начальник штабу (НШ)",
+              "count": 1,
+              "weaponId": "pm_pistol"
+            },
+            {
+              "title": "Начальник групи персоналу, офіцери штабу",
+              "count": 5,
+              "weaponId": "ak74"
+            },
+            {
+              "title": "Штаб-сержант 3 кат.",
+              "count": 1,
+              "weaponId": "ak74"
+            }
+          ],
+          "tag": "confirmed",
+          "source": [
+            "справочный документ"
+          ]
+        },
+        "equipment": [
+          {
+            "id": "truck_cargo",
+            "name": "КШМ штабу батальйону",
+            "category": "truck",
+            "authorized": 1,
+            "current": 1,
+            "crew": 2,
+            "maxPassengers": 16,
+            "fuelTankL": 250,
+            "fuelLPerKmRoad": 0.4,
+            "fuelLPerKmOffroad": 0.55,
+            "fuelLPerHourIdle": 4,
+            "maxCargoKg": 5000,
+            "tag": "assumption",
+            "source": [
+              "DESIGN"
+            ]
+          }
+        ],
+        "weapons": [
+          {
+            "id": "ak74",
+            "count": 6,
+            "role": "primary",
+            "tag": "assumption"
+          },
+          {
+            "id": "pm_pistol",
+            "count": 1,
+            "role": "secondary",
+            "tag": "assumption"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "mr1",
+        "name": "1-ша механізована рота",
+        "shortName": "1мр",
+        "role": "mechanized",
+        "echelon": "company",
+        "attachmentStatus": "organic",
+        "deployable": false,
+        "unitTypeRef": "mech",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "mechanized",
+          "echelon": "company",
+          "fallbackSymbol": "mech",
+          "label": "1"
+        },
+        "personnel": {
+          "authorized": 0,
+          "current": 0
+        },
+        "equipment": [],
+        "weapons": [],
+        "tags": {
+          "status": "confirmed",
+          "source": [
+            "справочный документ"
+          ],
+          "note": "Итого по роте: 99 чел. (упр. 9 + 3 взвода × 30 = 99)."
+        },
+        "children": [
+          {
+            "id": "mr1_hq",
+            "name": "Управління 1-ї механізованої роти",
+            "shortName": "Упр.1мр",
+            "role": "hq",
+            "echelon": "section",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "hq",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mechanized",
+              "echelon": "company",
+              "hq": true,
+              "fallbackSymbol": "hq",
+              "label": "1мр"
+            },
+            "personnel": {
+              "authorized": 9,
+              "current": 9,
+              "tag": "assumption",
+              "source": [
+                "справочный документ"
+              ],
+              "note": "99 − 3×30 = 9 чел. управления роты."
+            },
+            "equipment": [
+              {
+                "id": "btr80",
+                "name": "БТР-70/80 (или БТР-3/4)",
+                "category": "apc",
+                "authorized": 1,
+                "current": 1,
+                "crew": 3,
+                "maxPassengers": 7,
+                "fuelTankL": 300,
+                "fuelLPerKmRoad": 0.65,
+                "fuelLPerKmOffroad": 0.85,
+                "fuelLPerHourIdle": 6,
+                "maxCargoKg": 500,
+                "tag": "assumption",
+                "source": [
+                  "docs/orbat_doctrine.md [UVMA]"
+                ],
+                "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+              }
+            ],
+            "weapons": [
+              {
+                "id": "ak74",
+                "count": 7,
+                "role": "primary",
+                "tag": "assumption"
+              },
+              {
+                "id": "pm_pistol",
+                "count": 2,
+                "role": "secondary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "mr1_pl1",
+            "name": "1-й механізований взвод",
+            "shortName": "1мв",
+            "role": "mechanized",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": false,
+            "unitTypeRef": "mech",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mechanized",
+              "echelon": "platoon",
+              "fallbackSymbol": "mech",
+              "label": "1"
+            },
+            "personnel": {
+              "authorized": 0,
+              "current": 0,
+              "note": "Личный состав распределён по 3 отделениям (итого 30 чел. по схеме)."
+            },
+            "equipment": [],
+            "weapons": [],
+            "tags": {
+              "status": "confirmed",
+              "source": [
+                "справочный документ"
+              ],
+              "note": "Численность механизированного взвода 30 чел. подтверждена схемой."
+            },
+            "children": [
+              {
+                "id": "mr1_pl1_sq1",
+                "name": "1-е механізоване відділення",
+                "shortName": "1мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "1"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr1_pl1_sq2",
+                "name": "2-е механізоване відділення",
+                "shortName": "2мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "2"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr1_pl1_sq3",
+                "name": "3-е механізоване відділення",
+                "shortName": "3мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "3"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "mr1_pl2",
+            "name": "2-й механізований взвод",
+            "shortName": "2мв",
+            "role": "mechanized",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": false,
+            "unitTypeRef": "mech",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mechanized",
+              "echelon": "platoon",
+              "fallbackSymbol": "mech",
+              "label": "2"
+            },
+            "personnel": {
+              "authorized": 0,
+              "current": 0,
+              "note": "Личный состав распределён по 3 отделениям (итого 30 чел. по схеме)."
+            },
+            "equipment": [],
+            "weapons": [],
+            "tags": {
+              "status": "confirmed",
+              "source": [
+                "справочный документ"
+              ],
+              "note": "Численность механизированного взвода 30 чел. подтверждена схемой."
+            },
+            "children": [
+              {
+                "id": "mr1_pl2_sq1",
+                "name": "1-е механізоване відділення",
+                "shortName": "1мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "1"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr1_pl2_sq2",
+                "name": "2-е механізоване відділення",
+                "shortName": "2мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "2"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr1_pl2_sq3",
+                "name": "3-е механізоване відділення",
+                "shortName": "3мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "3"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "mr1_pl3",
+            "name": "3-й механізований взвод",
+            "shortName": "3мв",
+            "role": "mechanized",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": false,
+            "unitTypeRef": "mech",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mechanized",
+              "echelon": "platoon",
+              "fallbackSymbol": "mech",
+              "label": "3"
+            },
+            "personnel": {
+              "authorized": 0,
+              "current": 0,
+              "note": "Личный состав распределён по 3 отделениям (итого 30 чел. по схеме)."
+            },
+            "equipment": [],
+            "weapons": [],
+            "tags": {
+              "status": "confirmed",
+              "source": [
+                "справочный документ"
+              ],
+              "note": "Численность механизированного взвода 30 чел. подтверждена схемой."
+            },
+            "children": [
+              {
+                "id": "mr1_pl3_sq1",
+                "name": "1-е механізоване відділення",
+                "shortName": "1мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "1"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr1_pl3_sq2",
+                "name": "2-е механізоване відділення",
+                "shortName": "2мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "2"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr1_pl3_sq3",
+                "name": "3-е механізоване відділення",
+                "shortName": "3мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "3"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mr2",
+        "name": "2-ша механізована рота",
+        "shortName": "2мр",
+        "role": "mechanized",
+        "echelon": "company",
+        "attachmentStatus": "organic",
+        "deployable": false,
+        "unitTypeRef": "mech",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "mechanized",
+          "echelon": "company",
+          "fallbackSymbol": "mech",
+          "label": "2"
+        },
+        "personnel": {
+          "authorized": 0,
+          "current": 0
+        },
+        "equipment": [],
+        "weapons": [],
+        "tags": {
+          "status": "confirmed",
+          "source": [
+            "справочный документ"
+          ],
+          "note": "Итого по роте: 99 чел. (упр. 9 + 3 взвода × 30 = 99)."
+        },
+        "children": [
+          {
+            "id": "mr2_hq",
+            "name": "Управління 2-ї механізованої роти",
+            "shortName": "Упр.2мр",
+            "role": "hq",
+            "echelon": "section",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "hq",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mechanized",
+              "echelon": "company",
+              "hq": true,
+              "fallbackSymbol": "hq",
+              "label": "2мр"
+            },
+            "personnel": {
+              "authorized": 9,
+              "current": 9,
+              "tag": "assumption",
+              "source": [
+                "справочный документ"
+              ],
+              "note": "99 − 3×30 = 9 чел. управления роты."
+            },
+            "equipment": [
+              {
+                "id": "btr80",
+                "name": "БТР-70/80 (или БТР-3/4)",
+                "category": "apc",
+                "authorized": 1,
+                "current": 1,
+                "crew": 3,
+                "maxPassengers": 7,
+                "fuelTankL": 300,
+                "fuelLPerKmRoad": 0.65,
+                "fuelLPerKmOffroad": 0.85,
+                "fuelLPerHourIdle": 6,
+                "maxCargoKg": 500,
+                "tag": "assumption",
+                "source": [
+                  "docs/orbat_doctrine.md [UVMA]"
+                ],
+                "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+              }
+            ],
+            "weapons": [
+              {
+                "id": "ak74",
+                "count": 7,
+                "role": "primary",
+                "tag": "assumption"
+              },
+              {
+                "id": "pm_pistol",
+                "count": 2,
+                "role": "secondary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "mr2_pl1",
+            "name": "1-й механізований взвод",
+            "shortName": "1мв",
+            "role": "mechanized",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": false,
+            "unitTypeRef": "mech",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mechanized",
+              "echelon": "platoon",
+              "fallbackSymbol": "mech",
+              "label": "1"
+            },
+            "personnel": {
+              "authorized": 0,
+              "current": 0,
+              "note": "Личный состав распределён по 3 отделениям (итого 30 чел. по схеме)."
+            },
+            "equipment": [],
+            "weapons": [],
+            "tags": {
+              "status": "confirmed",
+              "source": [
+                "справочный документ"
+              ],
+              "note": "Численность механизированного взвода 30 чел. подтверждена схемой."
+            },
+            "children": [
+              {
+                "id": "mr2_pl1_sq1",
+                "name": "1-е механізоване відділення",
+                "shortName": "1мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "1"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr2_pl1_sq2",
+                "name": "2-е механізоване відділення",
+                "shortName": "2мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "2"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr2_pl1_sq3",
+                "name": "3-е механізоване відділення",
+                "shortName": "3мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "3"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "mr2_pl2",
+            "name": "2-й механізований взвод",
+            "shortName": "2мв",
+            "role": "mechanized",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": false,
+            "unitTypeRef": "mech",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mechanized",
+              "echelon": "platoon",
+              "fallbackSymbol": "mech",
+              "label": "2"
+            },
+            "personnel": {
+              "authorized": 0,
+              "current": 0,
+              "note": "Личный состав распределён по 3 отделениям (итого 30 чел. по схеме)."
+            },
+            "equipment": [],
+            "weapons": [],
+            "tags": {
+              "status": "confirmed",
+              "source": [
+                "справочный документ"
+              ],
+              "note": "Численность механизированного взвода 30 чел. подтверждена схемой."
+            },
+            "children": [
+              {
+                "id": "mr2_pl2_sq1",
+                "name": "1-е механізоване відділення",
+                "shortName": "1мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "1"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr2_pl2_sq2",
+                "name": "2-е механізоване відділення",
+                "shortName": "2мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "2"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr2_pl2_sq3",
+                "name": "3-е механізоване відділення",
+                "shortName": "3мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "3"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "mr2_pl3",
+            "name": "3-й механізований взвод",
+            "shortName": "3мв",
+            "role": "mechanized",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": false,
+            "unitTypeRef": "mech",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mechanized",
+              "echelon": "platoon",
+              "fallbackSymbol": "mech",
+              "label": "3"
+            },
+            "personnel": {
+              "authorized": 0,
+              "current": 0,
+              "note": "Личный состав распределён по 3 отделениям (итого 30 чел. по схеме)."
+            },
+            "equipment": [],
+            "weapons": [],
+            "tags": {
+              "status": "confirmed",
+              "source": [
+                "справочный документ"
+              ],
+              "note": "Численность механизированного взвода 30 чел. подтверждена схемой."
+            },
+            "children": [
+              {
+                "id": "mr2_pl3_sq1",
+                "name": "1-е механізоване відділення",
+                "shortName": "1мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "1"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr2_pl3_sq2",
+                "name": "2-е механізоване відділення",
+                "shortName": "2мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "2"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr2_pl3_sq3",
+                "name": "3-е механізоване відділення",
+                "shortName": "3мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "3"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mr3",
+        "name": "3-ша механізована рота",
+        "shortName": "3мр",
+        "role": "mechanized",
+        "echelon": "company",
+        "attachmentStatus": "organic",
+        "deployable": false,
+        "unitTypeRef": "mech",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "mechanized",
+          "echelon": "company",
+          "fallbackSymbol": "mech",
+          "label": "3"
+        },
+        "personnel": {
+          "authorized": 0,
+          "current": 0
+        },
+        "equipment": [],
+        "weapons": [],
+        "tags": {
+          "status": "confirmed",
+          "source": [
+            "справочный документ"
+          ],
+          "note": "Итого по роте: 99 чел. (упр. 9 + 3 взвода × 30 = 99)."
+        },
+        "children": [
+          {
+            "id": "mr3_hq",
+            "name": "Управління 3-ї механізованої роти",
+            "shortName": "Упр.3мр",
+            "role": "hq",
+            "echelon": "section",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "hq",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mechanized",
+              "echelon": "company",
+              "hq": true,
+              "fallbackSymbol": "hq",
+              "label": "3мр"
+            },
+            "personnel": {
+              "authorized": 9,
+              "current": 9,
+              "tag": "assumption",
+              "source": [
+                "справочный документ"
+              ],
+              "note": "99 − 3×30 = 9 чел. управления роты."
+            },
+            "equipment": [
+              {
+                "id": "btr80",
+                "name": "БТР-70/80 (или БТР-3/4)",
+                "category": "apc",
+                "authorized": 1,
+                "current": 1,
+                "crew": 3,
+                "maxPassengers": 7,
+                "fuelTankL": 300,
+                "fuelLPerKmRoad": 0.65,
+                "fuelLPerKmOffroad": 0.85,
+                "fuelLPerHourIdle": 6,
+                "maxCargoKg": 500,
+                "tag": "assumption",
+                "source": [
+                  "docs/orbat_doctrine.md [UVMA]"
+                ],
+                "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+              }
+            ],
+            "weapons": [
+              {
+                "id": "ak74",
+                "count": 7,
+                "role": "primary",
+                "tag": "assumption"
+              },
+              {
+                "id": "pm_pistol",
+                "count": 2,
+                "role": "secondary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "mr3_pl1",
+            "name": "1-й механізований взвод",
+            "shortName": "1мв",
+            "role": "mechanized",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": false,
+            "unitTypeRef": "mech",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mechanized",
+              "echelon": "platoon",
+              "fallbackSymbol": "mech",
+              "label": "1"
+            },
+            "personnel": {
+              "authorized": 0,
+              "current": 0,
+              "note": "Личный состав распределён по 3 отделениям (итого 30 чел. по схеме)."
+            },
+            "equipment": [],
+            "weapons": [],
+            "tags": {
+              "status": "confirmed",
+              "source": [
+                "справочный документ"
+              ],
+              "note": "Численность механизированного взвода 30 чел. подтверждена схемой."
+            },
+            "children": [
+              {
+                "id": "mr3_pl1_sq1",
+                "name": "1-е механізоване відділення",
+                "shortName": "1мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "1"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr3_pl1_sq2",
+                "name": "2-е механізоване відділення",
+                "shortName": "2мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "2"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr3_pl1_sq3",
+                "name": "3-е механізоване відділення",
+                "shortName": "3мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "3"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "mr3_pl2",
+            "name": "2-й механізований взвод",
+            "shortName": "2мв",
+            "role": "mechanized",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": false,
+            "unitTypeRef": "mech",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mechanized",
+              "echelon": "platoon",
+              "fallbackSymbol": "mech",
+              "label": "2"
+            },
+            "personnel": {
+              "authorized": 0,
+              "current": 0,
+              "note": "Личный состав распределён по 3 отделениям (итого 30 чел. по схеме)."
+            },
+            "equipment": [],
+            "weapons": [],
+            "tags": {
+              "status": "confirmed",
+              "source": [
+                "справочный документ"
+              ],
+              "note": "Численность механизированного взвода 30 чел. подтверждена схемой."
+            },
+            "children": [
+              {
+                "id": "mr3_pl2_sq1",
+                "name": "1-е механізоване відділення",
+                "shortName": "1мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "1"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr3_pl2_sq2",
+                "name": "2-е механізоване відділення",
+                "shortName": "2мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "2"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr3_pl2_sq3",
+                "name": "3-е механізоване відділення",
+                "shortName": "3мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "3"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "mr3_pl3",
+            "name": "3-й механізований взвод",
+            "shortName": "3мв",
+            "role": "mechanized",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": false,
+            "unitTypeRef": "mech",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mechanized",
+              "echelon": "platoon",
+              "fallbackSymbol": "mech",
+              "label": "3"
+            },
+            "personnel": {
+              "authorized": 0,
+              "current": 0,
+              "note": "Личный состав распределён по 3 отделениям (итого 30 чел. по схеме)."
+            },
+            "equipment": [],
+            "weapons": [],
+            "tags": {
+              "status": "confirmed",
+              "source": [
+                "справочный документ"
+              ],
+              "note": "Численность механизированного взвода 30 чел. подтверждена схемой."
+            },
+            "children": [
+              {
+                "id": "mr3_pl3_sq1",
+                "name": "1-е механізоване відділення",
+                "shortName": "1мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "1"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr3_pl3_sq2",
+                "name": "2-е механізоване відділення",
+                "shortName": "2мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "2"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              },
+              {
+                "id": "mr3_pl3_sq3",
+                "name": "3-е механізоване відділення",
+                "shortName": "3мвід",
+                "role": "mechanized",
+                "echelon": "squad",
+                "attachmentStatus": "organic",
+                "deployable": true,
+                "unitTypeRef": "mech",
+                "mobility": "wheeled",
+                "symbolSpec": {
+                  "affiliation": "friendly",
+                  "icon": "mechanized",
+                  "echelon": "squad",
+                  "fallbackSymbol": "mech",
+                  "label": "3"
+                },
+                "personnel": {
+                  "authorized": 10,
+                  "current": 10,
+                  "tag": "assumption",
+                  "source": [
+                    "справочный документ",
+                    "docs/orbat_doctrine.md [UVMA]"
+                  ],
+                  "note": "Взвод = 30 чел. подтверждено схемой; разбивка 3×10 внутри взвода — допущение (в [UVMA] 2 упр. + 3×9 = 29)."
+                },
+                "equipment": [
+                  {
+                    "id": "btr80",
+                    "name": "БТР-70/80 (или БТР-3/4)",
+                    "category": "apc",
+                    "authorized": 1,
+                    "current": 1,
+                    "crew": 3,
+                    "maxPassengers": 7,
+                    "fuelTankL": 300,
+                    "fuelLPerKmRoad": 0.65,
+                    "fuelLPerKmOffroad": 0.85,
+                    "fuelLPerHourIdle": 6,
+                    "maxCargoKg": 500,
+                    "tag": "assumption",
+                    "source": [
+                      "docs/orbat_doctrine.md [UVMA]"
+                    ],
+                    "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+                  }
+                ],
+                "weapons": [
+                  {
+                    "id": "ak74",
+                    "count": 7,
+                    "role": "primary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpk74",
+                    "count": 1,
+                    "role": "support",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "rpg7_pg7vl",
+                    "count": 1,
+                    "role": "anti_armor",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "svd",
+                    "count": 1,
+                    "role": "secondary",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  },
+                  {
+                    "id": "kpvt_145",
+                    "count": 1,
+                    "role": "support",
+                    "requiresEquipment": "btr80",
+                    "tag": "assumption",
+                    "source": [
+                      "UVMA"
+                    ]
+                  }
+                ],
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "minbat1",
+        "name": "Мінометна батарея",
+        "shortName": "МБатр",
+        "role": "mortar",
+        "echelon": "company",
+        "attachmentStatus": "organic",
+        "deployable": false,
+        "unitTypeRef": "mortar",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "mortar",
+          "echelon": "company",
+          "fallbackSymbol": "mortar",
+          "label": "1"
+        },
+        "personnel": {
+          "authorized": 0,
+          "current": 0
+        },
+        "equipment": [],
+        "weapons": [],
+        "tags": {
+          "status": "confirmed",
+          "source": [
+            "справочный документ"
+          ],
+          "note": "Итого по батарее: 56 чел. (упр. 5 + ВУ 8 + 1мв 22 + 2мв 21 = 56)."
+        },
+        "children": [
+          {
+            "id": "minbat1_hq",
+            "name": "Управління мінометної батареї",
+            "shortName": "Упр.МБатр",
+            "role": "hq",
+            "echelon": "section",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "hq",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mortar",
+              "echelon": "company",
+              "hq": true,
+              "fallbackSymbol": "hq"
+            },
+            "personnel": {
+              "authorized": 5,
+              "current": 5,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ"
+              ],
+              "note": "56 − (8 + 22 + 21) = 5 чел."
+            },
+            "equipment": [
+              {
+                "id": "truck_cargo",
+                "name": "КШМ / командний автомобіль",
+                "category": "truck",
+                "authorized": 1,
+                "current": 1,
+                "crew": 2,
+                "maxPassengers": 16,
+                "fuelTankL": 250,
+                "fuelLPerKmRoad": 0.4,
+                "fuelLPerKmOffroad": 0.55,
+                "fuelLPerHourIdle": 4,
+                "maxCargoKg": 5000,
+                "tag": "assumption",
+                "source": [
+                  "DESIGN"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "ak74",
+                "count": 5,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "minbat1_vu",
+            "name": "Взвод управління",
+            "shortName": "ВУ",
+            "role": "recon",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "recon",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mortar",
+              "modifier1": "recon",
+              "echelon": "platoon",
+              "fallbackSymbol": "recon"
+            },
+            "personnel": {
+              "authorized": 8,
+              "current": 8,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ"
+              ]
+            },
+            "equipment": [
+              {
+                "id": "truck_cargo",
+                "name": "Машина управління вогнем",
+                "category": "truck",
+                "authorized": 1,
+                "current": 1,
+                "crew": 2,
+                "maxPassengers": 16,
+                "fuelTankL": 250,
+                "fuelLPerKmRoad": 0.4,
+                "fuelLPerKmOffroad": 0.55,
+                "fuelLPerHourIdle": 4,
+                "maxCargoKg": 5000,
+                "tag": "assumption",
+                "source": [
+                  "DESIGN"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "ak74",
+                "count": 8,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "minbat1_pl1",
+            "name": "1-й мінометний взвод",
+            "shortName": "1МВ",
+            "role": "mortar",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "mortar",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mortar",
+              "echelon": "platoon",
+              "fallbackSymbol": "mortar",
+              "label": "1"
+            },
+            "personnel": {
+              "authorized": 22,
+              "current": 22,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ"
+              ]
+            },
+            "equipment": [
+              {
+                "id": "truck_cargo",
+                "name": "Транспортна машина 2С12 / тягач мінометів",
+                "category": "truck",
+                "authorized": 3,
+                "current": 3,
+                "crew": 2,
+                "maxPassengers": 16,
+                "fuelTankL": 250,
+                "fuelLPerKmRoad": 0.4,
+                "fuelLPerKmOffroad": 0.55,
+                "fuelLPerHourIdle": 4,
+                "maxCargoKg": 5000,
+                "tag": "assumption",
+                "source": [
+                  "DESIGN"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "mortar120",
+                "count": 3,
+                "role": "indirect",
+                "tag": "confirmed",
+                "source": [
+                  "UVMA"
+                ]
+              },
+              {
+                "id": "ak74",
+                "count": 22,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "minbat1_pl2",
+            "name": "2-й мінометний взвод",
+            "shortName": "2МВ",
+            "role": "mortar",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "mortar",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mortar",
+              "echelon": "platoon",
+              "fallbackSymbol": "mortar",
+              "label": "2"
+            },
+            "personnel": {
+              "authorized": 21,
+              "current": 21,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ"
+              ]
+            },
+            "equipment": [
+              {
+                "id": "truck_cargo",
+                "name": "Транспортна машина 2С12 / тягач мінометів",
+                "category": "truck",
+                "authorized": 3,
+                "current": 3,
+                "crew": 2,
+                "maxPassengers": 16,
+                "fuelTankL": 250,
+                "fuelLPerKmRoad": 0.4,
+                "fuelLPerKmOffroad": 0.55,
+                "fuelLPerHourIdle": 4,
+                "maxCargoKg": 5000,
+                "tag": "assumption",
+                "source": [
+                  "DESIGN"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "mortar120",
+                "count": 3,
+                "role": "indirect",
+                "tag": "confirmed",
+                "source": [
+                  "UVMA"
+                ]
+              },
+              {
+                "id": "ak74",
+                "count": 21,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "minbat2",
+        "name": "2-га мінометна батарея",
+        "shortName": "2МБатр",
+        "role": "mortar",
+        "echelon": "company",
+        "attachmentStatus": "organic",
+        "deployable": false,
+        "unitTypeRef": "mortar",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "mortar",
+          "echelon": "company",
+          "fallbackSymbol": "mortar",
+          "label": "2"
+        },
+        "personnel": {
+          "authorized": 0,
+          "current": 0
+        },
+        "equipment": [],
+        "weapons": [],
+        "tags": {
+          "status": "confirmed",
+          "source": [
+            "справочный документ"
+          ],
+          "note": "Итого по батарее: 56 чел. (упр. 5 + ВУ 8 + 1мв 22 + 2мв 21 = 56)."
+        },
+        "children": [
+          {
+            "id": "minbat2_hq",
+            "name": "Управління мінометної батареї",
+            "shortName": "Упр.МБатр",
+            "role": "hq",
+            "echelon": "section",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "hq",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mortar",
+              "echelon": "company",
+              "hq": true,
+              "fallbackSymbol": "hq"
+            },
+            "personnel": {
+              "authorized": 5,
+              "current": 5,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ"
+              ],
+              "note": "56 − (8 + 22 + 21) = 5 чел."
+            },
+            "equipment": [
+              {
+                "id": "truck_cargo",
+                "name": "КШМ / командний автомобіль",
+                "category": "truck",
+                "authorized": 1,
+                "current": 1,
+                "crew": 2,
+                "maxPassengers": 16,
+                "fuelTankL": 250,
+                "fuelLPerKmRoad": 0.4,
+                "fuelLPerKmOffroad": 0.55,
+                "fuelLPerHourIdle": 4,
+                "maxCargoKg": 5000,
+                "tag": "assumption",
+                "source": [
+                  "DESIGN"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "ak74",
+                "count": 5,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "minbat2_vu",
+            "name": "Взвод управління",
+            "shortName": "ВУ",
+            "role": "recon",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "recon",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mortar",
+              "modifier1": "recon",
+              "echelon": "platoon",
+              "fallbackSymbol": "recon"
+            },
+            "personnel": {
+              "authorized": 8,
+              "current": 8,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ"
+              ]
+            },
+            "equipment": [
+              {
+                "id": "truck_cargo",
+                "name": "Машина управління вогнем",
+                "category": "truck",
+                "authorized": 1,
+                "current": 1,
+                "crew": 2,
+                "maxPassengers": 16,
+                "fuelTankL": 250,
+                "fuelLPerKmRoad": 0.4,
+                "fuelLPerKmOffroad": 0.55,
+                "fuelLPerHourIdle": 4,
+                "maxCargoKg": 5000,
+                "tag": "assumption",
+                "source": [
+                  "DESIGN"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "ak74",
+                "count": 8,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "minbat2_pl1",
+            "name": "1-й мінометний взвод",
+            "shortName": "1МВ",
+            "role": "mortar",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "mortar",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mortar",
+              "echelon": "platoon",
+              "fallbackSymbol": "mortar",
+              "label": "1"
+            },
+            "personnel": {
+              "authorized": 22,
+              "current": 22,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ"
+              ]
+            },
+            "equipment": [
+              {
+                "id": "truck_cargo",
+                "name": "Транспортна машина 2С12 / тягач мінометів",
+                "category": "truck",
+                "authorized": 3,
+                "current": 3,
+                "crew": 2,
+                "maxPassengers": 16,
+                "fuelTankL": 250,
+                "fuelLPerKmRoad": 0.4,
+                "fuelLPerKmOffroad": 0.55,
+                "fuelLPerHourIdle": 4,
+                "maxCargoKg": 5000,
+                "tag": "assumption",
+                "source": [
+                  "DESIGN"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "mortar120",
+                "count": 3,
+                "role": "indirect",
+                "tag": "confirmed",
+                "source": [
+                  "UVMA"
+                ]
+              },
+              {
+                "id": "ak74",
+                "count": 22,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "minbat2_pl2",
+            "name": "2-й мінометний взвод",
+            "shortName": "2МВ",
+            "role": "mortar",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "mortar",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "mortar",
+              "echelon": "platoon",
+              "fallbackSymbol": "mortar",
+              "label": "2"
+            },
+            "personnel": {
+              "authorized": 21,
+              "current": 21,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ"
+              ]
+            },
+            "equipment": [
+              {
+                "id": "truck_cargo",
+                "name": "Транспортна машина 2С12 / тягач мінометів",
+                "category": "truck",
+                "authorized": 3,
+                "current": 3,
+                "crew": 2,
+                "maxPassengers": 16,
+                "fuelTankL": 250,
+                "fuelLPerKmRoad": 0.4,
+                "fuelLPerKmOffroad": 0.55,
+                "fuelLPerHourIdle": 4,
+                "maxCargoKg": 5000,
+                "tag": "assumption",
+                "source": [
+                  "DESIGN"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "mortar120",
+                "count": 3,
+                "role": "indirect",
+                "tag": "confirmed",
+                "source": [
+                  "UVMA"
+                ]
+              },
+              {
+                "id": "ak74",
+                "count": 21,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "r_bpak",
+        "name": "Рота БпАК",
+        "shortName": "РБпАК",
+        "role": "uav",
+        "echelon": "company",
+        "attachmentStatus": "organic",
+        "deployable": false,
+        "unitTypeRef": "recon",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "uav",
+          "echelon": "company",
+          "fallbackSymbol": "recon",
+          "label": "БпАК"
+        },
+        "personnel": {
+          "authorized": 0,
+          "current": 0
+        },
+        "equipment": [],
+        "weapons": [],
+        "tags": {
+          "status": "confirmed",
+          "source": [
+            "справочный документ"
+          ],
+          "note": "Итого по роте БпАК: 84 чел. (включает взвод ударных БпАК и взвод разведывательных БпАК; точная разбивка внутри 84 чел. — допущение)."
+        },
+        "children": [
+          {
+            "id": "r_bpak_hq",
+            "name": "Управління роти БпАК",
+            "shortName": "Упр.БпАК",
+            "role": "hq",
+            "echelon": "section",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "hq",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "uav",
+              "echelon": "company",
+              "hq": true,
+              "fallbackSymbol": "hq"
+            },
+            "personnel": {
+              "authorized": 8,
+              "current": 8,
+              "tag": "assumption",
+              "source": [
+                "справочный документ"
+              ]
+            },
+            "equipment": [
+              {
+                "id": "pickup_4x4",
+                "name": "Пікап / позашляховик (4×4)",
+                "category": "pickup",
+                "authorized": 1,
+                "current": 1,
+                "crew": 1,
+                "maxPassengers": 4,
+                "fuelTankL": 80,
+                "fuelLPerKmRoad": 0.14,
+                "fuelLPerKmOffroad": 0.2,
+                "fuelLPerHourIdle": 1.5,
+                "maxCargoKg": 900,
+                "tag": "custom",
+                "source": [
+                  "CUSTOM"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "ak74",
+                "count": 8,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "r_bpak_strike",
+            "name": "Взвод ударних БпАК (A)",
+            "shortName": "ВУБпАК",
+            "role": "uav_strike",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "recon",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "uav",
+              "modifier1": "strike",
+              "echelon": "platoon",
+              "fallbackSymbol": "recon",
+              "label": "A"
+            },
+            "personnel": {
+              "authorized": 44,
+              "current": 44,
+              "tag": "assumption",
+              "source": [
+                "справочный документ"
+              ],
+              "note": "Разбивка 84 = 8 + 44 + 32 — допущение (итог роты 84 подтверждён схемой)."
+            },
+            "equipment": [
+              {
+                "id": "pickup_4x4",
+                "name": "Пікап ударних БпАК",
+                "category": "pickup",
+                "authorized": 5,
+                "current": 5,
+                "crew": 1,
+                "maxPassengers": 4,
+                "fuelTankL": 80,
+                "fuelLPerKmRoad": 0.14,
+                "fuelLPerKmOffroad": 0.2,
+                "fuelLPerHourIdle": 1.5,
+                "maxCargoKg": 900,
+                "tag": "custom",
+                "source": [
+                  "CUSTOM"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "fpv_strike",
+                "count": 16,
+                "role": "uav",
+                "tag": "assumption"
+              },
+              {
+                "id": "ak74",
+                "count": 44,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "r_bpak_recon",
+            "name": "Взвод розвідувальних БпАК (R)",
+            "shortName": "ВРБпАК",
+            "role": "uav_recon",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "recon",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "uav",
+              "modifier1": "recon",
+              "echelon": "platoon",
+              "fallbackSymbol": "recon",
+              "label": "R"
+            },
+            "personnel": {
+              "authorized": 32,
+              "current": 32,
+              "tag": "assumption",
+              "source": [
+                "справочный документ"
+              ]
+            },
+            "equipment": [
+              {
+                "id": "pickup_4x4",
+                "name": "Пікап розвідувальних БпАК",
+                "category": "pickup",
+                "authorized": 4,
+                "current": 4,
+                "crew": 1,
+                "maxPassengers": 4,
+                "fuelTankL": 80,
+                "fuelLPerKmRoad": 0.14,
+                "fuelLPerKmOffroad": 0.2,
+                "fuelLPerHourIdle": 1.5,
+                "maxCargoKg": 900,
+                "tag": "custom",
+                "source": [
+                  "CUSTOM"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "uav_recon",
+                "count": 10,
+                "role": "uav",
+                "tag": "assumption"
+              },
+              {
+                "id": "ak74",
+                "count": 32,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "r_nrs",
+        "name": "Рота наземних роботизованих систем (НРС)",
+        "shortName": "РНРС",
+        "role": "ugv",
+        "echelon": "company",
+        "attachmentStatus": "organic",
+        "deployable": true,
+        "unitTypeRef": "mech",
+        "mobility": "ugv",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "ugv",
+          "echelon": "company",
+          "fallbackSymbol": "mech",
+          "label": "НРС"
+        },
+        "personnel": {
+          "authorized": 130,
+          "current": 130,
+          "tag": "confirmed",
+          "source": [
+            "справочный документ"
+          ]
+        },
+        "equipment": [
+          {
+            "id": "ugv_platform",
+            "name": "Наземний роботизований комплекс (НРК)",
+            "category": "ugv",
+            "authorized": 24,
+            "current": 24,
+            "crew": 0,
+            "maxPassengers": 0,
+            "fuelTankL": 0,
+            "maxCargoKg": 300,
+            "tag": "assumption",
+            "source": [
+              "справочный документ",
+              "DESIGN"
+            ]
+          },
+          {
+            "id": "pickup_4x4",
+            "name": "Пікап операторів та транспортування НРК",
+            "category": "pickup",
+            "authorized": 8,
+            "current": 8,
+            "crew": 1,
+            "maxPassengers": 4,
+            "fuelTankL": 80,
+            "fuelLPerKmRoad": 0.14,
+            "fuelLPerKmOffroad": 0.2,
+            "fuelLPerHourIdle": 1.5,
+            "maxCargoKg": 900,
+            "tag": "custom",
+            "source": [
+              "CUSTOM"
+            ]
+          }
+        ],
+        "weapons": [
+          {
+            "id": "ugv_combat",
+            "count": 16,
+            "role": "ugv",
+            "tag": "assumption",
+            "source": [
+              "справочный документ",
+              "DESIGN"
+            ]
+          },
+          {
+            "id": "ak74",
+            "count": 130,
+            "role": "primary",
+            "tag": "assumption"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "rvp",
+        "name": "Рота вогневої підтримки",
+        "shortName": "РВП",
+        "role": "fire_support",
+        "echelon": "company",
+        "attachmentStatus": "organic",
+        "deployable": false,
+        "unitTypeRef": "atgm",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "infantry",
+          "modifier1": "heavy_weapons",
+          "echelon": "company",
+          "fallbackSymbol": "antitank",
+          "label": "РВП"
+        },
+        "personnel": {
+          "authorized": 0,
+          "current": 0
+        },
+        "equipment": [],
+        "weapons": [],
+        "tags": {
+          "status": "confirmed",
+          "source": [
+            "справочный документ"
+          ],
+          "note": "Итого по РВП: 77 чел. (упр. 3 + гранатометный 22 + противотанковый 36 + пулемётный 16 = 77)."
+        },
+        "children": [
+          {
+            "id": "rvp_hq",
+            "name": "Управління роти вогневої підтримки",
+            "shortName": "Упр.РВП",
+            "role": "hq",
+            "echelon": "section",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "hq",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "infantry",
+              "echelon": "company",
+              "hq": true,
+              "fallbackSymbol": "hq"
+            },
+            "personnel": {
+              "authorized": 3,
+              "current": 3,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ"
+              ],
+              "note": "77 − (22 + 36 + 16) = 3 чел."
+            },
+            "equipment": [
+              {
+                "id": "pickup_4x4",
+                "name": "Пікап / позашляховик (4×4)",
+                "category": "pickup",
+                "authorized": 1,
+                "current": 1,
+                "crew": 1,
+                "maxPassengers": 4,
+                "fuelTankL": 80,
+                "fuelLPerKmRoad": 0.14,
+                "fuelLPerKmOffroad": 0.2,
+                "fuelLPerHourIdle": 1.5,
+                "maxCargoKg": 900,
+                "tag": "custom",
+                "source": [
+                  "CUSTOM"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "ak74",
+                "count": 3,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "rvp_gl",
+            "name": "Гранатометний взвод",
+            "shortName": "ГрВ",
+            "role": "fire_support",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "infantry",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "grenade_launcher",
+              "echelon": "platoon",
+              "fallbackSymbol": "infantry",
+              "label": "ГрВ"
+            },
+            "personnel": {
+              "authorized": 22,
+              "current": 22,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ"
+              ]
+            },
+            "equipment": [
+              {
+                "id": "btr80",
+                "name": "БТР-70/80 (или БТР-3/4)",
+                "category": "apc",
+                "authorized": 3,
+                "current": 3,
+                "crew": 3,
+                "maxPassengers": 7,
+                "fuelTankL": 300,
+                "fuelLPerKmRoad": 0.65,
+                "fuelLPerKmOffroad": 0.85,
+                "fuelLPerHourIdle": 6,
+                "maxCargoKg": 500,
+                "tag": "assumption",
+                "source": [
+                  "docs/orbat_doctrine.md [UVMA]"
+                ],
+                "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+              }
+            ],
+            "weapons": [
+              {
+                "id": "ags17",
+                "count": 6,
+                "role": "support",
+                "tag": "confirmed",
+                "source": [
+                  "UVMA"
+                ]
+              },
+              {
+                "id": "ak74",
+                "count": 22,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "rvp_at",
+            "name": "Протитанковий взвод",
+            "shortName": "ПТрВ",
+            "role": "antitank",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "atgm",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "antitank",
+              "echelon": "platoon",
+              "fallbackSymbol": "antitank",
+              "label": "ПТрВ"
+            },
+            "personnel": {
+              "authorized": 36,
+              "current": 36,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ"
+              ]
+            },
+            "equipment": [
+              {
+                "id": "btr80",
+                "name": "БТР-70/80 (или БТР-3/4)",
+                "category": "apc",
+                "authorized": 4,
+                "current": 4,
+                "crew": 3,
+                "maxPassengers": 7,
+                "fuelTankL": 300,
+                "fuelLPerKmRoad": 0.65,
+                "fuelLPerKmOffroad": 0.85,
+                "fuelLPerHourIdle": 6,
+                "maxCargoKg": 500,
+                "tag": "assumption",
+                "source": [
+                  "docs/orbat_doctrine.md [UVMA]"
+                ],
+                "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+              }
+            ],
+            "weapons": [
+              {
+                "id": "spg9",
+                "count": 2,
+                "role": "anti_armor",
+                "tag": "confirmed",
+                "source": [
+                  "UVMA"
+                ]
+              },
+              {
+                "id": "fagot",
+                "count": 4,
+                "role": "anti_armor",
+                "tag": "confirmed",
+                "source": [
+                  "UVMA"
+                ]
+              },
+              {
+                "id": "ak74",
+                "count": 36,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "rvp_mg",
+            "name": "Кулеметний взвод",
+            "shortName": "КулВ",
+            "role": "fire_support",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "infantry",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "machine_gun",
+              "echelon": "platoon",
+              "fallbackSymbol": "infantry",
+              "label": "КулВ"
+            },
+            "personnel": {
+              "authorized": 16,
+              "current": 16,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ"
+              ]
+            },
+            "equipment": [
+              {
+                "id": "btr80",
+                "name": "БТР-70/80 (или БТР-3/4)",
+                "category": "apc",
+                "authorized": 2,
+                "current": 2,
+                "crew": 3,
+                "maxPassengers": 7,
+                "fuelTankL": 300,
+                "fuelLPerKmRoad": 0.65,
+                "fuelLPerKmOffroad": 0.85,
+                "fuelLPerHourIdle": 6,
+                "maxCargoKg": 500,
+                "tag": "assumption",
+                "source": [
+                  "docs/orbat_doctrine.md [UVMA]"
+                ],
+                "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+              }
+            ],
+            "weapons": [
+              {
+                "id": "nsv",
+                "count": 4,
+                "role": "support",
+                "tag": "assumption",
+                "source": [
+                  "DESIGN"
+                ]
+              },
+              {
+                "id": "pkm",
+                "count": 4,
+                "role": "support",
+                "tag": "assumption",
+                "source": [
+                  "DESIGN"
+                ]
+              },
+              {
+                "id": "ak74",
+                "count": 16,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "zrv",
+        "name": "Зенітний ракетний взвод",
+        "shortName": "ЗРВ",
+        "role": "air_defense",
+        "echelon": "platoon",
+        "attachmentStatus": "organic",
+        "deployable": true,
+        "unitTypeRef": "manpads",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "air_defense",
+          "echelon": "platoon",
+          "fallbackSymbol": "airdefence",
+          "label": "ЗРВ"
+        },
+        "personnel": {
+          "authorized": 16,
+          "current": 16,
+          "tag": "confirmed",
+          "source": [
+            "справочный документ",
+            "UVMA"
+          ]
+        },
+        "equipment": [
+          {
+            "id": "btr80",
+            "name": "БТР-70/80 (или БТР-3/4)",
+            "category": "apc",
+            "authorized": 3,
+            "current": 3,
+            "crew": 3,
+            "maxPassengers": 7,
+            "fuelTankL": 300,
+            "fuelLPerKmRoad": 0.65,
+            "fuelLPerKmOffroad": 0.85,
+            "fuelLPerHourIdle": 6,
+            "maxCargoKg": 500,
+            "tag": "assumption",
+            "source": [
+              "docs/orbat_doctrine.md [UVMA]"
+            ],
+            "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+          }
+        ],
+        "weapons": [
+          {
+            "id": "igla",
+            "count": 9,
+            "role": "anti_air",
+            "tag": "confirmed",
+            "source": [
+              "UVMA"
+            ]
+          },
+          {
+            "id": "ak74",
+            "count": 16,
+            "role": "primary",
+            "tag": "assumption"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "rzv",
+        "name": "Розвідувальний взвод",
+        "shortName": "РЗВ",
+        "role": "recon",
+        "echelon": "platoon",
+        "attachmentStatus": "organic",
+        "deployable": true,
+        "unitTypeRef": "recon",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "recon",
+          "echelon": "platoon",
+          "fallbackSymbol": "recon",
+          "label": "РЗВ"
+        },
+        "personnel": {
+          "authorized": 28,
+          "current": 28,
+          "tag": "confirmed",
+          "source": [
+            "справочный документ"
+          ]
+        },
+        "equipment": [
+          {
+            "id": "btr80",
+            "name": "БТР-70/80 (или БТР-3/4)",
+            "category": "apc",
+            "authorized": 3,
+            "current": 3,
+            "crew": 3,
+            "maxPassengers": 7,
+            "fuelTankL": 300,
+            "fuelLPerKmRoad": 0.65,
+            "fuelLPerKmOffroad": 0.85,
+            "fuelLPerHourIdle": 6,
+            "maxCargoKg": 500,
+            "tag": "assumption",
+            "source": [
+              "docs/orbat_doctrine.md [UVMA]"
+            ],
+            "note": "В схеме справочных документов (варианты 0–3) марка БТР не уточнена; типовой расчёт по [UVMA]/[ДОВ] как допущение."
+          }
+        ],
+        "weapons": [
+          {
+            "id": "ak74",
+            "count": 24,
+            "role": "primary",
+            "tag": "assumption"
+          },
+          {
+            "id": "svd",
+            "count": 2,
+            "role": "secondary",
+            "tag": "assumption"
+          },
+          {
+            "id": "pkm",
+            "count": 2,
+            "role": "support",
+            "tag": "assumption"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "isv",
+        "name": "Інженерно-саперний взвод",
+        "shortName": "ІСВ",
+        "role": "engineer",
+        "echelon": "platoon",
+        "attachmentStatus": "organic",
+        "deployable": true,
+        "unitTypeRef": "infantry",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "engineer",
+          "echelon": "platoon",
+          "fallbackSymbol": "infantry",
+          "label": "ІСВ"
+        },
+        "personnel": {
+          "authorized": 20,
+          "current": 20,
+          "tag": "confirmed",
+          "source": [
+            "справочный документ"
+          ]
+        },
+        "equipment": [
+          {
+            "id": "truck_cargo",
+            "name": "Інженерна вантажівка",
+            "category": "truck",
+            "authorized": 2,
+            "current": 2,
+            "crew": 2,
+            "maxPassengers": 16,
+            "fuelTankL": 250,
+            "fuelLPerKmRoad": 0.4,
+            "fuelLPerKmOffroad": 0.55,
+            "fuelLPerHourIdle": 4,
+            "maxCargoKg": 5000,
+            "tag": "assumption",
+            "source": [
+              "DESIGN"
+            ]
+          }
+        ],
+        "weapons": [
+          {
+            "id": "ak74",
+            "count": 20,
+            "role": "primary",
+            "tag": "assumption"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "vzv",
+        "name": "Взвод зв'язку",
+        "shortName": "ВЗ",
+        "role": "signal",
+        "echelon": "platoon",
+        "attachmentStatus": "organic",
+        "deployable": true,
+        "unitTypeRef": "hq",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "signal",
+          "echelon": "platoon",
+          "fallbackSymbol": "hq",
+          "label": "ВЗ"
+        },
+        "personnel": {
+          "authorized": 19,
+          "current": 19,
+          "tag": "confirmed",
+          "source": [
+            "справочный документ"
+          ]
+        },
+        "equipment": [
+          {
+            "id": "truck_cargo",
+            "name": "КШМ / апаратна зв'язку",
+            "category": "truck",
+            "authorized": 2,
+            "current": 2,
+            "crew": 2,
+            "maxPassengers": 16,
+            "fuelTankL": 250,
+            "fuelLPerKmRoad": 0.4,
+            "fuelLPerKmOffroad": 0.55,
+            "fuelLPerHourIdle": 4,
+            "maxCargoKg": 5000,
+            "tag": "assumption",
+            "source": [
+              "DESIGN"
+            ]
+          }
+        ],
+        "weapons": [
+          {
+            "id": "ak74",
+            "count": 19,
+            "role": "primary",
+            "tag": "assumption"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "rmtz",
+        "name": "Рота матеріально-технічного забезпечення (МТЗ)",
+        "shortName": "РМТЗ",
+        "role": "logistics",
+        "echelon": "company",
+        "attachmentStatus": "organic",
+        "deployable": false,
+        "unitTypeRef": "infantry",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "supply",
+          "echelon": "company",
+          "fallbackSymbol": "infantry",
+          "label": "МТЗ"
+        },
+        "personnel": {
+          "authorized": 0,
+          "current": 0
+        },
+        "equipment": [],
+        "weapons": [],
+        "tags": {
+          "status": "confirmed",
+          "source": [
+            "справочный документ"
+          ],
+          "note": "Итого по роте МТЗ: 65 чел. (упр. 4 + ВТЗ 22 + ВМЗ 39 = 65)."
+        },
+        "children": [
+          {
+            "id": "rmtz_hq",
+            "name": "Управління роти МТЗ",
+            "shortName": "Упр.МТЗ",
+            "role": "hq",
+            "echelon": "section",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "hq",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "supply",
+              "echelon": "company",
+              "hq": true,
+              "fallbackSymbol": "hq"
+            },
+            "personnel": {
+              "authorized": 4,
+              "current": 4,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ"
+              ],
+              "note": "65 − (22 + 39) = 4 чел."
+            },
+            "equipment": [
+              {
+                "id": "pickup_4x4",
+                "name": "Пікап / позашляховик (4×4)",
+                "category": "pickup",
+                "authorized": 1,
+                "current": 1,
+                "crew": 1,
+                "maxPassengers": 4,
+                "fuelTankL": 80,
+                "fuelLPerKmRoad": 0.14,
+                "fuelLPerKmOffroad": 0.2,
+                "fuelLPerHourIdle": 1.5,
+                "maxCargoKg": 900,
+                "tag": "custom",
+                "source": [
+                  "CUSTOM"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "ak74",
+                "count": 4,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "rmtz_vtz",
+            "name": "Взвод технічного забезпечення",
+            "shortName": "ВТЗ",
+            "role": "maintenance",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "infantry",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "maintenance",
+              "echelon": "platoon",
+              "fallbackSymbol": "infantry",
+              "label": "ВТЗ"
+            },
+            "personnel": {
+              "authorized": 22,
+              "current": 22,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ"
+              ]
+            },
+            "equipment": [
+              {
+                "id": "truck_cargo",
+                "name": "Ремонтно-евакуаційна машина / майстерня",
+                "category": "truck",
+                "authorized": 3,
+                "current": 3,
+                "crew": 2,
+                "maxPassengers": 16,
+                "fuelTankL": 250,
+                "fuelLPerKmRoad": 0.4,
+                "fuelLPerKmOffroad": 0.55,
+                "fuelLPerHourIdle": 4,
+                "maxCargoKg": 5000,
+                "tag": "assumption",
+                "source": [
+                  "DESIGN"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "ak74",
+                "count": 22,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "rmtz_vmz",
+            "name": "Взвод матеріального забезпечення",
+            "shortName": "ВМЗ",
+            "role": "logistics",
+            "echelon": "platoon",
+            "attachmentStatus": "organic",
+            "deployable": true,
+            "unitTypeRef": "infantry",
+            "mobility": "wheeled",
+            "symbolSpec": {
+              "affiliation": "friendly",
+              "icon": "supply",
+              "echelon": "platoon",
+              "fallbackSymbol": "infantry",
+              "label": "ВМЗ"
+            },
+            "personnel": {
+              "authorized": 39,
+              "current": 39,
+              "tag": "confirmed",
+              "source": [
+                "справочный документ"
+              ]
+            },
+            "equipment": [
+              {
+                "id": "truck_cargo",
+                "name": "Вантажівка підвезення БК/ПММ/продовольства",
+                "category": "truck",
+                "authorized": 8,
+                "current": 8,
+                "crew": 2,
+                "maxPassengers": 16,
+                "fuelTankL": 250,
+                "fuelLPerKmRoad": 0.4,
+                "fuelLPerKmOffroad": 0.55,
+                "fuelLPerHourIdle": 4,
+                "maxCargoKg": 5000,
+                "tag": "assumption",
+                "source": [
+                  "DESIGN"
+                ]
+              }
+            ],
+            "weapons": [
+              {
+                "id": "ak74",
+                "count": 39,
+                "role": "primary",
+                "tag": "assumption"
+              }
+            ],
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "med",
+        "name": "Медичний пункт батальйону",
+        "shortName": "МедП",
+        "role": "medical",
+        "echelon": "section",
+        "attachmentStatus": "organic",
+        "deployable": true,
+        "unitTypeRef": "infantry",
+        "mobility": "wheeled",
+        "symbolSpec": {
+          "affiliation": "friendly",
+          "icon": "medical",
+          "echelon": "section",
+          "fallbackSymbol": "infantry",
+          "label": "МедП"
+        },
+        "personnel": {
+          "authorized": 10,
+          "current": 10,
+          "tag": "confirmed",
+          "source": [
+            "справочный документ"
+          ]
+        },
+        "equipment": [
+          {
+            "id": "medevac_apc",
+            "name": "Санітарний транспорт / БММ",
+            "category": "medical_vehicle",
+            "authorized": 2,
+            "current": 2,
+            "crew": 2,
+            "maxPassengers": 4,
+            "fuelTankL": 160,
+            "fuelLPerKmRoad": 0.3,
+            "fuelLPerKmOffroad": 0.42,
+            "fuelLPerHourIdle": 3,
+            "maxCargoKg": 500,
+            "tag": "assumption",
+            "source": [
+              "DESIGN"
+            ]
+          }
+        ],
+        "weapons": [
+          {
+            "id": "ak74",
+            "count": 10,
+            "role": "primary",
+            "tag": "assumption"
+          }
+        ],
+        "children": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,707 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://frago.local/schemas/orbat-v1.json",
+  "title": "FragO Flexible Battalion ORBAT Schema (v1)",
+  "description": "Arbitrary-depth, non-rigid ORBAT tree schema for FragO. All presets are optional starting templates only; real units may have arbitrary hierarchy, custom echelons, ad-hoc attachments, and custom personnel/weapons/equipment.",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "side",
+    "root"
+  ],
+  "properties": {
+    "schema": {
+      "const": "frago-orbat-v1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "side": {
+      "type": "string",
+      "description": "Typically 'zsu', 'rf', or any custom faction id"
+    },
+    "isPreset": {
+      "type": "boolean",
+      "default": false
+    },
+    "presetMeta": {
+      "type": "object",
+      "properties": {
+        "presetId": {
+          "type": "string"
+        },
+        "variantLabel": {
+          "type": "string"
+        },
+        "sourceDocuments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "disclaimer": {
+          "type": "string"
+        },
+        "clonedFrom": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "tags": {
+      "$ref": "#/$defs/factTag"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "root": {
+      "$ref": "#/$defs/orbatNode"
+    }
+  },
+  "$defs": {
+    "factTag": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "disputed",
+            "assumption",
+            "custom"
+          ]
+        },
+        "source": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "symbolSpec": {
+      "type": "object",
+      "description": "Tactical symbol specification compatible with Nakaz 140 / NATO APP-6D and FragO ui/symbols.js fallback",
+      "properties": {
+        "affiliation": {
+          "type": "string",
+          "enum": [
+            "friendly",
+            "hostile",
+            "neutral",
+            "unknown"
+          ],
+          "default": "friendly"
+        },
+        "frame": {
+          "type": "string",
+          "default": "land_unit"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "present",
+            "anticipated",
+            "fully_capable",
+            "damaged",
+            "destroyed"
+          ],
+          "default": "present"
+        },
+        "icon": {
+          "type": "string",
+          "description": "Main branch/function icon code (e.g. infantry, mechanized, armor, mortar, antitank, air_defense, recon, engineer, signal, supply, medical, uav, ugv, hq)"
+        },
+        "modifier1": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "modifier2": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "echelon": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "hq": {
+          "type": "boolean",
+          "default": false
+        },
+        "taskForce": {
+          "type": "boolean",
+          "default": false
+        },
+        "feintDummy": {
+          "type": "boolean",
+          "default": false
+        },
+        "label": {
+          "type": "string",
+          "default": ""
+        },
+        "fallbackSymbol": {
+          "type": "string",
+          "description": "Key in FragO ui/symbols.js SYMBOLS map"
+        }
+      },
+      "additionalProperties": true
+    },
+    "personnelBlock": {
+      "type": "object",
+      "required": [
+        "authorized",
+        "current"
+      ],
+      "properties": {
+        "authorized": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "current": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "count"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "weaponId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "tag": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "disputed",
+            "assumption",
+            "custom"
+          ]
+        },
+        "source": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "equipmentEntry": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "authorized",
+        "current"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "description": "apc, ifv, tank, truck, pickup, mortar_carrier, uav_system, ugv, trailer, engineering, medical_vehicle, custom"
+        },
+        "authorized": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "current": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "crew": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxPassengers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fuelTankL": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fuelLPerKmRoad": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fuelLPerKmOffroad": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fuelLPerHourIdle": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxCargoKg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tag": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "disputed",
+            "assumption",
+            "custom"
+          ]
+        },
+        "source": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "weaponEntry": {
+      "type": "object",
+      "required": [
+        "id",
+        "count"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "References id in data/weapons.json, data/orbat/extra_weapons.json, or any custom id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "role": {
+          "type": "string",
+          "default": "primary"
+        },
+        "requiresEquipment": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "ammo": {
+          "type": "string"
+        },
+        "bkRounds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "roundKg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "carryBk": {
+          "type": "number",
+          "minimum": 0
+        },
+        "spendPerFireTurn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "weaponIcon": {
+          "type": "string",
+          "enum": [
+            "rifle",
+            "mg",
+            "rpg",
+            "sniper",
+            "atgm",
+            "manpads",
+            "gl",
+            "medic",
+            "cmd",
+            "mortar",
+            "uav",
+            "ugv",
+            "custom"
+          ]
+        },
+        "tag": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "disputed",
+            "assumption",
+            "custom"
+          ]
+        },
+        "source": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "supplyBlock": {
+      "type": "object",
+      "description": "Compatible with docs/formats_proposal_v4.md §12.A (20-50 kg infantry load, vehicle fuel/cargo, water/food)",
+      "properties": {
+        "baseKitKg": {
+          "type": "number",
+          "minimum": 0,
+          "default": 17
+        },
+        "waterLPerSoldier": {
+          "type": "number",
+          "minimum": 0,
+          "default": 1.5
+        },
+        "foodKgPerSoldier": {
+          "type": "number",
+          "minimum": 0,
+          "default": 2
+        },
+        "extraCargoKg": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0
+        },
+        "ammo": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "fuelL": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "resupplyPoints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "conditionBlock": {
+      "type": "object",
+      "description": "5 scales (0-100) from docs/formats_proposal_v4.md §12.B",
+      "properties": {
+        "fatigue": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 0
+        },
+        "sleepDeprivation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 0
+        },
+        "cold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 0
+        },
+        "dehydration": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 0
+        },
+        "hunger": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "carryOverBlock": {
+      "type": "object",
+      "description": "Campaign carry-over block from docs/formats_proposal_v4.md §12.B.1",
+      "properties": {
+        "personnelLosses": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "equipmentLost": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "fatigue": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 0
+        },
+        "sleepDeprivation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 0
+        },
+        "cold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 0
+        },
+        "dehydration": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 0
+        },
+        "hunger": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 0
+        },
+        "ammo": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "fuelL": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "waterL": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0
+        },
+        "foodKg": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0
+        },
+        "xp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "orbatNode": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "echelon",
+        "personnel",
+        "children"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shortName": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "echelon": {
+          "type": "string",
+          "description": "Freeform or standard: individual, fireteam, squad, section, platoon, company, battalion, regiment, brigade, task_force, custom"
+        },
+        "attachmentStatus": {
+          "type": "string",
+          "enum": [
+            "organic",
+            "attached",
+            "detached",
+            "opcon",
+            "tacon",
+            "ad_hoc"
+          ],
+          "default": "organic"
+        },
+        "deployable": {
+          "type": "boolean",
+          "description": "If true, exported directly as a map unit; if false, acts as an organizational container whose deployable descendants are exported (or leaf nodes by default)."
+        },
+        "unitTypeRef": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Optional reference to data/unit_types.json type id"
+        },
+        "mobility": {
+          "type": "string",
+          "enum": [
+            "foot",
+            "wheeled",
+            "tracked",
+            "mixed",
+            "air",
+            "ugv",
+            "static"
+          ],
+          "default": "foot"
+        },
+        "symbolSpec": {
+          "$ref": "#/$defs/symbolSpec"
+        },
+        "personnel": {
+          "$ref": "#/$defs/personnelBlock"
+        },
+        "equipment": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/equipmentEntry"
+          },
+          "default": []
+        },
+        "weapons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/weaponEntry"
+          },
+          "default": []
+        },
+        "supply": {
+          "$ref": "#/$defs/supplyBlock"
+        },
+        "condition": {
+          "$ref": "#/$defs/conditionBlock"
+        },
+        "carryOver": {
+          "$ref": "#/$defs/carryOverBlock"
+        },
+        "splitConfig": {
+          "type": "object",
+          "properties": {
+            "splittable": {
+              "type": "boolean",
+              "default": true
+            },
+            "minSubgroupSize": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "parentUnitId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "splitRole": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            }
+          },
+          "additionalProperties": true
+        },
+        "costPoints": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "default": null
+        },
+        "tags": {
+          "$ref": "#/$defs/factTag"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/orbatNode"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

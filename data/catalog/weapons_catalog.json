@@ -1,0 +1,4105 @@
+{
+  "schema": "frago-weapons-catalog-v1",
+  "sources": {
+    "MINOMETY_2025": {
+      "title": "СВП 7-(07)274 Довідник «З використання мінометних пострілів та мінометів різних виробників» (Березень 2025)",
+      "file": "ВИКОРИСТАННЯ МІНОМЕТНИХ ПОСТРІЛІВ ТА МІНОМЕТІВ"
+    },
+    "DOVIDNYK_SV_2021": {
+      "title": "ВП 7-00(11)60.01 Справочник офицера Сухопутных войск ЗС України (Лютий 2021)",
+      "file": "справочный документ"
+    },
+    "ALBOM_RF_NRK": {
+      "title": "Альбом наземных робототехнических комплексов, используемых в Вооруженных Силах Украины (РФ)",
+      "file": "Альбом РФ з наземних РНК в ЗСУ"
+    },
+    "ZAGALNA_TAKTYKA_2026": {
+      "title": "МО України. Учебный курс общей тактики (Київ, 2026)",
+      "file": "учебный курс общей тактики"
+    },
+    "GABTU_FPV_2023": {
+      "title": "ГАБТУ МО РФ. Методические рекомендации по обеспечению защиты танков/БМП/БТР/ВАТ от FPV дронов (Москва, 2023)",
+      "file": "04. Защита танков от FPV-дронов"
+    }
+  },
+  "weapons": [
+    {
+      "id": "mortar_60_m_2",
+      "name": "60-мм міномет M-2",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 60,
+      "massKg": 19.05,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": 1815,
+        "maxM": null
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_60_ge_m972",
+          "name": "60-мм міна GE M/972 (ОФ, підривник PD)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.327,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_j_m49a2",
+          "name": "60-мм міна J-M49A2 (О, підривник J-M52A2)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.345,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he60",
+          "name": "60-мм міна HE60 (О, підривник О-4М)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.582,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he",
+          "name": "60-мм міна HE (О, підривник М6)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.5,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_ub60",
+          "name": "60-мм міна UB60 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.348,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 18
+      },
+      "crew": 3,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.1",
+      "note": "Дані з таблиці 2.1 (СВП 7-(07)274). У data/orbat/extra_weapons.json є узагальнений id 'mortar60'; тут наведено конкретний зразок."
+    },
+    {
+      "id": "mortar_60_m60_16_kamerton",
+      "name": "60-мм міномет М60-16 “Камертон”",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 60,
+      "massKg": 20,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": 3500,
+        "maxM": 5500
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_60_ge_m972",
+          "name": "60-мм міна GE M/972 (ОФ, підривник PD)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.327,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_j_m49a2",
+          "name": "60-мм міна J-M49A2 (О, підривник J-M52A2)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.345,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he60",
+          "name": "60-мм міна HE60 (О, підривник О-4М)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.582,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he",
+          "name": "60-мм міна HE (О, підривник М6)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.5,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_ub60",
+          "name": "60-мм міна UB60 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.348,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 25
+      },
+      "crew": 3,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.2",
+      "note": "Дані з таблиці 2.2 (СВП 7-(07)274). У data/orbat/extra_weapons.json є узагальнений id 'mortar60'; тут наведено конкретний зразок."
+    },
+    {
+      "id": "mortar_60_m_84",
+      "name": "60-мм міномет M 84",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 60,
+      "massKg": 34,
+      "ranges": {
+        "minM": 150,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 5500
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_60_ge_m972",
+          "name": "60-мм міна GE M/972 (ОФ, підривник PD)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.327,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_j_m49a2",
+          "name": "60-мм міна J-M49A2 (О, підривник J-M52A2)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.345,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he60",
+          "name": "60-мм міна HE60 (О, підривник О-4М)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.582,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he",
+          "name": "60-мм міна HE (О, підривник М6)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.5,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_ub60",
+          "name": "60-мм міна UB60 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.348,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 20
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.3",
+      "note": "Дані з таблиці 2.3 (СВП 7-(07)274). У data/orbat/extra_weapons.json є узагальнений id 'mortar60'; тут наведено конкретний зразок."
+    },
+    {
+      "id": "mortar_60_m224",
+      "name": "60-мм міномет М224",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 60,
+      "massKg": 21.2,
+      "ranges": {
+        "minM": 45,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 3500
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_60_ge_m972",
+          "name": "60-мм міна GE M/972 (ОФ, підривник PD)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.327,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_j_m49a2",
+          "name": "60-мм міна J-M49A2 (О, підривник J-M52A2)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.345,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he60",
+          "name": "60-мм міна HE60 (О, підривник О-4М)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.582,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he",
+          "name": "60-мм міна HE (О, підривник М6)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.5,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_ub60",
+          "name": "60-мм міна UB60 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.348,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 30
+      },
+      "crew": 3,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.4",
+      "note": "Дані з таблиці 2.4 (СВП 7-(07)274). У data/orbat/extra_weapons.json є узагальнений id 'mortar60'; тут наведено конкретний зразок."
+    },
+    {
+      "id": "mortar_60_m60ma",
+      "name": "60-мм міномет М60МА",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 60,
+      "massKg": 5.7,
+      "ranges": {
+        "minM": 100,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 3500
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_60_ge_m972",
+          "name": "60-мм міна GE M/972 (ОФ, підривник PD)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.327,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_j_m49a2",
+          "name": "60-мм міна J-M49A2 (О, підривник J-M52A2)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.345,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he60",
+          "name": "60-мм міна HE60 (О, підривник О-4М)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.582,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he",
+          "name": "60-мм міна HE (О, підривник М6)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.5,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_ub60",
+          "name": "60-мм міна UB60 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.348,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 30
+      },
+      "crew": 3,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.5",
+      "note": "Дані з таблиці 2.5 (СВП 7-(07)274). У data/orbat/extra_weapons.json є узагальнений id 'mortar60'; тут наведено конкретний зразок."
+    },
+    {
+      "id": "mortar_60_m57",
+      "name": "60-мм міномет М57",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 60,
+      "massKg": 19.7,
+      "ranges": {
+        "minM": 100,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 2573
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_60_ge_m972",
+          "name": "60-мм міна GE M/972 (ОФ, підривник PD)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.327,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_j_m49a2",
+          "name": "60-мм міна J-M49A2 (О, підривник J-M52A2)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.345,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he60",
+          "name": "60-мм міна HE60 (О, підривник О-4М)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.582,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he",
+          "name": "60-мм міна HE (О, підривник М6)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.5,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_ub60",
+          "name": "60-мм міна UB60 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.348,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 30
+      },
+      "crew": 3,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.6",
+      "note": "Дані з таблиці 2.6 (СВП 7-(07)274). У data/orbat/extra_weapons.json є узагальнений id 'mortar60'; тут наведено конкретний зразок."
+    },
+    {
+      "id": "mortar_60_mp60",
+      "name": "60-мм міномет МП60",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 60,
+      "massKg": 22,
+      "ranges": {
+        "minM": 110,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 3500
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_60_ge_m972",
+          "name": "60-мм міна GE M/972 (ОФ, підривник PD)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.327,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_j_m49a2",
+          "name": "60-мм міна J-M49A2 (О, підривник J-M52A2)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.345,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he60",
+          "name": "60-мм міна HE60 (О, підривник О-4М)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.582,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he",
+          "name": "60-мм міна HE (О, підривник М6)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.5,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_ub60",
+          "name": "60-мм міна UB60 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.348,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 25
+      },
+      "crew": 3,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.7",
+      "note": "Дані з таблиці 2.7 (СВП 7-(07)274). У data/orbat/extra_weapons.json є узагальнений id 'mortar60'; тут наведено конкретний зразок. Вага 20±1 кг з малою плитою, 22±1 кг з великою плитою."
+    },
+    {
+      "id": "mortar_60_kba_118",
+      "name": "60-мм міномет КБА-118",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 60,
+      "massKg": 12.9,
+      "ranges": {
+        "minM": 100,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 1430
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_60_ge_m972",
+          "name": "60-мм міна GE M/972 (ОФ, підривник PD)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.327,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_j_m49a2",
+          "name": "60-мм міна J-M49A2 (О, підривник J-M52A2)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.345,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he60",
+          "name": "60-мм міна HE60 (О, підривник О-4М)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.582,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he",
+          "name": "60-мм міна HE (О, підривник М6)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.5,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_ub60",
+          "name": "60-мм міна UB60 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.348,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 20
+      },
+      "crew": 3,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.8",
+      "note": "Дані з таблиці 2.8 (СВП 7-(07)274). У data/orbat/extra_weapons.json є узагальнений id 'mortar60'; тут наведено конкретний зразок."
+    },
+    {
+      "id": "mortar_60_m19",
+      "name": "60-мм міномет M19",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 60,
+      "massKg": 23.4,
+      "ranges": {
+        "minM": 100,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 1830
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_60_ge_m972",
+          "name": "60-мм міна GE M/972 (ОФ, підривник PD)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.327,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_j_m49a2",
+          "name": "60-мм міна J-M49A2 (О, підривник J-M52A2)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.345,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he60",
+          "name": "60-мм міна HE60 (О, підривник О-4М)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.582,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_he",
+          "name": "60-мм міна HE (О, підривник М6)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.5,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_60_ub60",
+          "name": "60-мм міна UB60 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 1.348,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 30
+      },
+      "crew": 3,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.9",
+      "note": "Дані з таблиці 2.9 (СВП 7-(07)274). У data/orbat/extra_weapons.json є узагальнений id 'mortar60'; тут наведено конкретний зразок."
+    },
+    {
+      "id": "mortar_81_m252",
+      "name": "81-мм міномет М252",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 81,
+      "massKg": 41.3,
+      "ranges": {
+        "minM": 83,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 5935
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_81_m49",
+          "name": "81-мм міна M/49 (О, підривник M/49/62)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.4,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_81_nm123a1",
+          "name": "81-мм міна NM123A1 (О, підривник PPD 323)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 4.35,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_81_mk112_0",
+          "name": "81-мм міна MK 112-0 (спец., підривник М84)",
+          "type": "smoke",
+          "penetrationMmRha": null,
+          "roundMassKg": 4.0,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_81_g40_l16mk1",
+          "name": "81-мм міна G40/L16MK1 (спец., підривник L127A3)",
+          "type": "smoke",
+          "penetrationMmRha": null,
+          "roundMassKg": 4.55,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 30
+      },
+      "crew": 3,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.10",
+      "note": "Дані з таблиці 2.10 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_81_l16",
+      "name": "81-мм міномет L16",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 81,
+      "massKg": 35.3,
+      "ranges": {
+        "minM": 100,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 5650
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_81_m49",
+          "name": "81-мм міна M/49 (О, підривник M/49/62)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.4,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_81_nm123a1",
+          "name": "81-мм міна NM123A1 (О, підривник PPD 323)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 4.35,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_81_mk112_0",
+          "name": "81-мм міна MK 112-0 (спец., підривник М84)",
+          "type": "smoke",
+          "penetrationMmRha": null,
+          "roundMassKg": 4.0,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_81_g40_l16mk1",
+          "name": "81-мм міна G40/L16MK1 (спец., підривник L127A3)",
+          "type": "smoke",
+          "penetrationMmRha": null,
+          "roundMassKg": 4.55,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 15
+      },
+      "crew": 3,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.11",
+      "note": "Дані з таблиці 2.11 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_82_kba_48m_kba_48m1",
+      "name": "82-мм міномет КБА-48М, КБА-48М1",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 82,
+      "massKg": 48.6,
+      "ranges": {
+        "minM": 90,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 4000
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_82_m68p1",
+          "name": "82-мм міна М68П1 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.3,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he82",
+          "name": "82-мм міна HE82 (ОФ, підривник О-4М)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he40m10",
+          "name": "82-мм міна HE40M10 (О)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_m74p1",
+          "name": "82-мм міна М74П1 (О, підривник УТ/M68П1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.08,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832du",
+          "name": "82-мм міна О-832DU (О, підривник М-6/М-5)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832ms",
+          "name": "82-мм міна О-832-МС (ОФ, підривник IR)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 6.06,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_d832du",
+          "name": "82-мм димова міна Д-832ДУ (Д, підривник М-6/М-5)",
+          "type": "smoke",
+          "penetrationMmRha": null,
+          "roundMassKg": null,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 24
+      },
+      "crew": 3,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.12",
+      "note": "Дані з таблиці 2.12 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_82_upik_82",
+      "name": "82-мм міномет УПІК-82",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 82,
+      "massKg": 44,
+      "ranges": {
+        "minM": 91,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 4100
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_82_m68p1",
+          "name": "82-мм міна М68П1 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.3,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he82",
+          "name": "82-мм міна HE82 (ОФ, підривник О-4М)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he40m10",
+          "name": "82-мм міна HE40M10 (О)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_m74p1",
+          "name": "82-мм міна М74П1 (О, підривник УТ/M68П1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.08,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832du",
+          "name": "82-мм міна О-832DU (О, підривник М-6/М-5)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832ms",
+          "name": "82-мм міна О-832-МС (ОФ, підривник IR)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 6.06,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_d832du",
+          "name": "82-мм димова міна Д-832ДУ (Д, підривник М-6/М-5)",
+          "type": "smoke",
+          "penetrationMmRha": null,
+          "roundMassKg": null,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 15
+      },
+      "crew": 5,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.13",
+      "note": "Дані з таблиці 2.13 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_82_bm_37",
+      "name": "82-мм міномет БМ-37",
+      "side": "both",
+      "category": "mortar",
+      "caliberMm": 82,
+      "massKg": 59,
+      "ranges": {
+        "minM": 85,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 3040
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_82_m68p1",
+          "name": "82-мм міна М68П1 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.3,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he82",
+          "name": "82-мм міна HE82 (ОФ, підривник О-4М)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he40m10",
+          "name": "82-мм міна HE40M10 (О)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_m74p1",
+          "name": "82-мм міна М74П1 (О, підривник УТ/M68П1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.08,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832du",
+          "name": "82-мм міна О-832DU (О, підривник М-6/М-5)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832ms",
+          "name": "82-мм міна О-832-МС (ОФ, підривник IR)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 6.06,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_d832du",
+          "name": "82-мм димова міна Д-832ДУ (Д, підривник М-6/М-5)",
+          "type": "smoke",
+          "penetrationMmRha": null,
+          "roundMassKg": null,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": 120,
+        "carriedLoad": 60,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 25
+      },
+      "crew": 4,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.14; DOVIDNYK_SV_2021",
+      "note": "Дані з таблиці 2.14 (СВП 7-(07)274). БК (120 / при гарматі 60) доповнено з DOVIDNYK_SV_2021. У data/weapons.json є узагальнений id 'mortar82'; тут наведено конкретний зразок."
+    },
+    {
+      "id": "mortar_82_hm_19b",
+      "name": "82-мм міномет HM-19B",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 82,
+      "massKg": 59,
+      "ranges": {
+        "minM": 300,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 2890
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_82_m68p1",
+          "name": "82-мм міна М68П1 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.3,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he82",
+          "name": "82-мм міна HE82 (ОФ, підривник О-4М)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he40m10",
+          "name": "82-мм міна HE40M10 (О)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_m74p1",
+          "name": "82-мм міна М74П1 (О, підривник УТ/M68П1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.08,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832du",
+          "name": "82-мм міна О-832DU (О, підривник М-6/М-5)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832ms",
+          "name": "82-мм міна О-832-МС (ОФ, підривник IR)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 6.06,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_d832du",
+          "name": "82-мм димова міна Д-832ДУ (Д, підривник М-6/М-5)",
+          "type": "smoke",
+          "penetrationMmRha": null,
+          "roundMassKg": null,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 25
+      },
+      "crew": 4,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.15",
+      "note": "Дані з таблиці 2.15 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_82_m69a",
+      "name": "82-мм міномет М69А",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 82,
+      "massKg": 45,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": null
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_82_m68p1",
+          "name": "82-мм міна М68П1 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.3,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he82",
+          "name": "82-мм міна HE82 (ОФ, підривник О-4М)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he40m10",
+          "name": "82-мм міна HE40M10 (О)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_m74p1",
+          "name": "82-мм міна М74П1 (О, підривник УТ/M68П1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.08,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832du",
+          "name": "82-мм міна О-832DU (О, підривник М-6/М-5)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832ms",
+          "name": "82-мм міна О-832-МС (ОФ, підривник IR)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 6.06,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_d832du",
+          "name": "82-мм димова міна Д-832ДУ (Д, підривник М-6/М-5)",
+          "type": "smoke",
+          "penetrationMmRha": null,
+          "roundMassKg": null,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": null
+      },
+      "crew": 4,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.16",
+      "note": "Дані з таблиці 2.16 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_82_2b9_voloshka",
+      "name": "82-мм міномет 2Б9 “Волошка”",
+      "side": "both",
+      "category": "mortar",
+      "caliberMm": 82,
+      "massKg": 632,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 4270
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_82_m68p1",
+          "name": "82-мм міна М68П1 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.3,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he82",
+          "name": "82-мм міна HE82 (ОФ, підривник О-4М)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he40m10",
+          "name": "82-мм міна HE40M10 (О)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_m74p1",
+          "name": "82-мм міна М74П1 (О, підривник УТ/M68П1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.08,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832du",
+          "name": "82-мм міна О-832DU (О, підривник М-6/М-5)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832ms",
+          "name": "82-мм міна О-832-МС (ОФ, підривник IR)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 6.06,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_d832du",
+          "name": "82-мм димова міна Д-832ДУ (Д, підривник М-6/М-5)",
+          "type": "smoke",
+          "penetrationMmRha": null,
+          "roundMassKg": null,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": 300,
+        "carriedLoad": 96,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 170
+      },
+      "crew": 5,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.17; DOVIDNYK_SV_2021",
+      "note": "Дані з таблиці 2.17 (СВП 7-(07)274). БК (300 / при гарматі 96) доповнено з DOVIDNYK_SV_2021. У data/weapons.json є узагальнений id 'mortar82'; тут наведено конкретний зразок."
+    },
+    {
+      "id": "mortar_82_2b14_pidnos",
+      "name": "82-мм міномет 2Б14 “Піднос”",
+      "side": "both",
+      "category": "mortar",
+      "caliberMm": 82,
+      "massKg": 42,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 3992
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_82_m68p1",
+          "name": "82-мм міна М68П1 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.3,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he82",
+          "name": "82-мм міна HE82 (ОФ, підривник О-4М)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he40m10",
+          "name": "82-мм міна HE40M10 (О)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_m74p1",
+          "name": "82-мм міна М74П1 (О, підривник УТ/M68П1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.08,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832du",
+          "name": "82-мм міна О-832DU (О, підривник М-6/М-5)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832ms",
+          "name": "82-мм міна О-832-МС (ОФ, підривник IR)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 6.06,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_d832du",
+          "name": "82-мм димова міна Д-832ДУ (Д, підривник М-6/М-5)",
+          "type": "smoke",
+          "penetrationMmRha": null,
+          "roundMassKg": null,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": 120,
+        "carriedLoad": 60,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 24
+      },
+      "crew": 4,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.18; DOVIDNYK_SV_2021",
+      "note": "Дані з таблиці 2.18 (СВП 7-(07)274). БК (120 / при гарматі 60) доповнено з DOVIDNYK_SV_2021. У data/weapons.json є узагальнений id 'mortar82'; тут наведено конкретний зразок."
+    },
+    {
+      "id": "mortar_82_em82m",
+      "name": "82-мм міномет EM82M",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 82,
+      "massKg": 59.7,
+      "ranges": {
+        "minM": 85,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 4020
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_82_m68p1",
+          "name": "82-мм міна М68П1 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.3,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he82",
+          "name": "82-мм міна HE82 (ОФ, підривник О-4М)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he40m10",
+          "name": "82-мм міна HE40M10 (О)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_m74p1",
+          "name": "82-мм міна М74П1 (О, підривник УТ/M68П1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.08,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832du",
+          "name": "82-мм міна О-832DU (О, підривник М-6/М-5)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832ms",
+          "name": "82-мм міна О-832-МС (ОФ, підривник IR)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 6.06,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_d832du",
+          "name": "82-мм димова міна Д-832ДУ (Д, підривник М-6/М-5)",
+          "type": "smoke",
+          "penetrationMmRha": null,
+          "roundMassKg": null,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 15
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.19",
+      "note": "Дані з таблиці 2.19 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_82_warrior_82d",
+      "name": "82-мм міномет Warrior 82D",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 82,
+      "massKg": 48,
+      "ranges": {
+        "minM": 85,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 4600
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_82_m68p1",
+          "name": "82-мм міна М68П1 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.3,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he82",
+          "name": "82-мм міна HE82 (ОФ, підривник О-4М)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he40m10",
+          "name": "82-мм міна HE40M10 (О)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_m74p1",
+          "name": "82-мм міна М74П1 (О, підривник УТ/M68П1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.08,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832du",
+          "name": "82-мм міна О-832DU (О, підривник М-6/М-5)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832ms",
+          "name": "82-мм міна О-832-МС (ОФ, підривник IR)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 6.06,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_d832du",
+          "name": "82-мм димова міна Д-832ДУ (Д, підривник М-6/М-5)",
+          "type": "smoke",
+          "penetrationMmRha": null,
+          "roundMassKg": null,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 20
+      },
+      "crew": 5,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.20",
+      "note": "Дані з таблиці 2.20 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_82_vz_52",
+      "name": "82-мм міномет VZ.52",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 82,
+      "massKg": 60,
+      "ranges": {
+        "minM": 80,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 3600
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_82_m68p1",
+          "name": "82-мм міна М68П1 (О, підривник UT-M68-P1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.3,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he82",
+          "name": "82-мм міна HE82 (ОФ, підривник О-4М)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_he40m10",
+          "name": "82-мм міна HE40M10 (О)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_m74p1",
+          "name": "82-мм міна М74П1 (О, підривник УТ/M68П1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.08,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832du",
+          "name": "82-мм міна О-832DU (О, підривник М-6/М-5)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 3.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_o832ms",
+          "name": "82-мм міна О-832-МС (ОФ, підривник IR)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 6.06,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_82_d832du",
+          "name": "82-мм димова міна Д-832ДУ (Д, підривник М-6/М-5)",
+          "type": "smoke",
+          "penetrationMmRha": null,
+          "roundMassKg": null,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 25
+      },
+      "crew": 4,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.21",
+      "note": "Дані з таблиці 2.21 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_98_vz_97",
+      "name": "98-мм міномет VZ.97",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 98,
+      "massKg": 183,
+      "ranges": {
+        "minM": 300,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 8000
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 15
+      },
+      "crew": 3,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.22",
+      "note": "Дані з таблиці 2.22 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_120_hm16",
+      "name": "120-мм міномет HM16",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 120,
+      "massKg": 143,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 6600
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_120_mod63",
+          "name": "120-мм міна MOD.63 (ОФ, підривник V-19-PF1)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933d",
+          "name": "120-мм міна M933D (ОФ, підривник M211DS)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 14.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m62p6",
+          "name": "120-мм міна M62П6 (ОФ, підривник КВ 9300)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 12.8,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he40m11",
+          "name": "120-мм міна HE40M11 (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he843b",
+          "name": "120-мм міна HE 843B (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.1,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933a1",
+          "name": "120-мм міна M933A1 (ОФ, підривник M783)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_mod209",
+          "name": "120-мм міна MOD 209 (ОФ, підривник М51А5)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.62,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m1101",
+          "name": "120-мм міна M1101 (О, підривник M767A1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.02,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": null
+      },
+      "crew": 3,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.23",
+      "note": "Дані з таблиці 2.23 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_120_mod_63",
+      "name": "120-мм міномет MOD.63",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 120,
+      "massKg": 91.5,
+      "ranges": {
+        "minM": 480,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 6550
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_120_mod63",
+          "name": "120-мм міна MOD.63 (ОФ, підривник V-19-PF1)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933d",
+          "name": "120-мм міна M933D (ОФ, підривник M211DS)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 14.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m62p6",
+          "name": "120-мм міна M62П6 (ОФ, підривник КВ 9300)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 12.8,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he40m11",
+          "name": "120-мм міна HE40M11 (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he843b",
+          "name": "120-мм міна HE 843B (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.1,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933a1",
+          "name": "120-мм міна M933A1 (ОФ, підривник M783)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_mod209",
+          "name": "120-мм міна MOD 209 (ОФ, підривник М51А5)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.62,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m1101",
+          "name": "120-мм міна M1101 (О, підривник M767A1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.02,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 15
+      },
+      "crew": 5,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.24",
+      "note": "Дані з таблиці 2.24 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_120_krh_85",
+      "name": "120-мм міномет KRH 85",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 120,
+      "massKg": 291,
+      "ranges": {
+        "minM": 300,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 8600
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_120_mod63",
+          "name": "120-мм міна MOD.63 (ОФ, підривник V-19-PF1)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933d",
+          "name": "120-мм міна M933D (ОФ, підривник M211DS)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 14.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m62p6",
+          "name": "120-мм міна M62П6 (ОФ, підривник КВ 9300)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 12.8,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he40m11",
+          "name": "120-мм міна HE40M11 (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he843b",
+          "name": "120-мм міна HE 843B (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.1,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933a1",
+          "name": "120-мм міна M933A1 (ОФ, підривник M783)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_mod209",
+          "name": "120-мм міна MOD 209 (ОФ, підривник М51А5)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.62,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m1101",
+          "name": "120-мм міна M1101 (О, підривник M767A1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.02,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 15
+      },
+      "crew": 5,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.25",
+      "note": "Дані з таблиці 2.25 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_120_pm_38",
+      "name": "120-мм міномет ПМ-38",
+      "side": "both",
+      "category": "mortar",
+      "caliberMm": 120,
+      "massKg": 280,
+      "ranges": {
+        "minM": 460,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 5700
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_120_mod63",
+          "name": "120-мм міна MOD.63 (ОФ, підривник V-19-PF1)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933d",
+          "name": "120-мм міна M933D (ОФ, підривник M211DS)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 14.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m62p6",
+          "name": "120-мм міна M62П6 (ОФ, підривник КВ 9300)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 12.8,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he40m11",
+          "name": "120-мм міна HE40M11 (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he843b",
+          "name": "120-мм міна HE 843B (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.1,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933a1",
+          "name": "120-мм міна M933A1 (ОФ, підривник M783)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_mod209",
+          "name": "120-мм міна MOD 209 (ОФ, підривник М51А5)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.62,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m1101",
+          "name": "120-мм міна M1101 (О, підривник M767A1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.02,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": 80,
+        "carriedLoad": 48,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 15
+      },
+      "crew": 5,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.26; DOVIDNYK_SV_2021",
+      "note": "Дані з таблиці 2.26 (СВП 7-(07)274). БК (80 / при гарматі 48) доповнено з DOVIDNYK_SV_2021. У data/weapons.json є узагальнений id 'mortar120'; тут наведено конкретний зразок."
+    },
+    {
+      "id": "mortar_120_2b11_sani",
+      "name": "120-мм міномет 2Б11 “САНІ”",
+      "side": "both",
+      "category": "mortar",
+      "caliberMm": 120,
+      "massKg": 210,
+      "ranges": {
+        "minM": 480,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 7100
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_120_mod63",
+          "name": "120-мм міна MOD.63 (ОФ, підривник V-19-PF1)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933d",
+          "name": "120-мм міна M933D (ОФ, підривник M211DS)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 14.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m62p6",
+          "name": "120-мм міна M62П6 (ОФ, підривник КВ 9300)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 12.8,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he40m11",
+          "name": "120-мм міна HE40M11 (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he843b",
+          "name": "120-мм міна HE 843B (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.1,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933a1",
+          "name": "120-мм міна M933A1 (ОФ, підривник M783)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_mod209",
+          "name": "120-мм міна MOD 209 (ОФ, підривник М51А5)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.62,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m1101",
+          "name": "120-мм міна M1101 (О, підривник M767A1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.02,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": 80,
+        "carriedLoad": 48,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 15
+      },
+      "crew": 5,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.27; DOVIDNYK_SV_2021",
+      "note": "Дані з таблиці 2.27 (СВП 7-(07)274). БК (80 / при гарматі 48) доповнено з DOVIDNYK_SV_2021. У data/weapons.json є узагальнений id 'mortar120'; тут наведено конкретний зразок."
+    },
+    {
+      "id": "mortar_120_m_120_15_molot",
+      "name": "120-мм міномет М-120-15 “МОЛОТ”",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 120,
+      "massKg": 230,
+      "ranges": {
+        "minM": 480,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 7100
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_120_mod63",
+          "name": "120-мм міна MOD.63 (ОФ, підривник V-19-PF1)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933d",
+          "name": "120-мм міна M933D (ОФ, підривник M211DS)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 14.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m62p6",
+          "name": "120-мм міна M62П6 (ОФ, підривник КВ 9300)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 12.8,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he40m11",
+          "name": "120-мм міна HE40M11 (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he843b",
+          "name": "120-мм міна HE 843B (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.1,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933a1",
+          "name": "120-мм міна M933A1 (ОФ, підривник M783)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_mod209",
+          "name": "120-мм міна MOD 209 (ОФ, підривник М51А5)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.62,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m1101",
+          "name": "120-мм міна M1101 (О, підривник M767A1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.02,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 15
+      },
+      "crew": 5,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.28",
+      "note": "Дані з таблиці 2.28 (СВП 7-(07)274). У data/weapons.json є узагальнений id 'mortar120'; тут наведено конкретний зразок."
+    },
+    {
+      "id": "mortar_120_m_41d",
+      "name": "120-мм міномет M/41D",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 120,
+      "massKg": 625,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": null
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_120_mod63",
+          "name": "120-мм міна MOD.63 (ОФ, підривник V-19-PF1)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933d",
+          "name": "120-мм міна M933D (ОФ, підривник M211DS)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 14.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m62p6",
+          "name": "120-мм міна M62П6 (ОФ, підривник КВ 9300)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 12.8,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he40m11",
+          "name": "120-мм міна HE40M11 (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he843b",
+          "name": "120-мм міна HE 843B (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.1,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933a1",
+          "name": "120-мм міна M933A1 (ОФ, підривник M783)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_mod209",
+          "name": "120-мм міна MOD 209 (ОФ, підривник М51А5)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.62,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m1101",
+          "name": "120-мм міна M1101 (О, підривник M767A1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.02,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": null
+      },
+      "crew": 5,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.29",
+      "note": "Дані з таблиці 2.29 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_120_2s9",
+      "name": "120-мм самохідна артилерійська гармата 2С9",
+      "side": "both",
+      "category": "mortar",
+      "caliberMm": 120,
+      "massKg": 600,
+      "ranges": {
+        "minM": null,
+        "directFireM": 800,
+        "effectiveM": null,
+        "maxM": 8800
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_120_mod63",
+          "name": "120-мм міна MOD.63 (ОФ, підривник V-19-PF1)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933d",
+          "name": "120-мм міна M933D (ОФ, підривник M211DS)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 14.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m62p6",
+          "name": "120-мм міна M62П6 (ОФ, підривник КВ 9300)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 12.8,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he40m11",
+          "name": "120-мм міна HE40M11 (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he843b",
+          "name": "120-мм міна HE 843B (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.1,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933a1",
+          "name": "120-мм міна M933A1 (ОФ, підривник M783)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_mod209",
+          "name": "120-мм міна MOD 209 (ОФ, підривник М51А5)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.62,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m1101",
+          "name": "120-мм міна M1101 (О, підривник M767A1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.02,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": 80,
+        "carriedLoad": 25,
+        "unitLoadMassKg": null,
+        "storedOn": "vehicle",
+        "rateOfFireRpm": 8
+      },
+      "crew": 5,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.30; DOVIDNYK_SV_2021",
+      "note": "Дані з таблиці 2.30 (СВП 7-(07)274). БК (80 / при гарматі 25) доповнено з DOVIDNYK_SV_2021. Самохідна система (також включена до vehicles_catalog.json). Маса гойдальної частини гармати 600 кг; бойова маса САО 2С9 — 8000±2,5% кг (табл. 2.30). Макс. дальність 8800 м і Дпп 800 м за DOVIDNYK_SV_2021."
+    },
+    {
+      "id": "mortar_120_pzmrs",
+      "name": "120-мм міномет PzMrs",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 120,
+      "massKg": 172.5,
+      "ranges": {
+        "minM": 450,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 6350
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_120_mod63",
+          "name": "120-мм міна MOD.63 (ОФ, підривник V-19-PF1)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933d",
+          "name": "120-мм міна M933D (ОФ, підривник M211DS)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 14.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m62p6",
+          "name": "120-мм міна M62П6 (ОФ, підривник КВ 9300)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 12.8,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he40m11",
+          "name": "120-мм міна HE40M11 (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he843b",
+          "name": "120-мм міна HE 843B (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.1,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933a1",
+          "name": "120-мм міна M933A1 (ОФ, підривник M783)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_mod209",
+          "name": "120-мм міна MOD 209 (ОФ, підривник М51А5)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.62,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m1101",
+          "name": "120-мм міна M1101 (О, підривник M767A1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.02,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "vehicle",
+        "rateOfFireRpm": 15
+      },
+      "crew": 5,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.31",
+      "note": "Дані з таблиці 2.31 (СВП 7-(07)274). Самохідна система (також включена до vehicles_catalog.json). Темп стрільби: 15 постр./хв за першу хвилину, 5 постр./хв за наступні 5 хвилин."
+    },
+    {
+      "id": "mortar_120_m120a1",
+      "name": "120-мм міномет М120А1",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 120,
+      "massKg": null,
+      "ranges": {
+        "minM": 200,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 7200
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_120_mod63",
+          "name": "120-мм міна MOD.63 (ОФ, підривник V-19-PF1)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933d",
+          "name": "120-мм міна M933D (ОФ, підривник M211DS)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 14.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m62p6",
+          "name": "120-мм міна M62П6 (ОФ, підривник КВ 9300)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 12.8,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he40m11",
+          "name": "120-мм міна HE40M11 (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he843b",
+          "name": "120-мм міна HE 843B (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.1,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933a1",
+          "name": "120-мм міна M933A1 (ОФ, підривник M783)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_mod209",
+          "name": "120-мм міна MOD 209 (ОФ, підривник М51А5)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.62,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m1101",
+          "name": "120-мм міна M1101 (О, підривник M767A1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.02,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 16
+      },
+      "crew": 5,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.32",
+      "note": "Дані з таблиці 2.32 (СВП 7-(07)274). Вага вузлів за табл. 2.32: ствол 49,8 кг, двонога 30 кг, причіп 180,9 кг."
+    },
+    {
+      "id": "mortar_120_vz_82_pram_l",
+      "name": "120-мм міномет vz. 82 PRAM-L",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 120,
+      "massKg": 240,
+      "ranges": {
+        "minM": 250,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 8000
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_120_mod63",
+          "name": "120-мм міна MOD.63 (ОФ, підривник V-19-PF1)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933d",
+          "name": "120-мм міна M933D (ОФ, підривник M211DS)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 14.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m62p6",
+          "name": "120-мм міна M62П6 (ОФ, підривник КВ 9300)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 12.8,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he40m11",
+          "name": "120-мм міна HE40M11 (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he843b",
+          "name": "120-мм міна HE 843B (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.1,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933a1",
+          "name": "120-мм міна M933A1 (ОФ, підривник M783)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_mod209",
+          "name": "120-мм міна MOD 209 (ОФ, підривник М51А5)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.62,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m1101",
+          "name": "120-мм міна M1101 (О, підривник M767A1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.02,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 12
+      },
+      "crew": 3,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.33",
+      "note": "Дані з таблиці 2.33 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_120_m10",
+      "name": "120-мм міномет М10",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 120,
+      "massKg": 240,
+      "ranges": {
+        "minM": 200,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 7200
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_120_mod63",
+          "name": "120-мм міна MOD.63 (ОФ, підривник V-19-PF1)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933d",
+          "name": "120-мм міна M933D (ОФ, підривник M211DS)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 14.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m62p6",
+          "name": "120-мм міна M62П6 (ОФ, підривник КВ 9300)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 12.8,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he40m11",
+          "name": "120-мм міна HE40M11 (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he843b",
+          "name": "120-мм міна HE 843B (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.1,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933a1",
+          "name": "120-мм міна M933A1 (ОФ, підривник M783)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_mod209",
+          "name": "120-мм міна MOD 209 (ОФ, підривник М51А5)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.62,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m1101",
+          "name": "120-мм міна M1101 (О, підривник M767A1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.02,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 16
+      },
+      "crew": 5,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.34",
+      "note": "Дані з таблиці 2.34 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_120_mo_120_rt_rt_f1",
+      "name": "120-мм міномет MO-120-RT(RT F1)",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 120,
+      "massKg": 582,
+      "ranges": {
+        "minM": 200,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 8140
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_120_mod63",
+          "name": "120-мм міна MOD.63 (ОФ, підривник V-19-PF1)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933d",
+          "name": "120-мм міна M933D (ОФ, підривник M211DS)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 14.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m62p6",
+          "name": "120-мм міна M62П6 (ОФ, підривник КВ 9300)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 12.8,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he40m11",
+          "name": "120-мм міна HE40M11 (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he843b",
+          "name": "120-мм міна HE 843B (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.1,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933a1",
+          "name": "120-мм міна M933A1 (ОФ, підривник M783)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_mod209",
+          "name": "120-мм міна MOD 209 (ОФ, підривник М51А5)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.62,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m1101",
+          "name": "120-мм міна M1101 (О, підривник M767A1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.02,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 20
+      },
+      "crew": 4,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.35",
+      "note": "Дані з таблиці 2.35 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_120_m120",
+      "name": "120-мм міномет M120",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 120,
+      "massKg": 144.7,
+      "ranges": {
+        "minM": 200,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 7200
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_120_mod63",
+          "name": "120-мм міна MOD.63 (ОФ, підривник V-19-PF1)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933d",
+          "name": "120-мм міна M933D (ОФ, підривник M211DS)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 14.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m62p6",
+          "name": "120-мм міна M62П6 (ОФ, підривник КВ 9300)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 12.8,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he40m11",
+          "name": "120-мм міна HE40M11 (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he843b",
+          "name": "120-мм міна HE 843B (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.1,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933a1",
+          "name": "120-мм міна M933A1 (ОФ, підривник M783)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_mod209",
+          "name": "120-мм міна MOD 209 (ОФ, підривник М51А5)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.62,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m1101",
+          "name": "120-мм міна M1101 (О, підривник M767A1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.02,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 15
+      },
+      "crew": 5,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.36",
+      "note": "Дані з таблиці 2.36 (СВП 7-(07)274). Макс. дальність активно-реактивною міною — 10500 м; вага на причепі — 321 кг."
+    },
+    {
+      "id": "mortar_120_m75",
+      "name": "120-мм міномет M75",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 120,
+      "massKg": 177,
+      "ranges": {
+        "minM": 297,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 9500
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_120_mod63",
+          "name": "120-мм міна MOD.63 (ОФ, підривник V-19-PF1)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933d",
+          "name": "120-мм міна M933D (ОФ, підривник M211DS)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 14.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m62p6",
+          "name": "120-мм міна M62П6 (ОФ, підривник КВ 9300)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 12.8,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he40m11",
+          "name": "120-мм міна HE40M11 (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he843b",
+          "name": "120-мм міна HE 843B (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.1,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933a1",
+          "name": "120-мм міна M933A1 (ОФ, підривник M783)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_mod209",
+          "name": "120-мм міна MOD 209 (ОФ, підривник М51А5)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.62,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m1101",
+          "name": "120-мм міна M1101 (О, підривник M767A1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.02,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 15
+      },
+      "crew": 5,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.37",
+      "note": "Дані з таблиці 2.37 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_120_m74",
+      "name": "120-мм міномет M74",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 120,
+      "massKg": 105,
+      "ranges": {
+        "minM": 250,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 6400
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_120_mod63",
+          "name": "120-мм міна MOD.63 (ОФ, підривник V-19-PF1)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933d",
+          "name": "120-мм міна M933D (ОФ, підривник M211DS)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 14.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m62p6",
+          "name": "120-мм міна M62П6 (ОФ, підривник КВ 9300)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 12.8,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he40m11",
+          "name": "120-мм міна HE40M11 (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he843b",
+          "name": "120-мм міна HE 843B (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.1,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933a1",
+          "name": "120-мм міна M933A1 (ОФ, підривник M783)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_mod209",
+          "name": "120-мм міна MOD 209 (ОФ, підривник М51А5)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.62,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m1101",
+          "name": "120-мм міна M1101 (О, підривник M767A1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.02,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 12
+      },
+      "crew": 5,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.38",
+      "note": "Дані з таблиці 2.38 (СВП 7-(07)274)."
+    },
+    {
+      "id": "mortar_120_ntgs_23_0160_alakran",
+      "name": "120-мм самохідний міномет NTGS 23-0160 (ALAKRAN)",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 120,
+      "massKg": 3250,
+      "ranges": {
+        "minM": 500,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 8000
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_120_mod63",
+          "name": "120-мм міна MOD.63 (ОФ, підривник V-19-PF1)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933d",
+          "name": "120-мм міна M933D (ОФ, підривник M211DS)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 14.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m62p6",
+          "name": "120-мм міна M62П6 (ОФ, підривник КВ 9300)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 12.8,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he40m11",
+          "name": "120-мм міна HE40M11 (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.2,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_he843b",
+          "name": "120-мм міна HE 843B (ОФ, підривник М12)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 16.1,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m933a1",
+          "name": "120-мм міна M933A1 (ОФ, підривник M783)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 13.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_mod209",
+          "name": "120-мм міна MOD 209 (ОФ, підривник М51А5)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.62,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_120_m1101",
+          "name": "120-мм міна M1101 (О, підривник M767A1)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 15.02,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "vehicle",
+        "rateOfFireRpm": 12
+      },
+      "crew": 2,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.39",
+      "note": "Дані з таблиці 2.39 (СВП 7-(07)274). Самохідна система (також включена до vehicles_catalog.json)."
+    },
+    {
+      "id": "mortar_240_m_240",
+      "name": "240-мм міномет М-240",
+      "side": "ua",
+      "category": "mortar",
+      "caliberMm": 240,
+      "massKg": null,
+      "ranges": {
+        "minM": 800,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 9650
+      },
+      "ammoTypes": [
+        {
+          "id": "mine_240_53f864",
+          "name": "240-мм фугасна міна 53-Ф-864 / 53-Ф-865 (дальність 800–9650 м)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 130.7,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_240_3f2",
+          "name": "240-мм активно-реактивна міна 3Ф2 (дальність до 19690 м)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 228.0,
+          "blastRadiusM": null
+        },
+        {
+          "id": "mine_240_3f5_smelchak",
+          "name": "240-мм корегована міна 3Ф5 комплексу 1К113 «Смельчак»",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": 134.2,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": 1
+      },
+      "crew": 11,
+      "tag": "confirmed",
+      "source": "MINOMETY_2025, табл. 2.40",
+      "note": "Дані з таблиці 2.40 (СВП 7-(07)274). Дальність Ф-864: 800–9650 м, АРМ 3Ф2: до 19690 м; час розгортання 25 хв."
+    },
+    {
+      "id": "mortar_240_2s4_tyulpan",
+      "name": "240-мм самохідний міномет 2С4 «Тюльпан»",
+      "side": "rf",
+      "category": "mortar",
+      "caliberMm": 240,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 9500
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 40,
+        "carriedLoad": 20,
+        "unitLoadMassKg": null,
+        "storedOn": "vehicle",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Максимальна дальність 9500 м (активно-реактивною міною — 19700 м). Встановлена відстань ВП від лінії зіткнення: 2–6 км. БК: 40 (при БМ: 20)."
+    },
+    {
+      "id": "at_gun_100_mt12_rapira",
+      "name": "100-мм протитанкова гармата МТ-12 «Рапіра»",
+      "side": "both",
+      "category": "artillery",
+      "caliberMm": 100,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": 1880,
+        "effectiveM": null,
+        "maxM": 8200
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 80,
+        "carriedLoad": 20,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Протитанкова гармата (ПТЗ). Дальність прямого пострілу 1880 м, макс. 8200 м. БК: 80 (при гарматі: 20)."
+    },
+    {
+      "id": "at_gun_85_d44",
+      "name": "85-мм дивізійна гармата Д-44 (52-П-367)",
+      "side": "both",
+      "category": "artillery",
+      "caliberMm": 85,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 15800
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 80,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Протитанковий/артилерійський засіб (ПТЗ). Макс. дальність 15800 м, БК: 80."
+    },
+    {
+      "id": "at_gun_85_d48",
+      "name": "85-мм протитанкова гармата Д-48",
+      "side": "both",
+      "category": "artillery",
+      "caliberMm": 85,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 18970
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 100,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Протитанкова гармата (ПТЗ). Макс. дальність 18970 м, БК: 100."
+    },
+    {
+      "id": "at_spg9_sapog",
+      "name": "73-мм станковий протитанковий гранатомет СПГ-9 «Сапог»",
+      "side": "both",
+      "category": "rpg",
+      "caliberMm": 73,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 1300
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 80,
+        "carriedLoad": 6,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "ПТЗ, макс. дальність 1300 м, БК: 80 (при гранатометі: 6). У data/orbat/extra_weapons.json є запис 'spg9'."
+    },
+    {
+      "id": "atgm_9p148_konkurs",
+      "name": "ПТРК 9П148 «Конкурс» (самохідний)",
+      "side": "both",
+      "category": "atgm",
+      "caliberMm": null,
+      "massKg": null,
+      "ranges": {
+        "minM": 75,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 4000
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 15,
+        "carriedLoad": 15,
+        "unitLoadMassKg": null,
+        "storedOn": "vehicle",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Дальність пуску 75–4000 м; БК: 15 (20) / 15 (20). У data/weapons.json є переносний id 'konkurs'."
+    },
+    {
+      "id": "atgm_9p149_shturm_s",
+      "name": "ПТРК 9П149 «Штурм-С» (самохідний)",
+      "side": "both",
+      "category": "atgm",
+      "caliberMm": null,
+      "massKg": null,
+      "ranges": {
+        "minM": 400,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 5000
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 12,
+        "carriedLoad": 12,
+        "unitLoadMassKg": null,
+        "storedOn": "vehicle",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Дальність пуску 400–5000 м; БК: 12 (на БМ: 12)."
+    },
+    {
+      "id": "atgm_9p151_metis",
+      "name": "ПТРК 9П151 (9К115) «Метис»",
+      "side": "both",
+      "category": "atgm",
+      "caliberMm": null,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 1000
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 8,
+        "carriedLoad": 4,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Макс. дальність пуску 1000 м; БК: 8 (при ПУ: 4). У data/orbat/extra_weapons.json є запис 'metis'."
+    },
+    {
+      "id": "atgm_9p135_fagot",
+      "name": "ПТРК 9П135 (9К111) «Фагот»",
+      "side": "both",
+      "category": "atgm",
+      "caliberMm": null,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 2500
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 8,
+        "carriedLoad": 4,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Макс. дальність пуску 2500 м; БК: 8 (при ПУ: 4). У data/weapons.json є id 'fagot'."
+    },
+    {
+      "id": "atgm_9p137_fleyta",
+      "name": "ПТРК 9П137 (9К8) «Флейта»",
+      "side": "both",
+      "category": "atgm",
+      "caliberMm": null,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 4000
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 12,
+        "carriedLoad": 6,
+        "unitLoadMassKg": null,
+        "storedOn": "vehicle",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Макс. дальність пуску 4000 м; БК: 12 (при ПУ: 6)."
+    },
+    {
+      "id": "otrk_9k79_tochka_u",
+      "name": "ТРК 9К79 «Точка» («Точка-У»)",
+      "side": "both",
+      "category": "artillery",
+      "caliberMm": null,
+      "massKg": null,
+      "ranges": {
+        "minM": 15000,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 120000
+      },
+      "ammoTypes": [
+        {
+          "id": "rocket_9m79f",
+          "name": "Ракета 9М79Ф / 9М79-1Ф (фугасна, ВР ТГ-20 162,5 кг, 14500 осколків, площа 2–3 га)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": null,
+          "blastRadiusM": null
+        },
+        {
+          "id": "rocket_9m79k",
+          "name": "Ракета 9М79К / 9М79-1К (касетна, 50×9Н24 по 7,45 кг, 15800 осколків, площа 3,5–7 га)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": null,
+          "blastRadiusM": null
+        },
+        {
+          "id": "rocket_9m79r",
+          "name": "Ракета 9М79Р / 9М79-1ФР (ОФ з пасивною РЛ ГСН 9Н215, площа >2 га)",
+          "type": "he",
+          "penetrationMmRha": null,
+          "roundMassKg": null,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": 2,
+        "carriedLoad": 1,
+        "unitLoadMassKg": null,
+        "storedOn": "vehicle",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Дальність: «Точка» 15–70 км, «Точка-У» 20–120 км. Час польоту на макс. дальність 136 с; перезаряджання з ТЗМ 19 хв."
+    },
+    {
+      "id": "mlrs_300_9a52_smerch",
+      "name": "300-мм РСЗВ 9А52 (9К58 «Смерч»)",
+      "side": "both",
+      "category": "artillery",
+      "caliberMm": 300,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 70000
+      },
+      "ammoTypes": [
+        {
+          "id": "rocket_9m55k",
+          "name": "РС 9М55К (касетна, 72×9Н235 по 1,75 кг, 32832 осколки, площа 64 га/ПУ)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": null,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": 24,
+        "carriedLoad": 12,
+        "unitLoadMassKg": null,
+        "storedOn": "vehicle",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Макс. дальність 70000 м, час залпу 38 с, перезаряджання з ТЗМ 44/49 хв (день/ніч), БК: 24 (на БМ: 12)."
+    },
+    {
+      "id": "mlrs_220_9p140_uragan",
+      "name": "220-мм РСЗВ 9П140 (9К57 «Ураган»)",
+      "side": "both",
+      "category": "artillery",
+      "caliberMm": 220,
+      "massKg": null,
+      "ranges": {
+        "minM": 8500,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 35000
+      },
+      "ammoTypes": [
+        {
+          "id": "rocket_9m27k",
+          "name": "РС 9М27К (КБЧ 9Н128К, 30×9Н210 по 1,85 кг, 350 оск./ел., площа 25 га/ПУ)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": null,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": 48,
+        "carriedLoad": 16,
+        "unitLoadMassKg": null,
+        "storedOn": "vehicle",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Дальність 8500–35000 м, час залпу 9 с, перезаряджання з ТЗМ 14 хв, БК: 48 (на БМ: 16)."
+    },
+    {
+      "id": "mlrs_122_bm21_grad",
+      "name": "122-мм РСЗВ БМ-21 (9К51 «Град»)",
+      "side": "both",
+      "category": "artillery",
+      "caliberMm": 122,
+      "massKg": null,
+      "ranges": {
+        "minM": 500,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 20500
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 120,
+        "carriedLoad": 40,
+        "unitLoadMassKg": null,
+        "storedOn": "vehicle",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Дальність 500–20500 м, час залпу 20 с, БК: 120 (на БМ: 40)."
+    },
+    {
+      "id": "mlrs_122_9k132_grad_p",
+      "name": "122-мм переносна реактивна пускова установка 9К132 «Град-П»",
+      "side": "both",
+      "category": "artillery",
+      "caliberMm": 122,
+      "massKg": null,
+      "ranges": {
+        "minM": 2000,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 10800
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Дальність 2000–10800 м; відстань ВП від лінії зіткнення 2–6 км."
+    },
+    {
+      "id": "spg_203_2s7_pion",
+      "name": "203-мм самохідна гармата 2С7 «Піон»",
+      "side": "both",
+      "category": "artillery",
+      "caliberMm": 203,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": 1360,
+        "effectiveM": null,
+        "maxM": 47500
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 40,
+        "carriedLoad": 4,
+        "unitLoadMassKg": null,
+        "storedOn": "vehicle",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Макс. дальність 37500 м (ОФС) / 47500 м (АРС), Дпп 1360 м, БК: 40 (на БМ: 4)."
+    },
+    {
+      "id": "spg_152_2s19_msta_s",
+      "name": "152-мм самохідна гаубиця 2С19 «Мста-С»",
+      "side": "both",
+      "category": "artillery",
+      "caliberMm": 152,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": 2500,
+        "effectiveM": null,
+        "maxM": 24700
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 60,
+        "carriedLoad": 42,
+        "unitLoadMassKg": null,
+        "storedOn": "vehicle",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Макс. дальність 24700 м, Дпп 2500 м, БК: 60 (на БМ: 42)."
+    },
+    {
+      "id": "spg_152_2s5_giatsint_s",
+      "name": "152-мм самохідна гармата 2С5 «Гіацинт-С»",
+      "side": "both",
+      "category": "artillery",
+      "caliberMm": 152,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": 1170,
+        "effectiveM": null,
+        "maxM": 28500
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 60,
+        "carriedLoad": 30,
+        "unitLoadMassKg": null,
+        "storedOn": "vehicle",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Макс. дальність 28500 м, Дпп 1170 м, БК: 60 (на БМ: 30)."
+    },
+    {
+      "id": "spg_152_2s3_akatsiya",
+      "name": "152-мм самохідна гаубиця 2С3 «Акація»",
+      "side": "both",
+      "category": "artillery",
+      "caliberMm": 152,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": 800,
+        "effectiveM": null,
+        "maxM": 17300
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 60,
+        "carriedLoad": 42,
+        "unitLoadMassKg": null,
+        "storedOn": "vehicle",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Макс. дальність 17300 м, Дпп 800 м, БК: 60 (на БМ: 42/46)."
+    },
+    {
+      "id": "spg_122_2s1_gvozdika",
+      "name": "122-мм самохідна гаубиця 2С1 «Гвоздика»",
+      "side": "both",
+      "category": "artillery",
+      "caliberMm": 122,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": 840,
+        "effectiveM": null,
+        "maxM": 15200
+      },
+      "ammoTypes": [
+        {
+          "id": "shell_122_a1",
+          "name": "122-мм агітаційний снаряд А1 (А1Д, А1Ж), трубка Т-7",
+          "type": "smoke",
+          "penetrationMmRha": null,
+          "roundMassKg": 21.5,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": 80,
+        "carriedLoad": 40,
+        "unitLoadMassKg": null,
+        "storedOn": "vehicle",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Макс. дальність 15200 м, Дпп 840 м, БК: 80 (на БМ: 40). Агітаційний снаряд А1: вага 21,5 кг, макс. дальність 15400 м."
+    },
+    {
+      "id": "howitzer_152_2a36_giatsint_b",
+      "name": "152-мм причіпна гармата 2А36 «Гіацинт-Б»",
+      "side": "both",
+      "category": "artillery",
+      "caliberMm": 152,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": null,
+        "maxM": 28500
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 60,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Макс. дальність 28500 м, БК: 60."
+    },
+    {
+      "id": "howitzer_152_2a65_msta_b",
+      "name": "152-мм причіпна гаубиця 2А65 «Мста-Б»",
+      "side": "both",
+      "category": "artillery",
+      "caliberMm": 152,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": 1000,
+        "effectiveM": null,
+        "maxM": 24700
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 60,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Макс. дальність 24700 м, Дпп 1000 м, БК: 60."
+    },
+    {
+      "id": "howitzer_152_d20",
+      "name": "152-мм гармата-гаубиця Д-20 (52-П-546)",
+      "side": "both",
+      "category": "artillery",
+      "caliberMm": 152,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": 800,
+        "effectiveM": null,
+        "maxM": 17400
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 60,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Макс. дальність 17400 м, Дпп 800 м, БК: 60."
+    },
+    {
+      "id": "howitzer_122_d30",
+      "name": "122-мм гаубиця Д-30",
+      "side": "both",
+      "category": "artillery",
+      "caliberMm": 122,
+      "massKg": null,
+      "ranges": {
+        "minM": null,
+        "directFireM": 830,
+        "effectiveM": null,
+        "maxM": 15300
+      },
+      "ammoTypes": [
+        {
+          "id": "shell_122_a1_d30",
+          "name": "122-мм агітаційний снаряд А1 (А1Д, А1Ж), трубка Т-7",
+          "type": "smoke",
+          "penetrationMmRha": null,
+          "roundMassKg": 21.5,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": 80,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "DOVIDNYK_SV_2021",
+      "note": "Макс. дальність 15300 м, Дпп 830 м, БК: 80. У data/weapons.json є id 'd30'; тут окремий id без колізії."
+    },
+    {
+      "id": "fpv_hawk_ua",
+      "name": "БПЛА-камікадзе «Hawk» (літакового типу)",
+      "side": "ua",
+      "category": "other",
+      "caliberMm": null,
+      "massKg": 5.5,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": 55000,
+        "maxM": 55000
+      },
+      "ammoTypes": [
+        {
+          "id": "fpv_hawk_warhead",
+          "name": "БЧ ручного протитанкового гранатомета (корисне навантаження 0,4 кг)",
+          "type": "heat",
+          "penetrationMmRha": null,
+          "roundMassKg": 0.4,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": null,
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "GABTU_FPV_2023",
+      "note": "Дрон-камікадзе літакового типу (Україна). Макс. злітна маса 5,5 кг, корисне навантаження 0,4 кг, швидкість 120 км/год, тривалість польоту 150 хв, дальність 55 км."
+    },
+    {
+      "id": "fpv_kross_ua",
+      "name": "FPV-дрон-камікадзе «Кросс» (квадрокоптер)",
+      "side": "ua",
+      "category": "other",
+      "caliberMm": null,
+      "massKg": 6.0,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": 4500,
+        "maxM": 4500
+      },
+      "ammoTypes": [
+        {
+          "id": "fpv_kross_rpg",
+          "name": "БЧ ПГ-7Л / ПГ-7М / ПГ-9С / ПГ-18 (корисне навантаження 2 кг)",
+          "type": "heat",
+          "penetrationMmRha": null,
+          "roundMassKg": 2.0,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": null,
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "GABTU_FPV_2023",
+      "note": "FPV-квадрокоптер-камікадзе (Україна). Макс. злітна маса 6 кг, корисне навантаження 2 кг, швидкість 60 км/год, тривалість 20 хв, дальність 4,5 км."
+    },
+    {
+      "id": "uav_bomber_r18",
+      "name": "Ударний дрон-бомбардувальник R-18",
+      "side": "ua",
+      "category": "other",
+      "caliberMm": null,
+      "massKg": 11.0,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": 5000,
+        "maxM": 5000
+      },
+      "ammoTypes": [
+        {
+          "id": "r18_drops",
+          "name": "ВОГ-17, РГД-5, Ф-1, РКГ-1600×3, РКГ-3, ПТАБ Mk118/BLU-77/DM1244, КОБЕ М42/М46/М77 (навантаження 4 кг)",
+          "type": "heat",
+          "penetrationMmRha": null,
+          "roundMassKg": 4.0,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": null,
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "confirmed",
+      "source": "GABTU_FPV_2023",
+      "note": "Дрон-бомбардувальник (Україна). Макс. злітна маса 11 кг, корисне навантаження 4 кг, швидкість 100 км/год, тривалість 15 хв, дальність 5 км."
+    },
+    {
+      "id": "uav_mavic3_drop",
+      "name": "Квадрокоптер «Mavic-3» (скид боєприпасів)",
+      "side": "ua",
+      "category": "other",
+      "caliberMm": null,
+      "massKg": 10.0,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": 15000,
+        "maxM": 15000
+      },
+      "ammoTypes": [
+        {
+          "id": "mavic3_drop_mun",
+          "name": "ВОГ-17, РГД-5, Ф-1 (навантаження 0,1 кг за даними табл. ГАБТУ)",
+          "type": "frag",
+          "penetrationMmRha": null,
+          "roundMassKg": 0.1,
+          "blastRadiusM": null
+        }
+      ],
+      "ammoLoad": {
+        "unitLoad": null,
+        "carriedLoad": null,
+        "unitLoadMassKg": null,
+        "storedOn": null,
+        "rateOfFireRpm": null
+      },
+      "crew": null,
+      "tag": "disputed",
+      "source": "GABTU_FPV_2023",
+      "note": "Квадрокоптер КНР. У табл. ГАБТУ вказано злітну масу 10 кг і навантаження 0,1 кг (можлива одруківка в першоджерелі, тому tag='disputed'), швидкість 69 км/год, час 48 хв, дальність 15 км."
+    },
+    {
+      "id": "turret_burya",
+      "name": "НРТК (турель) «Буря» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "caliberMm": null,
+      "massKg": 47,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": 2000,
+        "maxM": 2000
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 64,
+        "carriedLoad": 64,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": null
+      },
+      "crew": 1,
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Стаціонарна дистанційно керована турель. Призначення: гранатометом Мк 19/RDS 40."
+    },
+    {
+      "id": "turret_shablya",
+      "name": "НРТК (турель) «ШаБля» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "caliberMm": null,
+      "massKg": 44,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": 1000,
+        "maxM": 1000
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 64,
+        "carriedLoad": 64,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": null
+      },
+      "crew": 1,
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Стаціонарна дистанційно керована турель. Призначення: гранатометом Мk 19/RDS 40."
+    },
+    {
+      "id": "turret_volli",
+      "name": "НРТК (турель) «Волли» (Украина)",
+      "side": "ua",
+      "category": "other",
+      "caliberMm": null,
+      "massKg": 30,
+      "ranges": {
+        "minM": null,
+        "directFireM": null,
+        "effectiveM": 1000,
+        "maxM": 1000
+      },
+      "ammoTypes": [],
+      "ammoLoad": {
+        "unitLoad": 600,
+        "carriedLoad": 600,
+        "unitLoadMassKg": null,
+        "storedOn": "crew",
+        "rateOfFireRpm": null
+      },
+      "crew": 1,
+      "tag": "confirmed",
+      "source": "ALBOM_RF_NRK",
+      "note": "Стаціонарна дистанційно керована турель. Призначення: вогнева підтримка."
+    }
+  ]
+}

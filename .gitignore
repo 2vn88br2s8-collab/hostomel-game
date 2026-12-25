@@ -1,0 +1,7 @@
+node_modules/
+preview/
+tests/reports/
+*.cpuprofile
+tools/*.png
+tools/osm_cells/
+data/gen/osm/

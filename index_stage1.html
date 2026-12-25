@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Гостомель, 24.02.2022 — этап 1: карта и движение</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1d2118; color: #e8e4d0; font-family: "DejaVu Sans", sans-serif; }
+  #app { display: flex; flex-direction: column; height: 100%; }
+  header { display: flex; gap: 14px; align-items: center; padding: 6px 12px; background: #2a3022; border-bottom: 1px solid #444c38; flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0 8px 0 0; font-weight: 600; }
+  label { font-size: 13px; cursor: pointer; user-select: none; }
+  button { background: #3b4430; color: #eee; border: 1px solid #5a6648; padding: 5px 10px; cursor: pointer; font-size: 13px; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button.active { background: #6a6230; border-color: #d8c870; }
+  #turnLabel { font-weight: 700; font-size: 15px; color: #ffe9a0; }
+  #phaseLabel { font-size: 13px; }
+  #modeLabel { font-size: 12px; opacity: 0.8; }
+  #endTurn { background: #5a4a22; border-color: #c8a850; font-weight: 600; }
+  #body { display: flex; flex: 1; min-height: 0; }
+  #main { position: relative; flex: 1; overflow: hidden; }
+  #view { display: block; cursor: crosshair; image-rendering: pixelated; }
+  #side { width: 270px; background: #242a1e; border-left: 1px solid #444c38; overflow-y: auto; padding: 8px; box-sizing: border-box; font-size: 12px; }
+  #side h2 { font-size: 13px; margin: 8px 0 4px; color: #ffe9a0; }
+  #unitCard { background: #1c2117; border: 1px solid #444c38; padding: 6px; min-height: 60px; }
+  .cardHead { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
+  .cardHead canvas { image-rendering: pixelated; flex: none; }
+  #unitCard table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+  #unitCard td { padding: 1px 2px; border-bottom: 1px solid #333a2a; }
+  #unitCard td:last-child { text-align: right; }
+  .orders { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+  .hint { font-size: 11px; opacity: 0.8; line-height: 1.4; margin-top: 6px; }
+  #minimapWrap { position: absolute; left: 10px; bottom: 10px; border: 2px solid #c8c0a0; background: #000; box-shadow: 0 0 0 2px #000; }
+  #minimap { display: block; image-rendering: pixelated; cursor: pointer; }
+  #tip { position: absolute; pointer-events: none; background: rgba(20, 24, 16, 0.92); border: 1px solid #b8b08c; padding: 6px 8px; font-size: 12px; line-height: 1.35; display: none; white-space: nowrap; z-index: 5; }
+  #flash { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: rgba(60, 30, 20, 0.92); border: 1px solid #e0a070; padding: 6px 12px; font-size: 13px; display: none; z-index: 6; }
+  #legend { margin-top: 6px; }
+  .legRow { display: flex; align-items: center; gap: 2px; }
+  .legRow canvas { image-rendering: pixelated; flex: none; }
+  .legRow span { margin-left: 4px; }
+  .legNote { font-size: 11px; opacity: 0.85; margin-top: 4px; line-height: 1.4; }
+  .overlay { position: fixed; inset: 0; background: #12150e; display: none; align-items: center; justify-content: center; z-index: 20; }
+  .panel { background: #2a3022; border: 2px solid #c8c0a0; padding: 22px 28px; max-width: 620px; text-align: center; }
+  .panel h2 { margin-top: 0; }
+  .panel p { font-size: 13px; line-height: 1.5; text-align: left; }
+  .choices { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+  .choices button { font-size: 15px; padding: 10px 16px; }
+  .rf { border-color: #e06060 !important; }
+  .zsu { border-color: #60b0e0 !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Гостомель, 24.02.2022</h1>
+    <span id="turnLabel">Ход —</span>
+    <span id="phaseLabel"></span>
+    <span id="modeLabel"></span>
+    <button id="endTurn" disabled>Завершить планирование</button>
+    <label><input type="checkbox" id="gridToggle"> Сетка</label>
+    <button id="legendToggle">Легенда знаков</button>
+  </header>
+  <div id="body">
+    <div id="main">
+      <canvas id="view"></canvas>
+      <div id="tip"></div>
+      <div id="flash"></div>
+      <div id="minimapWrap"><canvas id="minimap"></canvas></div>
+    </div>
+    <aside id="side">
+      <h2>Отряд</h2>
+      <div id="unitCard"><i>Отряд не выбран.</i></div>
+      <h2>Приказ</h2>
+      <div class="orders">
+        <button id="btnMove" disabled>Движение</button>
+        <button id="btnCovert" disabled>Скрытное движение</button>
+        <button id="btnCancel" disabled>Отменить приказ</button>
+      </div>
+      <div class="hint">
+        Щелчок по своему знаку — выбрать отряд.<br>
+        Щелчок по клетке — маршрут до неё.<br>
+        Shift + щелчок — добавить точку маршрута.<br>
+        Правая кнопка или Esc — отменить приказ.<br>
+        Карта: стрелки / WASD, перетаскивание, миникарта. Масштаб — колесо.<br>
+        Приказы обеих сторон скрыты и выполняются одновременно.
+      </div>
+      <h2>Условные знаки</h2>
+      <div id="legend"></div>
+    </aside>
+  </div>
+</div>
+
+<div class="overlay" id="menu">
+  <div class="panel">
+    <h2>Гостомель, 24.02.2022</h2>
+    <p>Этап 1: карта и движение. Атакующие (РФ, красные) — десант, высадившийся у взлётной полосы. Оборона (ЗСУ, синие) занимает позиции по итогам анализа местности. Победа атакующих — удержать полосу к концу 8-го хода.</p>
+    <p>Состав и позиции отрядов — игровая абстракция сценария.</p>
+    <div class="choices">
+      <button data-mode="rf" class="rf">Играть за РФ (атака)</button>
+      <button data-mode="zsu" class="zsu">Играть за ЗСУ (оборона)</button>
+      <button data-mode="hotseat">Вдвоём на одном устройстве</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="handover">
+  <div class="panel">
+    <h2>Передача хода</h2>
+    <p id="handoverText"></p>
+    <div class="choices"><button id="handoverNext">Продолжить</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="result">
+  <div class="panel">
+    <h2>Итог боя</h2>
+    <p id="resultText"></p>
+    <div class="choices"><button id="again">В меню</button></div>
+  </div>
+</div>
+
+<script src="js/tiles.js"></script>
+<script src="js/symbols.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

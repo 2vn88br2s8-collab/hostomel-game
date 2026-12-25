@@ -1,0 +1,309 @@
+{
+  "schema": "hostomel-terrain-v2",
+  "tileSize": 32,
+  "note": "Базовые типы из задания: поле, лес, здания, дорога, полоса. Добавлены: вода/река, пойма/болото, мост, железная дорога (насыпь).",
+  "moveCostNote": "moveCost — очки движения пехоты. vehicleMoveCost — для техники. null = непроходимо. Значения — игровые допущения, не измерения.",
+  "types": {
+    "F": {
+      "id": "field",
+      "name": "Поле",
+      "requested": true,
+      "moveCost": 1,
+      "vehicleMoveCost": 2,
+      "cover": 0,
+      "blocksLOS": false,
+      "losPenalty": 0,
+      "concealment": 0,
+      "passable": true,
+      "vehiclePassable": true,
+      "colors": {
+        "base": "#b5ad6e",
+        "dark": "#9c955a",
+        "light": "#c9c184",
+        "accent": "#8f8a4c"
+      },
+      "speedMultiplierFoot": 0.6,
+      "speedMultiplierVehicle": 0.5,
+      "speedTags": {
+        "foot": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные (2,4 / 4,0 км/ч)"
+        },
+        "vehicle": {
+          "tag": "disputed",
+          "source": "https://en.wikipedia.org/wiki/BMD-2 (40/80)"
+        }
+      }
+    },
+    "W": {
+      "id": "forest",
+      "name": "Лес",
+      "requested": true,
+      "moveCost": 2,
+      "vehicleMoveCost": 4,
+      "cover": 2,
+      "blocksLOS": true,
+      "losPenalty": 2,
+      "concealment": 3,
+      "passable": true,
+      "vehiclePassable": true,
+      "colors": {
+        "base": "#3f6b34",
+        "dark": "#2a4a24",
+        "light": "#5d8a45",
+        "accent": "#1e3619"
+      },
+      "speedMultiplierFoot": 0.5,
+      "speedMultiplierVehicle": 0.25,
+      "speedTags": {
+        "foot": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 5; https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php без числа"
+        },
+        "vehicle": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 5"
+        }
+      }
+    },
+    "B": {
+      "id": "buildings",
+      "name": "Здания",
+      "requested": true,
+      "moveCost": 1,
+      "vehicleMoveCost": 3,
+      "cover": 3,
+      "blocksLOS": true,
+      "losPenalty": 3,
+      "concealment": 2,
+      "passable": true,
+      "vehiclePassable": true,
+      "colors": {
+        "base": "#a9a49a",
+        "dark": "#7d786f",
+        "light": "#c9c3b6",
+        "roof": "#9c4a3a",
+        "roof2": "#6e6a78",
+        "roof3": "#b5763f"
+      },
+      "speedMultiplierFoot": 0.6,
+      "speedMultiplierVehicle": 0.35,
+      "speedTags": {
+        "foot": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 5"
+        },
+        "vehicle": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 5"
+        }
+      }
+    },
+    "R": {
+      "id": "road",
+      "name": "Дорога",
+      "requested": true,
+      "moveCost": 1,
+      "vehicleMoveCost": 1,
+      "cover": 0,
+      "blocksLOS": false,
+      "losPenalty": 0,
+      "concealment": 0,
+      "passable": true,
+      "vehiclePassable": true,
+      "colors": {
+        "base": "#b5ad6e",
+        "road": "#8d8a84",
+        "edge": "#6b6862",
+        "line": "#d9d2b0"
+      },
+      "speedMultiplierFoot": 1.0,
+      "speedMultiplierVehicle": 1.0,
+      "speedTags": {
+        "foot": {
+          "tag": "confirmed",
+          "source": "открытые справочные данные"
+        },
+        "vehicle": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 5"
+        }
+      }
+    },
+    "P": {
+      "id": "runway",
+      "name": "Взлётная полоса",
+      "requested": true,
+      "moveCost": 1,
+      "vehicleMoveCost": 1,
+      "cover": 0,
+      "blocksLOS": false,
+      "losPenalty": 0,
+      "concealment": 0,
+      "passable": true,
+      "vehiclePassable": true,
+      "objective": true,
+      "colors": {
+        "base": "#8f9460",
+        "pavement": "#5c5f66",
+        "edge": "#43464c",
+        "marking": "#e8e4d4"
+      },
+      "speedMultiplierFoot": 1.0,
+      "speedMultiplierVehicle": 1.0,
+      "speedTags": {
+        "foot": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 5"
+        },
+        "vehicle": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 5"
+        }
+      }
+    },
+    "V": {
+      "id": "water",
+      "name": "Вода / река",
+      "requested": false,
+      "added": true,
+      "moveCost": null,
+      "vehicleMoveCost": null,
+      "cover": 0,
+      "blocksLOS": false,
+      "losPenalty": 0,
+      "concealment": 0,
+      "passable": false,
+      "vehiclePassable": false,
+      "colors": {
+        "base": "#3d6f9e",
+        "dark": "#2d557c",
+        "light": "#6a9cc4",
+        "accent": "#8fb8d6"
+      },
+      "speedMultiplierFoot": null,
+      "speedMultiplierVehicle": null,
+      "speedTags": {
+        "foot": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 5 (правило игры; на карте cells.json пехота переходит воду вброд с множителем 0,2)"
+        },
+        "vehicle": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 5 (правило игры)"
+        }
+      }
+    },
+    "M": {
+      "id": "marsh",
+      "name": "Пойма / болото",
+      "requested": false,
+      "added": true,
+      "moveCost": 3,
+      "vehicleMoveCost": null,
+      "cover": 1,
+      "blocksLOS": false,
+      "losPenalty": 0,
+      "concealment": 1,
+      "passable": true,
+      "vehiclePassable": false,
+      "colors": {
+        "base": "#8fa06a",
+        "dark": "#6f8558",
+        "water": "#5d8aa8",
+        "reed": "#c2b56a"
+      },
+      "speedMultiplierFoot": 0.4,
+      "speedMultiplierVehicle": null,
+      "speedTags": {
+        "foot": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 5; https://uahistory.co/pidruchniki/fyka-defense-of-ukraine-10-class-2023-profile-level/92.php без числа"
+        },
+        "vehicle": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 5 (правило игры этапа 1)"
+        }
+      }
+    },
+    "D": {
+      "id": "bridge",
+      "name": "Мост",
+      "requested": false,
+      "added": true,
+      "moveCost": 1,
+      "vehicleMoveCost": 1,
+      "cover": 0,
+      "blocksLOS": false,
+      "losPenalty": 0,
+      "concealment": 0,
+      "passable": true,
+      "vehiclePassable": true,
+      "colors": {
+        "base": "#3d6f9e",
+        "deck": "#9a958c",
+        "rail": "#5a4636",
+        "edge": "#6b6862"
+      },
+      "speedMultiplierFoot": 1.0,
+      "speedMultiplierVehicle": 1.0,
+      "speedTags": {
+        "foot": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 5"
+        },
+        "vehicle": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 5"
+        }
+      }
+    },
+    "L": {
+      "id": "railway",
+      "name": "Железная дорога (насыпь)",
+      "requested": false,
+      "added": true,
+      "moveCost": 1,
+      "vehicleMoveCost": 2,
+      "cover": 1,
+      "blocksLOS": false,
+      "losPenalty": 0,
+      "concealment": 0,
+      "passable": true,
+      "vehiclePassable": true,
+      "note": "Насыпь даёт небольшое укрытие пехоте; техника идёт медленнее, чем по дороге.",
+      "colors": {
+        "base": "#b3ab6c",
+        "ballast": "#a39a80",
+        "sleeper": "#5a4632",
+        "rail": "#2c2c30"
+      },
+      "speedMultiplierFoot": 0.6,
+      "speedMultiplierVehicle": 0.5,
+      "speedTags": {
+        "foot": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 5"
+        },
+        "vehicle": {
+          "tag": "assumption",
+          "source": "docs/movement_norms.md, раздел 5"
+        }
+      }
+    }
+  },
+  "metersPerTile": 100,
+  "scaleProposals": {
+    "status": "предложение, требует проверки",
+    "metersPerTile": 100,
+    "turnMinutes": "10–15",
+    "infantryMoveTiles": "3–5 (пешком ~4 км/ч за 12 мин ≈ 800 м, с учётом боя/осторожности 300–500 м)",
+    "vehicleRoadMoveTiles": "15+ (по дороге)",
+    "atgmRangeTiles": "30–50 (3–5 км)",
+    "mortarRangeTiles": "50+ (5–7 км)",
+    "manpadsRangeTiles": "30–50",
+    "smallArmsRangeTiles": "4–6",
+    "visionTiles": "пехота на открытом 15–25, в лесу/застройке меньше"
+  },
+  "speedMultiplierNote": "Множители раздела 5 movement_norms.md для прежней карты map.json. На карте OpenTopoMap движок использует множители клеток cells.json (пороги раздела 7, таблицы rules.movement.cells)."
+}

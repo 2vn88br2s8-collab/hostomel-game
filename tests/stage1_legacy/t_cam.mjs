@@ -1,0 +1,21 @@
+export default async function (api) {
+  await api.goto("http://localhost:8765/index_stage1.html");
+  await api.sleep(1200);
+  await api.eval("window.__game.startMatch('rf'); window.__game.centerOn(66, 27);");
+  const cam = () => api.eval("JSON.stringify(window.__game.state.cam) + ' scroll=' + window.scrollX + ',' + window.scrollY + ' main=' + document.getElementById('main').scrollTop");
+  console.log("start", await cam());
+  const tileXY = async (tx, ty) => api.eval("(() => { const s = window.__game.state; const r = document.getElementById('view').getBoundingClientRect(); return [r.left + ((" + tx + " + 0.5) * 32 - Math.round(s.cam.x)) * s.zoom, r.top + ((" + ty + " + 0.5) * 32 - Math.round(s.cam.y)) * s.zoom]; })()");
+  let p = await tileXY(60, 19);
+  await api.click(p[0], p[1]);
+  p = await tileXY(60, 22);
+  await api.move(p[0], p[1]);
+  await api.click(p[0], p[1]);
+  console.log("ordered", await cam());
+  p = await tileXY(61, 23);
+  await api.click(p[0], p[1], "left", 8);
+  console.log("waypoint", await cam());
+  p = await tileXY(72, 37);
+  console.log("dsh2 px", p);
+  await api.click(p[0], p[1]);
+  console.log("sel", await api.eval("window.__game.state.selected && window.__game.state.selected.id"), await cam());
+};

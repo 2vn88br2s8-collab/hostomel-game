@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FragO — журнал причин и итоги боя (AAR)</title>
+<style>
+  :root { --bg:#0f1419; --panel:#171e26; --panel2:#1e2731; --line:#2c3845; --txt:#e6edf3; --muted:#93a1af; --acc:#4ea1ff; --warn:#f0b429; --crit:#ff6b6b; --ok:#3fb950; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding:12px 16px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }
+  header h1 { font-size:17px; margin:0; }
+  header .note { color:var(--muted); font-size:12px; flex:1 1 260px; }
+  nav.tabs { display:flex; gap:4px; padding:8px 12px 0; border-bottom:1px solid var(--line); overflow-x:auto; }
+  nav.tabs button { background:transparent; color:var(--muted); border:1px solid transparent; border-bottom:none; padding:8px 14px; border-radius:8px 8px 0 0; cursor:pointer; font:inherit; white-space:nowrap; }
+  nav.tabs button.active { background:var(--panel); color:var(--txt); border-color:var(--line); }
+  main { padding:12px; max-width:1280px; margin:0 auto; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
+  .panel h2 { font-size:15px; margin:0 0 8px; }
+  .panel h3 { font-size:13px; margin:10px 0 6px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .filters label { color:var(--muted); font-size:12px; display:flex; gap:4px; align-items:center; }
+  select, input[type=search], button.btn { background:var(--panel2); color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:6px 8px; font:inherit; max-width:100%; }
+  .chip { border:1px solid var(--line); background:var(--panel2); color:var(--muted); border-radius:999px; padding:4px 10px; cursor:pointer; font:inherit; font-size:13px; }
+  .chip.on { color:#fff; border-color:var(--acc); background:#1d3a5a; }
+  .turn-group { margin:10px 0 4px; color:var(--acc); font-weight:600; font-size:13px; }
+  .card { border:1px solid var(--line); border-left:4px solid #3a4a5a; background:var(--panel2); border-radius:8px; padding:8px 10px; margin:6px 0; }
+  .card.notable { border-left-color:var(--warn); }
+  .card.critical { border-left-color:var(--crit); }
+  .card.routine { opacity:.8; }
+  .card .head { display:flex; flex-wrap:wrap; gap:6px; align-items:baseline; cursor:pointer; }
+  .card .title { font-weight:600; flex:1 1 200px; }
+  .card .meta { color:var(--muted); font-size:12px; }
+  .tag { font-size:11px; border-radius:4px; padding:1px 6px; background:#243140; color:#bcd; }
+  .tag.tp { background:#4a2222; color:#ffb3b3; }
+  .card .summary { margin-top:4px; }
+  .card .why { display:none; margin-top:6px; padding-top:6px; border-top:1px dashed var(--line); }
+  .card.open .why { display:block; }
+  .why b { color:var(--warn); }
+  .why ul { margin:4px 0 0 18px; padding:0; }
+  .why li.negative { color:#ffc9c9; }
+  .why li.positive { color:#b8f0c0; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { border-bottom:1px solid var(--line); padding:5px 6px; text-align:right; white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--muted); font-weight:500; }
+  .scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; }
+  .kv { display:flex; justify-content:space-between; gap:8px; border-bottom:1px dotted var(--line); padding:3px 0; }
+  .kv span:first-child { color:var(--muted); }
+  pre { background:#0b0f13; border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; font-size:12px; max-height:520px; }
+  .err { color:var(--crit); }
+  .small { color:var(--muted); font-size:12px; }
+  .delta-pos { color:#ffb3b3; } .delta-neg { color:#b8f0c0; }
+  @media (max-width: 480px) {
+    main { padding:8px; }
+    header { padding:10px; }
+    .panel { padding:10px; }
+    th, td { padding:4px; font-size:12px; }
+    .filters label { flex:1 1 140px; }
+    select, input[type=search] { width:100%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>FragO · журнал причин и итоги боя (AAR)</h1>
+  <div class="note" id="srcNote">Загрузка тестового боя…</div>
+  <label class="small">Открыть JSON <input type="file" id="fileIn" accept=".json,application/json" style="max-width:170px"></label>
+</header>
+<nav class="tabs">
+  <button data-tab="log" class="active">Журнал причин</button>
+  <button data-tab="aar">Итоги боя (AAR)</button>
+  <button data-tab="carry">carryOver</button>
+</nav>
+<main>
+  <section id="tab-log">
+    <div class="panel">
+      <div class="filters">
+        <label>Сторона <select id="fSide"><option value="all">наблюдатель (всё)</option><option value="zsu">ЗСУ</option><option value="rf">РФ</option></select></label>
+        <span id="tagChips"></span>
+        <label>Отряд <select id="fUnit"><option value="">все</option></select></label>
+        <label>Ход <select id="fTurn"><option value="">все</option></select></label>
+        <input type="search" id="fQuery" placeholder="поиск по тексту">
+        <label><input type="checkbox" id="fRoutine" checked> скрыть рутинные (шаги, приказы, пустые проверки)</label>
+        <label><input type="checkbox" id="fTurning"> только переломные</label>
+      </div>
+      <div class="small" id="logInfo" style="margin-top:6px"></div>
+    </div>
+    <div id="timeline"></div>
+  </section>
+
+  <section id="tab-aar" hidden></section>
+
+  <section id="tab-carry" hidden>
+    <div class="panel">
+      <h2>Блок carryOver</h2>
+      <div class="filters" style="margin-bottom:8px">
+        <button class="btn" id="copyOutcome">Скопировать outcome для applyReportAndOutcome</button>
+        <button class="btn" id="copyAll">Скопировать весь carryOver</button>
+        <span class="small" id="copyMsg"></span>
+      </div>
+      <h3>outcome → engine/campaign.js applyReportAndOutcome(state, outcome)</h3>
+      <pre id="outcomeJson"></pre>
+      <h3>Прогноз carryOver кампании после доклада</h3>
+      <div id="projBox" class="scroll"></div>
+      <h3>carryOver по исходным отрядам (formats.md 12.B.1)</h3>
+      <pre id="unitsJson"></pre>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { buildCausalTimeline, filterCausalCards, groupCardsByTurn, CAUSAL_TAGS, TAG_RU, CONDITION_SCALE_RU, SIDE_RU } from "./causal_log.js";
+import { computeAarStats } from "./aar_stats.js";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sideRu = (s) => SIDE_RU[s] || s || "—";
+const pc = (v) => (typeof v === "number" ? Math.round(v * 1000) / 10 + "%" : "—");
+
+let DATA = null;
+let weapons = null;
+const ui = { side: "all", tags: new Set(), unitId: "", turn: "", query: "", hideRoutine: true, turningOnly: false };
+
+async function loadWeapons() {
+  try { const r = await fetch("../../data/weapons.json"); if (r.ok) weapons = await r.json(); } catch (_) { weapons = null; }
+}
+
+function normalizeInput(obj) {
+  if (obj && obj.state && (obj.initialState || obj.mdmpContext)) return obj;
+  if (obj && Array.isArray(obj.log)) return { state: obj, initialState: null, mdmpContext: {} };
+  if (Array.isArray(obj)) return { state: { log: obj, units: [] }, initialState: null, mdmpContext: {} };
+  throw new Error("Неизвестный формат JSON: нужен state с log[] или { initialState, state, mdmpContext }");
+}
+
+async function loadSample() {
+  const r = await fetch("./sample_battle.json");
+  if (!r.ok) throw new Error("sample_battle.json: HTTP " + r.status);
+  return normalizeInput(await r.json());
+}
+
+function setupTabs() {
+  document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll("nav.tabs button").forEach((x) => x.classList.toggle("active", x === b));
+    for (const t of ["log", "aar", "carry"]) $("tab-" + t).hidden = t !== b.dataset.tab;
+  }));
+}
+
+function fillFilters() {
+  $("tagChips").innerHTML = CAUSAL_TAGS.map((t) => '<button class="chip" data-tag="' + t + '">' + esc(TAG_RU[t]) + "</button>").join(" ");
+  $("tagChips").querySelectorAll(".chip").forEach((ch) => ch.addEventListener("click", () => {
+    const t = ch.dataset.tag;
+    if (ui.tags.has(t)) ui.tags.delete(t); else ui.tags.add(t);
+    ch.classList.toggle("on", ui.tags.has(t));
+    renderLog();
+  }));
+  const units = (DATA.state.units || []).slice().sort((a, b) => String(a.side).localeCompare(b.side) || a.id.localeCompare(b.id));
+  $("fUnit").innerHTML = '<option value="">все</option>' + units.map((u) => '<option value="' + esc(u.id) + '">' + esc(sideRu(u.side)) + " · " + esc(u.name || u.id) + "</option>").join("");
+  const turns = Array.from(new Set((DATA.state.log || []).map((e) => e.turn))).sort((a, b) => a - b);
+  $("fTurn").innerHTML = '<option value="">все</option>' + turns.map((t) => '<option value="' + t + '">ход ' + t + "</option>").join("");
+  $("fSide").onchange = (e) => { ui.side = e.target.value; renderLog(); };
+  $("fUnit").onchange = (e) => { ui.unitId = e.target.value; renderLog(); };
+  $("fTurn").onchange = (e) => { ui.turn = e.target.value; renderLog(); };
+  $("fQuery").oninput = (e) => { ui.query = e.target.value; renderLog(); };
+  $("fRoutine").onchange = (e) => { ui.hideRoutine = e.target.checked; renderLog(); };
+  $("fTurning").onchange = (e) => { ui.turningOnly = e.target.checked; renderLog(); };
+}
+
+function cardHtml(c) {
+  const tags = c.tags.map((t) => '<span class="tag">' + esc(TAG_RU[t] || t) + "</span>").join("");
+  const tp = c.turningPoint ? '<span class="tag tp">переломное</span>' : "";
+  const syn = c.sampleSynthetic ? '<span class="tag">пример формы</span>' : "";
+  const reasons = c.reasons.map((r) => '<li class="' + esc(r.effect || "") + '">' + esc(r.text) + "</li>").join("");
+  return '<div class="card ' + esc(c.severity) + (c.routine ? " routine" : "") + '" data-seq="' + c.seq + '">'
+    + '<div class="head"><span class="meta">ход ' + esc(c.turn) + (c.step ? " · шаг " + esc(c.step) : "") + '</span><span class="title">' + esc(c.title) + "</span>" + tags + tp + syn + "</div>"
+    + '<div class="summary">' + esc(c.summary) + "</div>"
+    + '<div class="why"><b>Почему так произошло:</b><ul>' + reasons + '</ul><div class="small">тип: ' + esc(c.type) + " · seq " + esc(c.seq) + (c.side ? " · сторона " + esc(sideRu(c.side)) : "") + (c.visibleTo ? " · видно: " + esc(c.visibleTo.map(sideRu).join(", ")) : "") + "</div></div>"
+    + "</div>";
+}
+
+function renderLog() {
+  const log = DATA.state.log || [];
+  const synth = new Set(log.filter((e) => e.sampleSynthetic).map((e) => e.seq));
+  const tl = buildCausalTimeline(log, DATA.state, ui.side, { initialState: DATA.initialState, weapons });
+  for (const c of tl.cards) if (synth.has(c.seq)) c.sampleSynthetic = true;
+  const cards = filterCausalCards(tl.cards, {
+    tags: Array.from(ui.tags),
+    unitId: ui.unitId || undefined,
+    turn: ui.turn ? Number(ui.turn) : undefined,
+    query: ui.query,
+    hideRoutine: ui.hideRoutine,
+    turningOnly: ui.turningOnly,
+  });
+  $("logInfo").textContent = "Показано " + cards.length + " из " + tl.cards.length + " видимых событий (всего в журнале " + tl.totalEvents + ", скрыто туманом войны: " + tl.hiddenEvents + "). Нажмите на карточку, чтобы раскрыть «почему».";
+  const html = groupCardsByTurn(cards).map((g) => '<div class="turn-group">Ход ' + g.turn + "</div>" + g.cards.map(cardHtml).join("")).join("");
+  $("timeline").innerHTML = html || '<div class="panel small">Нет событий по выбранным фильтрам.</div>';
+  $("timeline").querySelectorAll(".card .head, .card .summary").forEach((h) => h.addEventListener("click", () => h.parentElement.classList.toggle("open")));
+}
+
+function delta(v) {
+  if (typeof v !== "number") return "—";
+  const cls = v > 0 ? "delta-pos" : v < 0 ? "delta-neg" : "";
+  return '<span class="' + cls + '">' + (v > 0 ? "+" : "") + v + "</span>";
+}
+
+function renderAar() {
+  const a = computeAarStats(DATA.state, DATA.initialState, Object.assign({}, DATA.mdmpContext || {}, { weapons }));
+  window.__aar = a;
+  const S = ["rf", "zsu"];
+  const L = a.losses.bySide, F = a.fire.bySide, P = a.supply.bySide, C = a.condition.bySide;
+  const row = (label, fn) => "<tr><td>" + label + "</td>" + S.map((s) => "<td>" + fn(s) + "</td>").join("") + "</tr>";
+  let h = '<div class="panel"><h2>Итог боя</h2>'
+    + '<div class="kv"><span>Победитель</span><b>' + esc(a.outcome.winnerRu || "бой не завершён") + "</b></div>"
+    + '<div class="kv"><span>Причина</span><span>' + esc(a.outcome.reason || "—") + "</span></div>"
+    + '<div class="kv"><span>Сторона игрока / результат для кампании</span><span>' + esc(sideRu(a.playerSide)) + " · " + esc(a.outcome.campaignResult) + "</span></div></div>";
+  h += '<div class="grid"><div class="panel scroll"><h2>Потери</h2><table><tr><th></th><th>РФ</th><th>ЗСУ</th></tr>'
+    + row("Л/с в начале", (s) => L[s].personnelInitial)
+    + row("Л/с в конце", (s) => L[s].personnelCurrent)
+    + row("Потери л/с", (s) => L[s].personnelLost + " (" + L[s].casualtiesPct + "%)")
+    + row("Техника/средства в начале", (s) => L[s].vehiclesInitial)
+    + row("Потеряно техники/средств", (s) => L[s].vehiclesLost)
+    + row("Выбыло отрядов", (s) => L[s].unitsDestroyed.length)
+    + row("Небоеспособны", (s) => L[s].unitsIncapable.length)
+    + "</table></div>"
+    + '<div class="panel scroll"><h2>Эффективность огня</h2><table><tr><th></th><th>РФ</th><th>ЗСУ</th></tr>'
+    + row("Выстрелов", (s) => F[s].shots)
+    + row("Попаданий", (s) => F[s].hits)
+    + row("Из них с поражением", (s) => F[s].effectiveHits)
+    + row("Промахов", (s) => F[s].misses)
+    + row("Доля попаданий", (s) => pc(F[s].hitRate))
+    + row("Средняя P попадания", (s) => pc(F[s].avgPHit))
+    + row("Подавлений нанесено", (s) => F[s].suppressionsInflicted)
+    + row("Потерь л/с нанесено", (s) => F[s].personnelInflicted)
+    + row("Техники противника поражено", (s) => F[s].vehiclesInflicted)
+    + row("Огонь не открыт (раз)", (s) => F[s].fireSkipped)
+    + "</table></div>"
+    + '<div class="panel scroll"><h2>Расход снабжения</h2><table><tr><th></th><th>РФ</th><th>ЗСУ</th></tr>'
+    + row("БК израсходовано (ед.)", (s) => P[s].ammoSpentTotal + " (" + P[s].ammoSpentPct + "%)")
+    + row("Топливо, л", (s) => P[s].fuelSpentL + " (" + P[s].fuelSpentPct + "%)")
+    + row("Вода, л", (s) => P[s].waterSpentL)
+    + row("Продовольствие, кг", (s) => P[s].foodSpentKg)
+    + '</table><div class="small">Проценты БК считаются по единицам боеприпасов всех видов вместе.</div></div>'
+    + '<div class="panel scroll"><h2>Состояние бойцов (5 шкал, 0–100)</h2><table><tr><th>Шкала</th><th>РФ нач.</th><th>РФ кон.</th><th>РФ Δ</th><th>ЗСУ нач.</th><th>ЗСУ кон.</th><th>ЗСУ Δ</th></tr>'
+    + a.condition.scales.map((k) => "<tr><td>" + esc(CONDITION_SCALE_RU[k] || k) + "</td><td>" + C.rf.initial[k] + "</td><td>" + C.rf.final[k] + "</td><td>" + delta(C.rf.delta[k]) + "</td><td>" + C.zsu.initial[k] + "</td><td>" + C.zsu.final[k] + "</td><td>" + delta(C.zsu.delta[k]) + "</td></tr>").join("")
+    + "<tr><td>мораль</td><td>" + (C.rf.moraleInitial ?? "—") + "</td><td>" + (C.rf.moraleFinal ?? "—") + "</td><td>" + delta(C.rf.moraleDelta) + "</td><td>" + (C.zsu.moraleInitial ?? "—") + "</td><td>" + (C.zsu.moraleFinal ?? "—") + "</td><td>" + delta(C.zsu.moraleDelta) + "</td></tr>"
+    + "</table></div></div>";
+  h += '<div class="panel scroll"><h2>По подразделениям</h2><table><tr><th>Отряд</th><th>Сторона</th><th>Л/с нач.</th><th>Л/с кон.</th><th>Потери</th><th>Техника −</th><th>Усталость</th><th>Сон</th><th>Холод</th><th>Обезвож.</th><th>Голод</th><th>Мораль</th><th>БК −</th><th>Опыт</th></tr>'
+    + a.losses.byUnit.map((u) => "<tr><td>" + esc(u.name) + (u.parts.length ? ' <span class="small">(+' + u.parts.length + " подгр.)</span>" : "") + (u.alive ? "" : ' <span class="small">выбыл</span>') + "</td><td>" + esc(sideRu(u.side)) + "</td><td>" + u.personnelInitial + "</td><td>" + u.personnelCurrent + "</td><td>" + u.personnelLost + " (" + u.casualtiesPct + "%)</td><td>" + u.vehiclesLostTotal + "</td>" + a.condition.scales.map((k) => "<td>" + u.condition.final[k] + "</td>").join("") + "<td>" + (u.morale.final ?? "—") + "</td><td>" + u.supply.ammoSpentTotal + "</td><td>" + u.xp + "</td></tr>").join("") + "</table></div>";
+  h += '<div class="panel scroll"><h2>Огонь по отрядам</h2><table><tr><th>Отряд</th><th>Сторона</th><th>Выстрелов</th><th>Попаданий</th><th>С поражением</th><th>Промахов</th><th>Доля попаданий</th></tr>'
+    + a.fire.byUnit.map((u) => "<tr><td>" + esc(u.name) + "</td><td>" + esc(sideRu(u.side)) + "</td><td>" + u.shots + "</td><td>" + u.hits + "</td><td>" + u.effectiveHits + "</td><td>" + u.misses + "</td><td>" + pc(u.hitRate) + "</td></tr>").join("") + "</table></div>";
+  h += '<div class="panel"><h2>Переломные события</h2>' + (a.turningPoints.map((t) => '<div class="card critical"><div class="head"><span class="meta">ход ' + esc(t.turn) + '</span><span class="title">' + esc(t.title) + '</span><span class="tag">вес ' + esc(t.score) + "</span></div><div class=\"summary\">" + esc(t.summary) + '</div><div class="why" style="display:block"><b>Почему:</b> ' + esc(t.why) + "</div></div>").join("") || '<div class="small">Переломных событий нет.</div>') + "</div>";
+  $("tab-aar").innerHTML = h;
+
+  const co = a.carryOver;
+  $("outcomeJson").textContent = JSON.stringify(co.outcome, null, 2);
+  $("unitsJson").textContent = JSON.stringify(co.units, null, 2);
+  if (co.projectedCampaignCarryOver) {
+    const keys = Object.keys(co.projectedCampaignCarryOver);
+    $("projBox").innerHTML = "<table><tr><th>Поле</th><th>До боя</th><th>После доклада</th></tr>" + keys.map((k) => "<tr><td>" + esc(k) + "</td><td>" + esc(co.campaignBefore ? co.campaignBefore[k] : "—") + "</td><td>" + esc(co.projectedCampaignCarryOver[k]) + "</td></tr>").join("") + '</table><div class="small">Прогноз повторяет формулы applyReportAndOutcome; само состояние кампании не изменяется.</div>';
+  } else {
+    $("projBox").innerHTML = '<div class="small">В контексте MDMP нет carryOver кампании — прогноз не построен.</div>';
+  }
+}
+
+async function copyText(txt) {
+  try { await navigator.clipboard.writeText(txt); $("copyMsg").textContent = "Скопировано"; }
+  catch (_) {
+    const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); $("copyMsg").textContent = "Скопировано"; } catch (e) { $("copyMsg").textContent = "Не удалось скопировать — выделите текст вручную"; }
+    ta.remove();
+  }
+}
+
+function renderAll() {
+  fillFilters();
+  renderLog();
+  renderAar();
+}
+
+async function main() {
+  setupTabs();
+  await loadWeapons();
+  try {
+    DATA = await loadSample();
+    $("srcNote").textContent = DATA.note || "Тестовый бой";
+    renderAll();
+  } catch (e) {
+    $("srcNote").innerHTML = '<span class="err">Не удалось загрузить пример: ' + esc(e.message) + ". Откройте страницу через локальный сервер из корня репозитория.</span>";
+  }
+  $("copyOutcome").onclick = () => copyText($("outcomeJson").textContent);
+  $("copyAll").onclick = () => copyText(JSON.stringify(window.__aar ? window.__aar.carryOver : {}, null, 2));
+  $("fileIn").onchange = async (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    try {
+      DATA = normalizeInput(JSON.parse(await f.text()));
+      $("srcNote").textContent = "Загружен файл: " + f.name;
+      renderAll();
+    } catch (e) {
+      $("srcNote").innerHTML = '<span class="err">' + esc(e.message) + "</span>";
+    }
+  };
+}
+main();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block;image-rendering:pixelated}</style></head>
+<body><canvas id="c"></canvas>
+<script src="../js/tiles.js"><\/script>
+<script>
+(async function(){
+  const q = new URLSearchParams(location.search);
+  const [terrain, map] = await Promise.all([fetch("../data/terrain.json").then(r=>r.json()), fetch("../data/map.json").then(r=>r.json())]);
+  HostomelTiles.expandMap(map);
+  const TS = 32;
+  const c = document.getElementById("c");
+  const x0 = +(q.get("x")||0), y0 = +(q.get("y")||0);
+  const w = +(q.get("w")||map.width), h = +(q.get("h")||map.height);
+  const scale = +(q.get("scale")||1);
+  const full = document.createElement("canvas"); full.width = map.width*TS; full.height = map.height*TS;
+  HostomelTiles.drawMap(full.getContext("2d"), map, terrain, {labels: q.get("labels")==="1", grid: q.get("grid")==="1"});
+  c.width = Math.round(w*TS*scale); c.height = Math.round(h*TS*scale);
+  const ctx = c.getContext("2d"); ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(full, x0*TS, y0*TS, w*TS, h*TS, 0, 0, c.width, c.height);
+  document.title = "done"; document.body.setAttribute("data-size", c.width+"x"+c.height);
+})();
+<\/script></body></html>
