@@ -50,6 +50,90 @@ export function normalizeOrder(o) {
  * data — объекты JSON: { map, terrain, rules, cells?, units? | (unitTypes + scenario), weather?, weapons? }
  * opts — { seed = 1, mode = "hotseat" | "rf" | "zsu", ground?, contactRadiusCells?, movement?, fogOfWar? }
  */
+
+// ---------- победа: контроль зоны ВПП боеспособными отрядами (шаг 1) ----------
+/** Техника, которая считается боевой машиной отряда (есть в строю, present > 0). */
+export const COMBAT_VEHICLE_IDS = ["bmd", "bmp", "btr", "brm"];
+/** Состояния морали, в которых отряд может удерживать полосу. В движке: steady / suppressed / withdrawing / incapable. */
+const RUNWAY_CAPABLE_STATES = ["steady", "shaken"];
+
+export const DEFAULT_RUNWAY_CONTROL_RULES = {
+  minUnits: 2,
+  holdTurnsRequired: 3,
+  maxSuppression: 80,
+  minPersonnel: 3,
+};
+
+function runwayRuleOf(victory) {
+  const r = (victory && victory.runwayControl) || {};
+  const num = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);
+  return {
+    minUnits: num(r.minUnits, num(r.minAttackerUnitsOnRunway, DEFAULT_RUNWAY_CONTROL_RULES.minUnits)),
+    holdTurnsRequired: num(r.holdTurnsRequired, DEFAULT_RUNWAY_CONTROL_RULES.holdTurnsRequired),
+    maxSuppression: num(r.maxSuppression, DEFAULT_RUNWAY_CONTROL_RULES.maxSuppression),
+    minPersonnel: num(r.minPersonnel, DEFAULT_RUNWAY_CONTROL_RULES.minPersonnel),
+  };
+}
+
+function livePersonnelOf(u) {
+  if (typeof u.personnel === "number") return u.personnel;
+  if (typeof u.men === "number") return u.men;
+  const p = u.composition && u.composition.personnel;
+  if (p && typeof p.current === "number") return p.current;
+  if (p && typeof p.authorized === "number") return p.authorized;
+  if (typeof u.health === "number") return u.health;
+  return 0;
+}
+
+/** Есть ли у отряда хотя бы одна живая боевая машина (bmd/bmp/btr/brm, present > 0). */
+export function hasAliveCombatVehicle(u) {
+  const eq = u && u.composition && Array.isArray(u.composition.equipment) ? u.composition.equipment : [];
+  return eq.some((e) => e && COMBAT_VEHICLE_IDS.includes(e.id) && typeof e.present === "number" && e.present > 0);
+}
+
+/**
+ * Боеспособный отряд для контроля ВПП: жив, состояние steady (или shaken), подавление < maxSuppression (80),
+ * не менее minPersonnel (3) живых бойцов или хотя бы одна живая боевая машина.
+ */
+export function isUnitCombatCapable(u, cfg = {}) {
+  if (!u) return false;
+  if (u.alive === false || u.status === "destroyed") return false;
+  const state = u.moraleState || "steady";
+  if (!RUNWAY_CAPABLE_STATES.includes(state)) return false;
+  const maxSup = cfg && typeof cfg.maxSuppression === "number" ? cfg.maxSuppression : DEFAULT_RUNWAY_CONTROL_RULES.maxSuppression;
+  const sup = typeof u.suppression === "number" ? u.suppression : 0;
+  if (!(sup < maxSup)) return false;
+  const minP = cfg && typeof cfg.minPersonnel === "number" ? cfg.minPersonnel : DEFAULT_RUNWAY_CONTROL_RULES.minPersonnel;
+  return livePersonnelOf(u) >= minP || hasAliveCombatVehicle(u);
+}
+
+/**
+ * Владелец контроля зоны ВПП по числу боеспособных отрядов.
+ * РФ: rf >= min и (zsu < min или rf >= 2*zsu). ЗСУ: zsu >= min и (rf < min или zsu > rf). Иначе contested.
+ * Можно передать числа (rfCapable, zsuCapable, cfg) или объект { rfCapable, zsuCapable }.
+ */
+export function evaluateRunwayControl(rfCapable, zsuCapable, cfg = {}) {
+  if (rfCapable && typeof rfCapable === "object") {
+    cfg = zsuCapable || {};
+    zsuCapable = rfCapable.zsuCapable || 0;
+    rfCapable = rfCapable.rfCapable || 0;
+  }
+  rfCapable = rfCapable || 0;
+  zsuCapable = zsuCapable || 0;
+  const minUnits = cfg && typeof cfg.minUnits === "number" ? cfg.minUnits
+    : (cfg && typeof cfg.minAttackerUnitsOnRunway === "number" ? cfg.minAttackerUnitsOnRunway : DEFAULT_RUNWAY_CONTROL_RULES.minUnits);
+  if (rfCapable >= minUnits && (zsuCapable < minUnits || rfCapable >= zsuCapable * 2)) return "rf";
+  if (zsuCapable >= minUnits && (rfCapable < minUnits || zsuCapable > rfCapable)) return "zsu";
+  return "contested";
+}
+
+function freshRunwayControl(rule) {
+  return {
+    holder: "contested", streak: 0, rfHoldTurns: 0, zsuHoldTurns: 0,
+    rfCapable: 0, zsuCapable: 0, holdTurnsRequired: rule.holdTurnsRequired, lastEvaluatedTurn: null,
+  };
+}
+
 export function createGame(data, opts = {}) {
   const nd = normalizeData(data);
   if (opts.ground) nd.ground = opts.ground;
@@ -98,6 +182,7 @@ export function createGame(data, opts = {}) {
     turns: [],
     seq: 0,
     contacts: { rf: {}, zsu: {} },
+    runwayControl: null,
   };
 
   const maxTurns = nd.turns || nd.rules.turns || 8;
@@ -181,6 +266,7 @@ export function createGame(data, opts = {}) {
     S.planningSide = S.humanSides[0];
     S.handoverNext = null;
     S.contacts = { rf: {}, zsu: {} };
+    S.runwayControl = freshRunwayControl(runwayControlRule());
     initFireSupport(S, {
       rules: (data && data.jfsRules) || DEFAULT_JFS_RULES,
       quota: opts.jfsQuota,
@@ -1189,32 +1275,88 @@ export function createGame(data, opts = {}) {
     }
   }
 
-  function checkVictory() {
-    const atk = sideUnits("rf"), def = sideUnits("zsu");
-    if (atk.length === 0) return { winner: "zsu", code: "landingForceDestroyed", reason: "Десант выбыл из боя." };
-    if (S.turn < maxTurns) return null;
-    const rw = runwayCells();
-    const rwSet = new Set(rw.map(([x, y]) => M.key(x, y)));
-    const onRunwayAtk = atk.filter((u) => rwSet.has(M.key(u.x, u.y))).length;
-    const defOnRunway = def.some((u) => rwSet.has(M.key(u.x, u.y)));
-    const defAdjacent = def.some((u) => {
-      for (const [nx, ny] of hexNeighbors(u.x, u.y)) {
-        if (M.inBounds(nx, ny) && rwSet.has(M.key(nx, ny))) return true;
-      }
-      return false;
-    });
-    const rule = (nd.rules.victory && nd.rules.victory.runwayControl) || {};
-    const minAtk = rule.minAttackerUnitsOnRunway || 2;
-    const held = onRunwayAtk >= minAtk && !defOnRunway && !defAdjacent;
+  function runwayControlRule() {
+    const scenV = data && data.scenario && data.scenario.victory;
+    if (scenV && scenV.runwayControl) return runwayRuleOf(scenV);
+    return runwayRuleOf((nd.rules && nd.rules.victory) || null);
+  }
+
+  function isOnRunway(u, rwSet) { return rwSet.has(M.key(u.x, u.y)); }
+  function isOnOrAdjacentToRunway(u, rwSet) {
+    if (rwSet.has(M.key(u.x, u.y))) return true;
+    for (const [nx, ny] of hexNeighbors(u.x, u.y)) {
+      if (M.inBounds(nx, ny) && rwSet.has(M.key(nx, ny))) return true;
+    }
+    return false;
+  }
+
+  /** Обновить S.runwayControl по итогам разрешённого хода (один раз за ход). */
+  function updateRunwayControl(turn) {
+    const rule = runwayControlRule();
+    if (!S.runwayControl) S.runwayControl = freshRunwayControl(rule);
+    const rc = S.runwayControl;
+    rc.holdTurnsRequired = rule.holdTurnsRequired;
+    if (rc.lastEvaluatedTurn === turn) return rc;
+    const rwSet = new Set(runwayCells().map(([x, y]) => M.key(x, y)));
+    const rfCapable = sideUnits("rf").filter((u) => isOnRunway(u, rwSet) && isUnitCombatCapable(u, rule)).length;
+    const zsuCapable = sideUnits("zsu").filter((u) => isOnOrAdjacentToRunway(u, rwSet) && isUnitCombatCapable(u, rule)).length;
+    const holder = evaluateRunwayControl(rfCapable, zsuCapable, rule);
+    rc.rfCapable = rfCapable;
+    rc.zsuCapable = zsuCapable;
+    if (holder === "contested") {
+      rc.holder = "contested";
+      rc.streak = 0;
+    } else {
+      rc.streak = rc.holder === holder ? rc.streak + 1 : 1;
+      rc.holder = holder;
+      if (holder === "rf") rc.rfHoldTurns++;
+      else rc.zsuHoldTurns++;
+    }
+    rc.lastEvaluatedTurn = turn;
+    return rc;
+  }
+
+  function runwayDetails(rc) {
     return {
-      winner: held ? "rf" : "zsu",
-      reason: held
-        ? "Атакующие удерживают полосу: на полосе " + onRunwayAtk + " отр. РФ, обороны на полосе и рядом нет."
-        : "Полоса не удержана: на полосе " + onRunwayAtk + " отр. РФ" + (defOnRunway ? ", на полосе есть оборона" : "") + (defAdjacent ? ", оборона рядом с полосой" : "") + ".",
-      details: { attackersOnRunway: onRunwayAtk, defenderOnRunway: defOnRunway, defenderAdjacent: defAdjacent },
+      holder: rc.holder, streak: rc.streak, rfHoldTurns: rc.rfHoldTurns, zsuHoldTurns: rc.zsuHoldTurns,
+      rfCapable: rc.rfCapable, zsuCapable: rc.zsuCapable, holdTurnsRequired: rc.holdTurnsRequired,
+      runwayControl: clone(rc),
     };
   }
 
+  function checkVictory() {
+    const atk = sideUnits("rf");
+    // Счётчики контроля обновляются только по итогам разрешённого хода (resolveTurn ставит фазу execute).
+    const rc = S.phase === "execute" ? updateRunwayControl(S.turn)
+      : (S.runwayControl || freshRunwayControl(runwayControlRule()));
+    if (atk.length === 0) {
+      return { winner: "zsu", code: "landingForceDestroyed", reason: "Десант выбыл из боя.", details: runwayDetails(rc) };
+    }
+    if (rc.holder === "zsu" && rc.streak >= rc.holdTurnsRequired) {
+      return {
+        winner: "zsu", code: "runwayHeldByDefense",
+        reason: "Оборона удерживает зону ВПП " + rc.streak + " хода подряд (нужно " + rc.holdTurnsRequired + "): боеспособных отрядов ЗСУ в зоне — " + rc.zsuCapable + ", РФ на ВПП — " + rc.rfCapable + ".",
+        details: runwayDetails(rc),
+      };
+    }
+    if (S.turn < maxTurns) return null;
+    const n = S.turn;
+    const counts = "боеспособных отрядов РФ на ВПП — " + rc.rfCapable + ", ЗСУ в зоне ВПП — " + rc.zsuCapable;
+    if (rc.holder === "rf") {
+      return { winner: "rf", code: "runwayControlledByAttacker", reason: "К концу " + n + "-го хода полосу контролирует РФ (" + counts + ").", details: runwayDetails(rc) };
+    }
+    if (rc.holder === "zsu") {
+      return { winner: "zsu", code: "runwayControlledByDefense", reason: "К концу " + n + "-го хода полосу контролирует оборона (" + counts + ").", details: runwayDetails(rc) };
+    }
+    const tie = "К концу " + n + "-го хода зона ВПП спорная (" + counts + "); ходов контроля: РФ — " + rc.rfHoldTurns + ", ЗСУ — " + rc.zsuHoldTurns;
+    if (rc.rfHoldTurns > rc.zsuHoldTurns) {
+      return { winner: "rf", code: "contestedRunwayByHoldTurns", reason: tie + ". Побеждает РФ.", details: runwayDetails(rc) };
+    }
+    if (rc.zsuHoldTurns > rc.rfHoldTurns) {
+      return { winner: "zsu", code: "contestedRunwayByHoldTurns", reason: tie + ". Побеждает оборона.", details: runwayDetails(rc) };
+    }
+    return { winner: "draw", code: "contestedRunwayDraw", reason: tie + ". Ничья.", details: runwayDetails(rc) };
+  }
 
   function resolveLogisticsAndCondition(turn, events, mvres, ordersSnapshot) {
     const cond = conditionsForTurn(turn);
@@ -1890,6 +2032,7 @@ export function createGame(data, opts = {}) {
       seed, rngState: rng.getState(), ground: nd.ground,
       lastSteps: S.lastSteps || [], lastHalted: S.lastHalted || [],
       contacts: S.contacts,
+      runwayControl: S.runwayControl || null,
       log: S.log,
     });
   }

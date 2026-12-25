@@ -1,5 +1,5 @@
 // Точка входа движка.
-export { createGame, normalizeOrder, previewFire } from "./game.js";
+export { createGame, normalizeOrder, previewFire, isUnitCombatCapable, evaluateRunwayControl, hasAliveCombatVehicle } from "./game.js";
 export { normalizeData, mergeComposition, DEFAULT_SPEEDS, DEFAULT_MOVEMENT } from "./data.js";
 export { createRng } from "./rng.js";
 export {

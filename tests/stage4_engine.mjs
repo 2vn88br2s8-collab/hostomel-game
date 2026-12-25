@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import {
-  createGame, buildWeaponsIndex, calcCarryLoad, conditionPenalties,
+  createGame, buildWeaponsIndex, calcCarryLoad, conditionPenalties, isUnitCombatCapable, evaluateRunwayControl,
   calcFeelsLikeC, applyCarryOver, hexNeighbors,
 } from "../engine/index.js";
 
@@ -206,6 +206,131 @@ function makeGame(unitOverrides = {}, opts = {}) {
   // Объединение обратно
   const mg = g.mergeUnits({ unitIds: parts.map((p) => p.id) });
   check("6.6 mergeUnits восстанавливает исходный отряд rf_dsh1 с 22 бойцами и суммарным БК", mg.ok && mg.unit.id === "rf_dsh1" && mg.unit.composition.personnel.current === 22 && mg.unit.supply.ammo.ak74 === orig.supply.ammo.ak74, mg);
+}
+
+
+// ================= Шаг 1: контроль зоны ВПП боеспособными отрядами =================
+{
+  const RW = [63, 8], RW2 = [64, 9];
+  const ADJ1 = [64, 8], ADJ2 = [63, 7];
+  const RW3 = [65, 9], RW4 = [64, 10];
+  const FAR = { rf_hq: [5, 110], rf_bmd: [35, 115], rf_pzrk: [5, 90], rf_ptrk: [25, 115],
+    zsu_hq: [150, 110], zsu_ptrk: [140, 110], zsu_pzrk: [150, 90], zsu_mortar: [130, 115], zsu_recon: [120, 115] };
+  function mkV(pos) {
+    const sc = JSON.parse(JSON.stringify(DATA.scenario));
+    const all = Object.assign({}, FAR, pos);
+    for (const u of sc.units) if (all[u.id]) { u.x = all[u.id][0]; u.y = all[u.id][1]; }
+    const g = createGame(Object.assign({}, DATA, { scenario: sc }), { seed: 3, fogOfWar: false });
+    g.startMatch("hotseat");
+    return g;
+  }
+  const step = (g) => { const ev = g.resolveTurn(); if (g.getState().phase === "handover") g.continueHandover(); return ev; };
+  const rcOf = (g) => g.getState().runwayControl;
+  const splitToSingles = (g, id) => {
+    const u = g.getState().units.find((q) => q.id === id);
+    const n = u.composition.personnel.current;
+    const parts = [];
+    for (let i = 0; i < n; i++) parts.push({ personnel: 1 });
+    return g.splitUnit({ unitId: id, parts });
+  };
+  const mergeRoot = (g, root) => g.mergeUnits({ unitIds: g.getState().units.filter((u) => u.alive && (u.rootUnitId || u.id) === root).map((u) => u.id) });
+
+  // Экспорт и боеспособность
+  const base = { alive: true, moraleState: "steady", suppression: 0, composition: { personnel: { authorized: 8, current: 8 }, equipment: [] } };
+  check("S1 боеспособный: steady, 8 бойцов", isUnitCombatCapable(base) === true);
+  check("S1 не боеспособен: suppressed", isUnitCombatCapable(Object.assign({}, base, { moraleState: "suppressed" })) === false);
+  check("S1 не боеспособен: withdrawing / incapable", !isUnitCombatCapable(Object.assign({}, base, { moraleState: "withdrawing" })) && !isUnitCombatCapable(Object.assign({}, base, { moraleState: "incapable" })));
+  check("S1 не боеспособен: подавление 80", isUnitCombatCapable(Object.assign({}, base, { suppression: 80 })) === false);
+  check("S1 не боеспособен: 1 боец без техники", isUnitCombatCapable(Object.assign({}, base, { composition: { personnel: { authorized: 8, current: 1 }, equipment: [] } })) === false);
+  check("S1 боеспособен: 1 боец с живой БМП", isUnitCombatCapable(Object.assign({}, base, { composition: { personnel: { authorized: 8, current: 1 }, equipment: [{ id: "bmp", present: 1 }] } })) === true);
+  check("S1 не боеспособен: выбыл", isUnitCombatCapable(Object.assign({}, base, { alive: false })) === false);
+  check("S1 evaluateRunwayControl: 2 РФ и 1 ЗСУ -> rf", evaluateRunwayControl(2, 1) === "rf");
+  check("S1 evaluateRunwayControl: 1 РФ и 1 ЗСУ -> contested", evaluateRunwayControl(1, 1) === "contested");
+  check("S1 evaluateRunwayControl: 2 РФ и 2 ЗСУ -> contested", evaluateRunwayControl(2, 2) === "contested");
+  check("S1 evaluateRunwayControl: 4 РФ и 2 ЗСУ -> rf (перевес 2x)", evaluateRunwayControl(4, 2) === "rf");
+  check("S1 evaluateRunwayControl: 3 РФ и 2 ЗСУ -> contested", evaluateRunwayControl(3, 2) === "contested");
+  check("S1 evaluateRunwayControl: 2 РФ и 3 ЗСУ -> zsu", evaluateRunwayControl(2, 3) === "zsu");
+  check("S1 evaluateRunwayControl: 0 РФ и 2 ЗСУ -> zsu", evaluateRunwayControl(0, 2) === "zsu");
+
+  // 1. Один отряд ЗСУ рядом с полосой не ломает победу РФ
+  {
+    const g = mkV({ rf_dsh1: RW, rf_dsh2: RW2, zsu_inf: ADJ1, zsu_hq: [150, 110] });
+    for (let i = 0; i < 40 && g.getState().phase !== "end"; i++) step(g);
+    const st = g.getState();
+    check("S1.1 один отряд ЗСУ рядом с ВПП: к 33-му ходу победа РФ", st.phase === "end" && st.result && st.result.winner === "rf", { result: st.result, rc: st.runwayControl });
+    check("S1.1 учтён 1 боеспособный отряд ЗСУ в зоне", st.runwayControl && st.runwayControl.zsuCapable === 1, st.runwayControl);
+  }
+
+  // 2. Два боеспособных отряда ЗСУ удерживают зону 3 хода подряд -> досрочная победа ЗСУ
+  {
+    const g = mkV({ rf_dsh1: [5, 100], rf_dsh2: [15, 110], zsu_inf: ADJ1, zsu_hq: ADJ2 });
+    step(g); const r1 = rcOf(g);
+    step(g); const r2 = rcOf(g);
+    const before = g.checkVictory();
+    step(g);
+    const st = g.getState();
+    check("S1.2 серия ЗСУ 1 и 2 после 1-го и 2-го хода, победы ещё нет", r1.holder === "zsu" && r1.streak === 1 && r2.streak === 2 && before === null, { r1, r2, before });
+    check("S1.2 3 хода подряд контроля ЗСУ: досрочная победа ЗСУ на 3-м ходу", st.phase === "end" && st.result && st.result.winner === "zsu" && st.result.code === "runwayHeldByDefense" && st.turn === 3, { turn: st.turn, result: st.result, rc: st.runwayControl });
+  }
+
+  // 3а. Спорная зона: ничья при равных ходах контроля
+  {
+    const g = mkV({ rf_dsh1: RW, rf_dsh2: RW2, zsu_inf: RW3, zsu_hq: RW4 });
+    for (let i = 0; i < 40 && g.getState().phase !== "end"; i++) step(g);
+    const st = g.getState();
+    check("S1.3 спорная зона весь бой: ничья на 33-м ходу", st.phase === "end" && st.result && st.result.winner === "draw" && st.runwayControl.holder === "contested", { result: st.result, rc: st.runwayControl });
+  }
+
+  // 3б. Спорная зона сбрасывает серию; больше ходов контроля у ЗСУ
+  {
+    const g = mkV({ rf_dsh1: RW, rf_dsh2: RW2, zsu_inf: ADJ1, zsu_hq: ADJ2 });
+    const s1 = splitToSingles(g, "rf_dsh1"), s2 = splitToSingles(g, "rf_dsh2");
+    step(g); const a = rcOf(g);
+    step(g); const b = rcOf(g);
+    const m1 = mergeRoot(g, "rf_dsh1"), m2 = mergeRoot(g, "rf_dsh2");
+    step(g); const c = rcOf(g);
+    for (let i = 0; i < 40 && g.getState().phase !== "end"; i++) step(g);
+    const st = g.getState();
+    check("S1.3 подготовка: деление и объединение отрядов РФ", s1.ok && s2.ok && m1.ok && m2.ok, { s1: s1.reason, s2: s2.reason, m1: m1.reason, m2: m2.reason });
+    check("S1.3 одиночные бойцы РФ не держат полосу: ЗСУ контролирует 2 хода", a.holder === "zsu" && a.streak === 1 && b.streak === 2 && a.rfCapable === 0, { a, b });
+    check("S1.3 спорная зона сбрасывает серию ЗСУ", c.holder === "contested" && c.streak === 0 && c.zsuHoldTurns === 2, c);
+    check("S1.3 спорная на 33-м ходу, ЗСУ контролировали больше ходов: победа ЗСУ", st.phase === "end" && st.result && st.result.winner === "zsu" && st.result.code === "contestedRunwayByHoldTurns" && st.turn === 33, { turn: st.turn, result: st.result, rc: st.runwayControl });
+  }
+
+  // 3в. Спорная зона, больше ходов контроля у РФ
+  {
+    const g = mkV({ rf_dsh1: RW, rf_dsh2: RW2, zsu_inf: ADJ1, zsu_hq: ADJ2 });
+    const s1 = splitToSingles(g, "zsu_inf"), s2 = splitToSingles(g, "zsu_hq");
+    step(g); step(g); step(g);
+    const a = rcOf(g);
+    const m1 = mergeRoot(g, "zsu_inf"), m2 = mergeRoot(g, "zsu_hq");
+    for (let i = 0; i < 40 && g.getState().phase !== "end"; i++) step(g);
+    const st = g.getState();
+    check("S1.3 подготовка: деление и объединение отрядов ЗСУ", s1.ok && s2.ok && m1.ok && m2.ok, { s1: s1.reason, s2: s2.reason, m1: m1.reason, m2: m2.reason });
+    check("S1.3 одиночные бойцы ЗСУ рядом с полосой: РФ контролирует", a.holder === "rf" && a.rfHoldTurns === 3 && a.zsuCapable === 0, a);
+    check("S1.3 спорная на 33-м ходу, РФ контролировала больше ходов: победа РФ", st.phase === "end" && st.result && st.result.winner === "rf" && st.result.code === "contestedRunwayByHoldTurns" && st.runwayControl.holder === "contested", { turn: st.turn, result: st.result, rc: st.runwayControl });
+  }
+
+  // 4. Сохранение / загрузка сохраняет runwayControl; повторный checkVictory не удваивает счётчики
+  {
+    const g = mkV({ rf_dsh1: [5, 100], rf_dsh2: [15, 110], zsu_inf: ADJ1, zsu_hq: ADJ2 });
+    step(g);
+    const before = rcOf(g);
+    const again = g.checkVictory();
+    const afterCall = rcOf(g);
+    const sv = g.save();
+    const g2 = mkV({ rf_dsh1: [5, 100], rf_dsh2: [15, 110], zsu_inf: ADJ1, zsu_hq: ADJ2 });
+    const lr = g2.load(JSON.parse(JSON.stringify(sv)));
+    const loaded = rcOf(g2);
+    check("S1.4 checkVictory в фазе планирования не меняет runwayControl", JSON.stringify(before) === JSON.stringify(afterCall) && again === null, { before, afterCall, again });
+    check("S1.4 снимок сохранения содержит runwayControl", sv.state && sv.state.runwayControl && sv.state.runwayControl.holder === "zsu" && sv.state.runwayControl.streak === 1, sv.state && sv.state.runwayControl);
+    check("S1.4 загрузка сохраняет runwayControl", lr && lr.ok && JSON.stringify(loaded) === JSON.stringify(before), { lr, before, loaded });
+    const g3 = mkV({ rf_dsh1: [5, 100], rf_dsh2: [15, 110], zsu_inf: ADJ1, zsu_hq: ADJ2 });
+    const old = JSON.parse(JSON.stringify(sv));
+    delete old.state.runwayControl;
+    const lr3 = g3.load(old);
+    check("S1.4 старое сохранение без runwayControl загружается", lr3 && lr3.ok && rcOf(g3) && rcOf(g3).streak === 1, { lr3, rc: rcOf(g3) });
+  }
 }
 
 console.log(`Stage 4 engine: ${pass}/${pass + fail} passed`);
