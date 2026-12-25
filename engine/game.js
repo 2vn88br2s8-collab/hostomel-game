@@ -14,7 +14,7 @@ import {
 } from "./fire_support.js";
 import {
   buildWeaponsIndex, isWeaponAvailable, hasSupportWeapon, coverByCell,
-  computeFireBreakdown, selectWeaponForFire,
+  computeFireBreakdown, selectWeaponForFire, getTargetComponents,
 } from "./combat.js";
 import {
   initUnitSupply, calcCarryLoad, hasAmmoForWeapon, spendAmmoForFire,
@@ -912,6 +912,33 @@ export function createGame(data, opts = {}) {
     return best;
   }
 
+  /**
+   * Положение цели для каналов «пехота»/«техника».
+   * В фазе выполнения — фактический марш этого хода (после движения).
+   * В предпросмотре — план цели: приказ move без mode или с mode march,
+   * если весь путь целиком идёт в режиме march (по дороге, вне контакта).
+   */
+  function targetPostureContext(targetUnit) {
+    if (!targetUnit) return null;
+    if (S.phase === "execute") return { onMarch: targetUnit.marchingThisTurn === true };
+    const ord = S.orders[targetUnit.side] && S.orders[targetUnit.side][targetUnit.id];
+    if (!ord || ord.type !== "move" || !Array.isArray(ord.path) || !ord.path.length) return { onMarch: false };
+    if (ord.mode && ord.mode !== "march") return { onMarch: false };
+    try {
+      const contact = enemyPositions(targetUnit.side);
+      let x = targetUnit.x, y = targetUnit.y;
+      for (const pt of ord.path) {
+        const tx = pt[0] !== undefined ? pt[0] : pt.x, ty = pt[1] !== undefined ? pt[1] : pt.y;
+        const sc = M.stepCost(targetUnit, x, y, tx, ty, "move", ord.mode, contact);
+        if (!sc || !sc.info || sc.info.regime !== "march") return { onMarch: false };
+        x = tx; y = ty;
+      }
+      return { onMarch: true };
+    } catch (e) {
+      return { onMarch: false };
+    }
+  }
+
   function evaluateFire(shooter, targetSpec, weaponId, turn, opts = {}) {
     if (!WI.hitModel || !WI.coverMatrix || !combatRules) return null;
     const side = opts.side || shooter.side;
@@ -962,7 +989,8 @@ export function createGame(data, opts = {}) {
       weaponId: weaponId || null,
       evaluate: (uw) => computeFireBreakdown({
         shooter, target: targetUnit, targetPos, targetCell,
-        unitWeapon: uw, weaponsIdx: WI, combatRules, moraleRules,
+        unitWeapon: uw, weaponsIdx: WI, combatRules, moraleRules, rules: nd.rules,
+        targetContext: targetPostureContext(targetUnit),
         metersPerTile: nd.metersPerTile, losBlocked, detectionP,
         isLostMarker, isPrep, shooterMoved, targetMoved,
         shooterState, targetState,
@@ -1067,9 +1095,9 @@ export function createGame(data, opts = {}) {
     }
 
     // Одновременное выполнение огня (порядок бросков — по id стрелка)
-    const pending = new Map(); // targetId -> { shots: [], personnelLost, vehiclesLost: { eqId: count } }
+    const pending = new Map(); // targetId -> { shots: [], personnelLost, infantryLost, vehiclesLost: { eqId: count } }
     const ensurePending = (id) => {
-      if (!pending.has(id)) pending.set(id, { shots: [], personnelLost: 0, vehiclesLost: {} });
+      if (!pending.has(id)) pending.set(id, { shots: [], personnelLost: 0, infantryLost: 0, vehiclesLost: {} });
       return pending.get(id);
     };
     const lossesCfg = combatRules.losses || {};
@@ -1105,6 +1133,8 @@ export function createGame(data, opts = {}) {
         breakdown: {
           distanceM: bd.distanceM, cover: bd.cover, pBase: bd.pBase,
           modifiers: bd.modifiers, pPenetrate: bd.pPenetrate,
+          targetChannel: bd.targetChannel || (bd.isArmor ? "vehicle" : "infantry"),
+          targetPosture: bd.targetPosture || null,
         },
       }, fireVis));
 
@@ -1121,11 +1151,14 @@ export function createGame(data, opts = {}) {
         events.push(logEvent(turn, 0, "hit", shooter, {
           shooter: shooter.id, target: targetUnit.id, weapon: bd.weaponId,
           effect: penetrated, pPenetrate: bd.pPenetrate,
+          targetChannel: bd.targetChannel || (bd.isArmor ? "vehicle" : "infantry"),
+          targetPosture: bd.targetPosture || null,
         }, fireVis));
 
         if (penetrated) {
           const rec = ensurePending(targetUnit.id);
-          if (bd.isArmor && bd.equipmentId) {
+          const channel = bd.targetChannel || (bd.isArmor ? "vehicle" : "infantry");
+          if (channel === "vehicle" && bd.equipmentId) {
             const vChance = lossesCfg.vehicleKillChance !== undefined ? lossesCfg.vehicleKillChance : 0.5;
             if (rng.next() < vChance) {
               rec.vehiclesLost[bd.equipmentId] = (rec.vehiclesLost[bd.equipmentId] || 0) + 1;
@@ -1140,6 +1173,8 @@ export function createGame(data, opts = {}) {
               ? lossesCfg.personnelByAmmo[bd.ammo] : 1;
             if (pChance >= 1 || rng.next() < pChance) {
               rec.personnelLost += pCount;
+              // Канал «пехота»: потери только из спешенной пехоты, техника не уничтожается.
+              if (channel === "infantry") rec.infantryLost += pCount;
             }
           }
         }
@@ -1191,12 +1226,28 @@ export function createGame(data, opts = {}) {
       // Потери личного состава (или health, если authorized === null)
       let actualPersLost = 0;
       const p = u.composition && u.composition.personnel;
-      if (rec.personnelLost > 0) {
+      let personnelLost = rec.personnelLost;
+      // Стрелковый огонь по спешенной пехоте не достаёт экипаж внутри уцелевшей брони.
+      if (rec.infantryLost > 0) {
+        const comp = getTargetComponents(u, nd.rules, { onMarch: u.marchingThisTurn === true });
+        if (comp.vehiclesAlive > 0) {
+          const otherLost = Math.max(0, rec.personnelLost - rec.infantryLost);
+          const cur = (p && typeof p.current === "number") ? p.current
+            : (typeof u.health === "number" ? u.health : comp.personnel);
+          const afterOther = Math.max(0, cur - otherLost);
+          // На марше внутри брони все места (экипаж + десант), в бою/на стоянке — только экипаж.
+          const insideArmor = comp.onMarch ? comp.vehicleSeats : comp.crewInVehicles;
+          const dismountedLeft = Math.max(0, afterOther - insideArmor);
+          const infantryApplied = Math.min(rec.infantryLost, dismountedLeft);
+          personnelLost = otherLost + infantryApplied;
+        }
+      }
+      if (personnelLost > 0) {
         if (p && typeof p.authorized === "number" && typeof p.current === "number") {
-          actualPersLost = Math.min(p.current, rec.personnelLost);
+          actualPersLost = Math.min(p.current, personnelLost);
           p.current -= actualPersLost;
         } else if (typeof u.health === "number") {
-          actualPersLost = Math.min(u.health, rec.personnelLost);
+          actualPersLost = Math.min(u.health, personnelLost);
           u.health -= actualPersLost;
         }
       }
@@ -1701,6 +1752,11 @@ export function createGame(data, opts = {}) {
     // Шаг 0б и 1: проверка морали на движение + одновременное движение и onContact
     const mvres = resolveMovement(turn, events);
     for (const u of S.units) u.movedThisTurn = mvres.movedKind[u.id] || null;
+    // Шаг 2 (каналы цели): «на марше» — отряд двигался, и все его шаги в этом ходу в режиме march.
+    for (const u of S.units) {
+      const st = (mvres.moveStepsByUnit && mvres.moveStepsByUnit[u.id]) || [];
+      u.marchingThisTurn = st.length > 0 && st.every((d) => d && d.regime === "march");
+    }
     // Шаг 2: обнаружение по позициям после движения
     updateContacts(turn, events, { snapshots: mvres.snapshots });
     markMovementVisibility(turn, events, mvres.snapshots);
@@ -1712,7 +1768,7 @@ export function createGame(data, opts = {}) {
     resolveCasualties(turn, events);
     resolveLogisticsAndCondition(turn, events, mvres, ordersSnapshot);
 
-    for (const u of S.units) { u.movedThisTurn = null; u.observe = null; u.breakingContactThisTurn = false; }
+    for (const u of S.units) { u.movedThisTurn = null; u.marchingThisTurn = false; u.observe = null; u.breakingContactThisTurn = false; }
     const res = checkVictory();
     events.push(logEvent(turn, 0, "victoryCheck", null, { result: res ? clone(res) : null }));
     S.orders = { rf: {}, zsu: {} };
@@ -2418,7 +2474,8 @@ export function previewFire(state, data, shooterId, target, opts = {}) {
     weaponId: opts.weaponId || null,
     evaluate: (uw) => computeFireBreakdown({
       shooter, target: targetUnit, targetPos, targetCell,
-      unitWeapon: uw, weaponsIdx: WI, combatRules, moraleRules,
+      unitWeapon: uw, weaponsIdx: WI, combatRules, moraleRules, rules: nd.rules,
+      targetContext: targetPostureContext(targetUnit),
       metersPerTile: nd.metersPerTile, losBlocked,
       detectionP: opts.detectionP !== undefined ? opts.detectionP : 1,
       isLostMarker, isPrep: !!opts.isPrep,

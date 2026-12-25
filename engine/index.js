@@ -5,6 +5,7 @@ export { createRng } from "./rng.js";
 export {
   buildWeaponsIndex, calcBasePHit, resolveTargetCover, coverByCell, targetArmor,
   isWeaponAvailable, hasSupportWeapon, computeFireBreakdown, selectWeaponForFire,
+  getTargetComponents, resolveTargetChannel, weaponArmorPen,
 } from "./combat.js";
 export {
   MORALE_STATE_RU, DEFAULT_MORALE_RULES, moraleRulesOf,

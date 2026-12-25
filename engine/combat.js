@@ -86,13 +86,133 @@ export function coverByCell(cell, combatRules) {
   return cbc.default || "open";
 }
 
+
+// ---------- шаг 2: раздельные каналы цели «пехота» / «техника» ----------
+/** Боевая бронетехника, дающая цели укрытие брони (ключи combat.vehicleCover). */
+const ARMORED_VEHICLE_FALLBACK_CREW = { bmd: 2, bmp: 3, btr: 3, brm: 3 };
+
+/**
+ * Бронепробитие оружия (условный pen): > 0 — оружие может поражать бронетехнику.
+ * Признак: роль antiArmor, отдельный боеприпас против брони (ammoVsArmor, например 2А42 → ac_30_ap)
+ * или бронебойный/кумулятивный боеприпас. Стрелковое оружие (АК-74, ПКМ, СВД: ball_545) — pen = 0.
+ */
+const ARMOR_PIERCING_AMMO = new Set([
+  "heat_pg7vl", "heat_tandem", "atgm", "ac_30_ap", "tank_125_ap", "hmg_127",
+]);
+export function weaponArmorPen(unitWeapon) {
+  if (!unitWeapon) return 0;
+  if (unitWeapon.role === "antiArmor") return 1;
+  if (unitWeapon.ammoVsArmor) return 1;
+  if (unitWeapon.ammo && ARMOR_PIERCING_AMMO.has(unitWeapon.ammo)) return 1;
+  return 0;
+}
+
+function livePersonnelOfTarget(target) {
+  if (!target) return 0;
+  if (typeof target.personnel === "number") return target.personnel;
+  if (typeof target.men === "number") return target.men;
+  const p = target.composition && target.composition.personnel;
+  if (p && typeof p.current === "number") return p.current;
+  if (p && typeof p.authorized === "number") return p.authorized;
+  if (typeof target.health === "number") return target.health;
+  return 0;
+}
+
+function vehicleCrewSize(eqId, rules, combatRules) {
+  const cat = (rules && rules.logistics && rules.logistics.vehicles)
+    || (rules && rules.vehicles)
+    || null;
+  if (cat && cat[eqId] && typeof cat[eqId].crew === "number") return cat[eqId].crew;
+  if (ARMORED_VEHICLE_FALLBACK_CREW[eqId] !== undefined) return ARMORED_VEHICLE_FALLBACK_CREW[eqId];
+  const losses = combatRules && combatRules.losses;
+  if (losses && typeof losses.crewLossOnVehicleKill === "number") return losses.crewLossOnVehicleKill;
+  return 2;
+}
+
+function vehiclePassengerSeats(eqId, rules) {
+  const cat = (rules && rules.logistics && rules.logistics.vehicles)
+    || (rules && rules.vehicles)
+    || null;
+  if (cat && cat[eqId] && typeof cat[eqId].maxPassengers === "number") return cat[eqId].maxPassengers;
+  return 0;
+}
+
+/**
+ * На марше ли цель: движение в режиме march (по дороге, вне контакта) в этом ходу.
+ * ctx.onMarch, если задан, имеет приоритет; иначе target.marchingThisTurn / target.onMarch.
+ */
+export function isTargetOnMarch(target, ctx) {
+  if (ctx && typeof ctx.onMarch === "boolean") return ctx.onMarch;
+  if (ctx && typeof ctx.marching === "boolean") return ctx.marching;
+  return !!(target && (target.marchingThisTurn === true || target.onMarch === true));
+}
+
+/**
+ * Состав цели: живая бронетехника, места внутри неё и пехота вне брони.
+ * rules — полные rules (logistics.vehicles.<id>.crew / maxPassengers) или rules.combat.
+ * ctx — { onMarch } (см. isTargetOnMarch).
+ *
+ * - На марше (march, вне боя): внутри брони все, кто помещается: vehicleSeats = Σ present × (crew + maxPassengers).
+ *   dismountedPersonnel = max(0, personnel − vehicleSeats) — только пехота сверх мест.
+ * - В бою или на стоянке: пехота спешена, внутри брони только экипаж: crewInVehicles = Σ present × crew.
+ *   dismountedPersonnel = max(0, personnel − crewInVehicles).
+ * Экипаж: из каталога техники, иначе bmd 2 / bmp,btr,brm 3, иначе crewLossOnVehicleKill ?? 2 на машину.
+ */
+export function getTargetComponents(target, rules, ctx) {
+  const combatRules = rules && rules.combat ? rules.combat : rules;
+  const vc = combatRules && combatRules.vehicleCover;
+  const eq = target && target.composition && Array.isArray(target.composition.equipment) ? target.composition.equipment : [];
+  let vehiclesAlive = 0;
+  let crewInVehicles = 0;
+  let vehicleSeats = 0;
+  const vehicles = [];
+  for (const e of eq) {
+    if (!e || typeof e.present !== "number" || e.present <= 0) continue;
+    if (!vc || !vc[e.id] || typeof vc[e.id] !== "object") continue;
+    const crewEach = vehicleCrewSize(e.id, rules, combatRules);
+    const paxEach = vehiclePassengerSeats(e.id, rules);
+    vehiclesAlive += e.present;
+    crewInVehicles += e.present * crewEach;
+    vehicleSeats += e.present * (crewEach + paxEach);
+    vehicles.push({ id: e.id, present: e.present, crewEach, passengerEach: paxEach });
+  }
+  const personnel = livePersonnelOfTarget(target);
+  const onMarch = isTargetOnMarch(target, ctx);
+  const insideArmor = onMarch ? vehicleSeats : crewInVehicles;
+  const dismountedPersonnel = vehiclesAlive > 0
+    ? Math.max(0, personnel - insideArmor)
+    : personnel;
+  return {
+    vehiclesAlive, crewInVehicles, vehicleSeats, personnel, dismountedPersonnel,
+    onMarch, posture: onMarch ? "march" : "combat",
+    protectedInside: Math.min(personnel, insideArmor), vehicles,
+  };
+}
+
+/**
+ * Канал цели для оружия:
+ * - нет живой бронетехники → 'infantry';
+ * - есть бронетехника и оружие бронебойное (pen > 0) → 'vehicle';
+ * - есть бронетехника, оружие без бронепробития, но есть пехота вне брони → 'infantry' (укрытие местности);
+ * - есть бронетехника, оружие без бронепробития, вся пехота внутри брони → 'vehicle'.
+ */
+export function resolveTargetChannel(weapon, target, rules, ctx) {
+  const comp = getTargetComponents(target, rules, ctx);
+  if (!target || comp.vehiclesAlive <= 0) return "infantry";
+  if (weaponArmorPen(weapon) > 0) return "vehicle";
+  if (comp.dismountedPersonnel > 0) return "infantry";
+  return "vehicle";
+}
+
 /**
  * Определить укрытие цели (броня или местность + поправка на положение).
  * Возвращает { cover, isArmor, equipmentId, armorArc, prone }.
  */
-export function resolveTargetCover(shooter, target, cell, combatRules, targetState) {
+export function resolveTargetCover(shooter, target, cell, combatRules, targetState, channelOpts) {
   const armor = targetArmor(target, combatRules);
-  if (armor) {
+  // Канал «пехота»: стрелковое оружие по спешенной пехоте смешанного отряда — укрытие местности, не брони.
+  const forceInfantry = !!(channelOpts && channelOpts.targetChannel === "infantry");
+  if (armor && !forceInfantry) {
     const vc = combatRules.vehicleCover;
     if (armor.rule.any) {
       return { cover: armor.rule.any, isArmor: true, equipmentId: armor.equipmentId, armorArc: "any", prone: false };
@@ -175,8 +295,13 @@ export function computeFireBreakdown(opts) {
   const curve = cls ? cls.curve : null;
   const isIndirect = unitWeapon && (unitWeapon.role === "indirect" || curve === "indirect");
 
+  const rulesForCrew = opts.rules || combatRules;
+  const targetCtx = opts.targetContext || (typeof opts.targetOnMarch === "boolean" ? { onMarch: opts.targetOnMarch } : null);
+  const targetComp = target ? getTargetComponents(target, rulesForCrew, targetCtx) : null;
+  const targetChannel = target ? resolveTargetChannel(unitWeapon, target, rulesForCrew, targetCtx) : "infantry";
+  const targetHasArmor = !!(targetComp && targetComp.vehiclesAlive > 0);
   const covInfo = target
-    ? resolveTargetCover(shooter, target, targetCell, combatRules, targetState || "steady")
+    ? resolveTargetCover(shooter, target, targetCell, combatRules, targetState || "steady", { targetChannel })
     : { cover: coverByCell(targetCell, combatRules), isArmor: false, equipmentId: null, armorArc: null, prone: false };
   const ammo = ammoForTarget(unitWeapon, covInfo.isArmor);
   const cm = coverMatrixEntry(coverMatrix, covInfo.cover, ammo);
@@ -244,6 +369,10 @@ export function computeFireBreakdown(opts) {
     minRangeM: ref ? (ref.minRangeM || 0) : 0,
     cover: covInfo.cover,
     isArmor: covInfo.isArmor,
+    targetChannel,
+    targetHasArmor,
+    targetPosture: targetComp ? targetComp.posture : null,
+    dismountedPersonnel: targetComp ? targetComp.dismountedPersonnel : null,
     equipmentId: covInfo.equipmentId,
     armorArc: covInfo.armorArc,
     losBlocked: !!losBlocked,
@@ -312,7 +441,9 @@ function chooseDefaultWeapon(evals) {
     id: uw.id, name: bd.weaponName, role: uw.role, ammo: bd.ammo, pHit: bd.pHit, pPenetrate: bd.pPenetrate, ok: bd.ok, reason: bd.reason,
   }));
 
-  const isArmor = evals[0].bd.isArmor;
+  // Цель с бронетехникой: предпочесть ПТ-средство (канал «техника»), даже если первое оружие списка
+  // (стрелковое) по смешанному отряду бьёт по спешенной пехоте и потому имеет isArmor = false.
+  const isArmor = evals.some((e) => e.bd && (e.bd.targetHasArmor || e.bd.isArmor));
   const pickBest = (arr) => arr.slice().sort((a, b) => (b.bd.pHitRaw - a.bd.pHitRaw) || a.uw.id.localeCompare(b.uw.id))[0];
 
   if (isArmor) {

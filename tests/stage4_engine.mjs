@@ -4,7 +4,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import {
   createGame, buildWeaponsIndex, calcCarryLoad, conditionPenalties, isUnitCombatCapable, evaluateRunwayControl,
-  calcFeelsLikeC, applyCarryOver, hexNeighbors,
+  calcFeelsLikeC, applyCarryOver, hexNeighbors, getTargetComponents, resolveTargetChannel,
 } from "../engine/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -330,6 +330,139 @@ function makeGame(unitOverrides = {}, opts = {}) {
     delete old.state.runwayControl;
     const lr3 = g3.load(old);
     check("S1.4 старое сохранение без runwayControl загружается", lr3 && lr3.ok && rcOf(g3) && rcOf(g3).streak === 1, { lr3, rc: rcOf(g3) });
+  }
+}
+
+
+// ================= Шаг 2: раздельные каналы «пехота» / «техника», марш и бой =================
+{
+  const FAR2 = { zsu_hq: [150, 110], zsu_inf: [150, 100], zsu_ptrk: [140, 110], zsu_pzrk: [150, 90], zsu_mortar: [130, 115], zsu_recon: [120, 115],
+    rf_hq: [5, 110], rf_dsh1: [5, 100], rf_dsh2: [15, 110], rf_pzrk: [5, 90], rf_ptrk: [25, 115], rf_bmd: [35, 115] };
+  function mk2(pos, seed = 1, mut) {
+    const sc = JSON.parse(JSON.stringify(DATA.scenario));
+    const all = Object.assign({}, FAR2, pos);
+    for (const u of sc.units) if (all[u.id]) { u.x = all[u.id][0]; u.y = all[u.id][1]; if (all[u.id][2] !== undefined) u.facing = all[u.id][2]; }
+    if (mut) mut(sc);
+    const g = createGame(Object.assign({}, DATA, { scenario: sc }), { seed, fogOfWar: false });
+    g.startMatch("hotseat");
+    return g;
+  }
+  const U2 = (g, id) => g.getState().units.find((u) => u.id === id);
+  const eqPresent = (u, id) => { const e = u.composition.equipment.find((q) => q.id === id); return e ? e.present : 0; };
+  const AK = { id: "ak74", role: "primary", ammo: "ball_545" };
+  const RPG = { id: "rpg7_pg7vl", role: "antiArmor", ammo: "heat_pg7vl" };
+
+  // Состав: rf_bmd — 22 чел., 3 БМД (экипаж 2, места 7); zsu_ptrk — 7 чел., 1 БТР (экипаж 3, места 10)
+  {
+    const g = mk2({});
+    const bmd = U2(g, "rf_bmd");
+    const ptrk = U2(g, "zsu_ptrk");
+    const bc = getTargetComponents(bmd, DATA.rules, { onMarch: false });
+    const bm = getTargetComponents(bmd, DATA.rules, { onMarch: true });
+    const pc = getTargetComponents(ptrk, DATA.rules, { onMarch: false });
+    const pm = getTargetComponents(ptrk, DATA.rules, { onMarch: true });
+    check("S2 состав: в бою/на стоянке вне брони personnel − экипаж", bc.crewInVehicles === 6 && bc.dismountedPersonnel === 16 && pc.crewInVehicles === 3 && pc.dismountedPersonnel === 4, { bc, pc });
+    check("S2 состав: на марше внутри все места (экипаж + десант)", bm.vehicleSeats === 21 && bm.dismountedPersonnel === 1 && pm.vehicleSeats === 10 && pm.dismountedPersonnel === 0, { bm, pm });
+    check("S2 канал: АК по БТР на марше, все внутри → vehicle", resolveTargetChannel(AK, ptrk, DATA.rules, { onMarch: true }) === "vehicle");
+    check("S2 канал: АК по БМД на марше, избыток 1 чел. → infantry", resolveTargetChannel(AK, bmd, DATA.rules, { onMarch: true }) === "infantry");
+    check("S2 канал: АК по смешанному отряду на стоянке → infantry", resolveTargetChannel(AK, ptrk, DATA.rules, { onMarch: false }) === "infantry" && resolveTargetChannel(AK, bmd, DATA.rules, { onMarch: false }) === "infantry");
+    check("S2 канал: РПГ по отряду с бронёй → vehicle, без брони → infantry", resolveTargetChannel(RPG, bmd, DATA.rules, { onMarch: false }) === "vehicle" && resolveTargetChannel(RPG, U2(g, "zsu_inf"), DATA.rules) === "infantry");
+    const crewOnly = JSON.parse(JSON.stringify(ptrk));
+    crewOnly.composition.personnel.current = 3;
+    check("S2 канал: АК по экипажу внутри БТР без спешенных → vehicle", resolveTargetChannel(AK, crewOnly, DATA.rules, { onMarch: false }) === "vehicle", getTargetComponents(crewOnly, DATA.rules, { onMarch: false }));
+  }
+
+  // (a) Марш, personnel <= мест: АК бьёт по броне и не наносит потерь
+  {
+    let fires = 0, veh = 0, lost = 0, btrLost = 0, armorCover = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const g = mk2({ zsu_ptrk: [110, 20], rf_dsh1: [104, 20] }, seed);
+      const mv = g.planOrder({ unitId: "zsu_ptrk", side: "zsu", type: "move", mode: "march", path: [[111, 20]] });
+      if (seed === 1) check("S2.a приказ марша БТР по дороге принят", mv.ok, mv);
+      const pv = g.previewFire("rf_dsh1", { unitId: "zsu_ptrk" }, { weaponId: "ak74" });
+      if (seed === 1) check("S2.a предпросмотр: цель на марше, АК → канал vehicle, укрытие btr_side", pv && pv.targetChannel === "vehicle" && pv.targetPosture === "march" && pv.cover === "btr_side" && pv.isArmor === true && pv.dismountedPersonnel === 0, pv && { ch: pv.targetChannel, post: pv.targetPosture, cover: pv.cover, dis: pv.dismountedPersonnel });
+      g.planOrder({ unitId: "rf_dsh1", side: "rf", type: "fire", target: { unitId: "zsu_ptrk" }, weapon: "ak74" });
+      const ev = g.resolveTurn();
+      const f = ev.find((e) => e.type === "fire" && e.data.shooter === "rf_dsh1");
+      if (f) {
+        fires++;
+        if (f.data.breakdown.targetChannel === "vehicle" && f.data.breakdown.targetPosture === "march") veh++;
+        if (f.data.breakdown.cover === "btr_side") armorCover++;
+      }
+      const t = U2(g, "zsu_ptrk");
+      if (t.composition.personnel.current < 7) lost++;
+      if (eqPresent(t, "btr") < 1) btrLost++;
+    }
+    check("S2.a марш: все выстрелы АК по каналу vehicle с бронёй БТР", fires === 40 && veh === 40 && armorCover === 40, { fires, veh, armorCover });
+    check("S2.a марш: АК не наносит потерь людям внутри брони и не уничтожает БТР", lost === 0 && btrLost === 0, { lost, btrLost });
+  }
+
+  // (b) Марш, personnel > мест: избыток вне брони, АК → infantry, техника цела, потери не ниже мест
+  {
+    let fires = 0, inf = 0, bmdLost = 0, minPers = 99, drops = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const g = mk2({ rf_bmd: [110, 20], zsu_inf: [104, 20] }, seed);
+      g.planOrder({ unitId: "rf_bmd", side: "rf", type: "move", mode: "march", path: [[111, 20]] });
+      g.planOrder({ unitId: "zsu_inf", side: "zsu", type: "fire", target: { unitId: "rf_bmd" }, weapon: "ak74" });
+      const ev = g.resolveTurn();
+      const f = ev.find((e) => e.type === "fire" && e.data.shooter === "zsu_inf");
+      if (f) {
+        fires++;
+        if (f.data.breakdown.targetChannel === "infantry" && f.data.breakdown.targetPosture === "march" && f.data.breakdown.cover !== "bmp_front" && f.data.breakdown.cover !== "bmp_side") inf++;
+      }
+      const t = U2(g, "rf_bmd");
+      if (eqPresent(t, "bmd") < 3) bmdLost++;
+      if (t.composition.personnel.current < 22) drops++;
+      minPers = Math.min(minPers, t.composition.personnel.current);
+    }
+    check("S2.b марш с избытком: АК → канал infantry, укрытие местности", fires === 60 && inf === 60, { fires, inf });
+    check("S2.b марш с избытком: БМД не уничтожены, потери только сверх мест (не ниже 21)", bmdLost === 0 && minPers >= 21, { bmdLost, minPers, drops });
+  }
+
+  // (c) Стоянка/бой: пехота спешена, АК → infantry, потери до экипажа, техника цела
+  {
+    const g = mk2({ rf_dsh1: [10, 66], zsu_ptrk: [12, 66] }, 3);
+    const pv = g.previewFire("rf_dsh1", { unitId: "zsu_ptrk" }, { weaponId: "ak74" });
+    check("S2.c стоянка: явный АК по БТР со спешенной пехотой → infantry, укрытие местности, P(попасть) > 0", pv && pv.targetChannel === "infantry" && pv.targetPosture === "combat" && pv.cover === "open" && pv.isArmor === false && pv.pHit > 0 && pv.dismountedPersonnel === 4, pv && { ch: pv.targetChannel, post: pv.targetPosture, cover: pv.cover, pHit: pv.pHit, dis: pv.dismountedPersonnel });
+    const pd = g.previewFire("rf_dsh1", { unitId: "zsu_ptrk" });
+    check("S2.c выбор по умолчанию по цели с бронёй — ПТ-средство, канал vehicle", pd && ["rpg7_pg7vl", "rpg26"].includes(pd.weaponId) && pd.targetChannel === "vehicle" && pd.isArmor === true, pd && { w: pd.weaponId, ch: pd.targetChannel });
+
+    let btrLost = 0, belowCrew = 0, reachedCrew = 0, sawLoss = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      const gg = mk2({ rf_dsh1: [10, 66], zsu_ptrk: [12, 66] }, seed);
+      for (let t = 0; t < 30; t++) {
+        const tgt = U2(gg, "zsu_ptrk");
+        if (!tgt.alive) break;
+        gg.planOrder({ unitId: "rf_dsh1", side: "rf", type: "fire", target: { unitId: "zsu_ptrk" }, weapon: "ak74" });
+        gg.resolveTurn();
+        if (gg.getState().phase === "handover") gg.continueHandover();
+      }
+      const t = U2(gg, "zsu_ptrk");
+      if (eqPresent(t, "btr") < 1) btrLost++;
+      if (t.composition.personnel.current < 3) belowCrew++;
+      if (t.composition.personnel.current === 3) reachedCrew++;
+      if (t.composition.personnel.current < 7) sawLoss++;
+    }
+    check("S2.c стоянка: АК наносит потери спешенным, но не ниже экипажа (3) и не уничтожает БТР", sawLoss > 0 && belowCrew === 0 && btrLost === 0, { sawLoss, belowCrew, reachedCrew, btrLost });
+  }
+
+  // (d) ПТ-средство по смешанному отряду → vehicle, может уничтожить машину и экипаж
+  {
+    let fires = 0, veh = 0, killed = 0, crewOk = true;
+    for (let seed = 1; seed <= 80; seed++) {
+      const g = mk2({ rf_dsh1: [10, 66], zsu_ptrk: [12, 66] }, seed);
+      g.planOrder({ unitId: "rf_dsh1", side: "rf", type: "fire", target: { unitId: "zsu_ptrk" }, weapon: "rpg7_pg7vl" });
+      const ev = g.resolveTurn();
+      const f = ev.find((e) => e.type === "fire" && e.data.shooter === "rf_dsh1");
+      if (f) { fires++; if (f.data.breakdown.targetChannel === "vehicle" && f.data.breakdown.cover === "btr_side") veh++; }
+      const t = U2(g, "zsu_ptrk");
+      if (eqPresent(t, "btr") < 1) {
+        killed++;
+        if (t.composition.personnel.current !== 5) crewOk = false;
+      }
+    }
+    check("S2.d РПГ по смешанному отряду → канал vehicle, укрытие btr_side", fires === 80 && veh === 80, { fires, veh });
+    check("S2.d РПГ может уничтожить БТР и экипаж (−2 чел.)", killed > 0 && crewOk, { killed, crewOk });
   }
 }
 
