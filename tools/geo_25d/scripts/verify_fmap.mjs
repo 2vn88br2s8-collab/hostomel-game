@@ -27,8 +27,20 @@ async function main() {
   assert.equal(northFmap.campaign.sectors.length, 9);
   assert.equal(northFmap.campaign.lanes.length, 3);
   assert.equal(northFmap.campaign.landmarks.length, 14);
+  assert.ok(northFmap.hexGrid, "north_theater has 5 km hexGrid");
+  assert.equal(northFmap.hexGrid.spacingM, 5000, "north_theater hex spacing is 5000 m");
+  assert.equal(northFmap.hexGrid.flatTop, true, "north_theater hexGrid is flatTop");
+  assert.equal(northFmap.hexGrid.oddQ, true, "north_theater hexGrid is odd-q");
+  assert.equal(northFmap.hexGrid.owners.length, northFmap.hexGrid.cols * northFmap.hexGrid.rows, "north_theater owners length matches cols*rows");
+  const northWorld = buildWorldModel(northFmap);
+  for (const [sc, sr] of [[0, 0], [northFmap.hexGrid.cols - 1, northFmap.hexGrid.rows - 1], [Math.floor(northFmap.hexGrid.cols / 2), Math.floor(northFmap.hexGrid.rows / 2)]]) {
+    const [smx, smy] = northWorld.hexCenterM(sc, sr);
+    const [bc, br] = northWorld.mToHex(smx, smy);
+    assert.equal(bc, sc, `strategic mToHex col mismatch at (${sc},${sr})`);
+    assert.equal(br, sr, `strategic mToHex row mismatch at (${sc},${sr})`);
+  }
   console.log(
-    `  [OK] north_theater.fmap: DEM ${northFmap.dem.cols}x${northFmap.dem.rows} (${northFmap.dem.minM}..${northFmap.dem.maxM}m), ` +
+    `  [OK] north_theater.fmap: DEM ${northFmap.dem.cols}x${northFmap.dem.rows} (${northFmap.dem.minM}..${northFmap.dem.maxM}m), 5km hexGrid ${northFmap.hexGrid.cols}x${northFmap.hexGrid.rows} (${northFmap.hexGrid.cols * northFmap.hexGrid.rows} hexes), ` +
     `${northFmap.campaign.sectors.length} sectors, ${northFmap.vectors.rivers.length} NE rivers, ${northFmap.vectors.roads.length} NE roads`
   );
 

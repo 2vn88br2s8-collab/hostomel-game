@@ -405,6 +405,116 @@ async function buildNorthTheater() {
 
   console.log(`  Vectors: ${rivers.length} NE rivers, ${lakes.length} NE lakes, ${roads.length} NE roads, ${sectors.length} sectors, ${landmarks.length} landmarks`);
 
+  // Build 5 km flat-top odd-q strategic hex grid covering the Northern Theater
+  const hexD = 5000;
+  const hexS = hexD / Math.sqrt(3);
+  const hexCols = Math.floor((widthM - 2 * hexS) / (1.5 * hexS)) + 1;
+  const hexRows = Math.floor((heightM - 1.5 * hexD) / hexD) + 1;
+
+  const pointInPoly = (px, py, pts) => {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const xi = pts[i][0], yi = pts[i][1];
+      const xj = pts[j][0], yj = pts[j][1];
+      if (((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-12) + xi)) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  };
+
+  const distToSegM = (px, py, ax, ay, bx, by) => {
+    const dx = bx - ax, dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    if (len2 < 1e-6) return Math.hypot(px - ax, py - ay);
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2));
+    return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+  };
+
+  const allFlotGeo = (kyiv.flot?.geoSegments || (kyiv.flot?.geo ? [kyiv.flot.geo] : [])).flat();
+  const flotLatAtLon = (lon) => {
+    if (lon < 29.34) return 51.12;
+    if (lon > 30.53 && lon < 30.89) return 50.62;
+    let bestDist = Infinity;
+    let bestLat = 50.85;
+    for (const [flon, flat] of allFlotGeo) {
+      const dl = Math.abs(flon - lon);
+      if (dl < bestDist) {
+        bestDist = dl;
+        bestLat = flat;
+      }
+    }
+    return bestLat;
+  };
+
+  const insetMinX = Math.min(...insetBox.map((p) => p[0]));
+  const insetMaxX = Math.max(...insetBox.map((p) => p[0]));
+  const insetMinY = Math.min(...insetBox.map((p) => p[1]));
+  const insetMaxY = Math.max(...insetBox.map((p) => p[1]));
+
+  const ownerChars = new Array(hexCols * hexRows);
+  const sectorIdxChars = new Array(hexCols * hexRows);
+  const hostomelHexes = [];
+  const ownerCounts = { Z: 0, R: 0, C: 0, N: 0 };
+
+  for (let r = 0; r < hexRows; r++) {
+    for (let c = 0; c < hexCols; c++) {
+      const mx = hexS + c * 1.5 * hexS;
+      const my = hexD / 2 + r * hexD + ((c & 1) ? hexD / 2 : 0);
+      const lat = bounds.north - my / ky;
+      const lon = bounds.west + mx / kx;
+
+      // Distance to March 2022 DeepStateMap FLOT
+      let minFlotDist = Infinity;
+      for (const seg of flotSegments) {
+        for (let i = 0; i < seg.length - 1; i++) {
+          const d = distToSegM(mx, my, seg[i][0], seg[i][1], seg[i + 1][0], seg[i + 1][1]);
+          if (d < minFlotDist) minFlotDist = d;
+        }
+      }
+
+      // Containing sector or nearest sector
+      let sIdx = sectors.findIndex((s) => pointInPoly(mx, my, s.pts));
+      let nearestIdx = sIdx;
+      if (nearestIdx === -1) {
+        let bestD = Infinity;
+        for (let i = 0; i < sectors.length; i++) {
+          const d = Math.hypot(mx - sectors[i].centerM[0], my - sectors[i].centerM[1]);
+          if (d < bestD) { bestD = d; nearestIdx = i; }
+        }
+        if (bestD > 65000) nearestIdx = -1;
+      }
+
+      let owner = "N";
+      if (lat > 51.82 && sIdx === -1) {
+        owner = "N";
+      } else if (minFlotDist <= 4500) {
+        owner = "C";
+      } else {
+        const fLat = flotLatAtLon(lon);
+        if (lat > fLat) {
+          owner = (lon < 28.45 && lat < 51.30 && sIdx === -1) ? "Z" : "R";
+        } else {
+          owner = "Z";
+        }
+      }
+
+      const idx = r * hexCols + c;
+      ownerChars[idx] = owner;
+      ownerCounts[owner]++;
+      sectorIdxChars[idx] = nearestIdx >= 0 && nearestIdx < 10 ? String(nearestIdx) : ".";
+
+      const inHostomelSector = sIdx >= 0 && sectors[sIdx].id === "hostomel_bucha_irpin";
+      const inInset = mx >= insetMinX - hexS && mx <= insetMaxX + hexS && my >= insetMinY - hexD / 2 && my <= insetMaxY + hexD / 2;
+      if (inHostomelSector || inInset) {
+        hostomelHexes.push([c, r]);
+      }
+    }
+  }
+
+  console.log(`  Strategic 5 km hexGrid: ${hexCols}x${hexRows} (${hexCols * hexRows} hexes) — ZSU=${ownerCounts.Z}, RF=${ownerCounts.R}, Contested=${ownerCounts.C}, Neutral=${ownerCounts.N}, Hostomel=${hostomelHexes.length}`);
+
+
   const payload = {
     meta: {
       id: "north_theater",
@@ -436,6 +546,21 @@ async function buildNorthTheater() {
       maxM: Number(dem.maxM.toFixed(2)),
       zoom: dem.zoom,
       ...encodeDemInt16(dem.heights, 4),
+    },
+    hexGrid: {
+      type: "hex",
+      orientation: "flat",
+      offset: "odd-q",
+      flatTop: true,
+      oddQ: true,
+      spacingM: hexD,
+      cols: hexCols,
+      rows: hexRows,
+      hexD,
+      hexS,
+      owners: ownerChars.join(""),
+      sectorIdx: sectorIdxChars.join(""),
+      hostomelHexes,
     },
     vectors: {
       rivers,
@@ -678,6 +803,7 @@ async function buildHostomel() {
   writeFmap(path.join(OUT_DIR, "hostomel.fmap"), payload);
 }
 
+const northOnly = process.argv.includes("--north-only");
 await buildNorthTheater();
-await buildHostomel();
+if (!northOnly) await buildHostomel();
 console.log("\nDone building FMAP v0.1 packages.");

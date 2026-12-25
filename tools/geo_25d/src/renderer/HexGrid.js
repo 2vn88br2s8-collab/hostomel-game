@@ -22,7 +22,8 @@ export function createHexGrid(world) {
   }
 
   const { cols, rows, hexS } = hg;
-  const liftM = 4.0; // subtle lift above DEM to eliminate z-fighting
+  const liftM = world.isStrategic ? 260.0 : 4.0; // scale-aware lift above DEM to eliminate z-fighting
+  const ringExtraLiftM = world.isStrategic ? 140.0 : 2.5;
 
   // Build deduplicated edge list (each hex draws edges 0,1,2 + boundary edges on col=0 / row=0)
   const edgePairsM = [];
@@ -53,7 +54,7 @@ export function createHexGrid(world) {
   const gridMat = new THREE.LineBasicMaterial({
     color: 0xe6f2ff,
     transparent: true,
-    opacity: 0.22,
+    opacity: world.isStrategic ? 0.34 : 0.22,
     depthWrite: false,
   });
   const gridLines = new THREE.LineSegments(gridGeo, gridMat);
@@ -90,7 +91,7 @@ export function createHexGrid(world) {
     const pos = ring.geo.attributes.position;
     for (let i = 0; i <= 6; i++) {
       const k = i % 6;
-      const [wx, wy, wz] = world.mToWorld(cx + cosA[k], cy + sinA[k], liftM + 2.5, currentExag);
+      const [wx, wy, wz] = world.mToWorld(cx + cosA[k], cy + sinA[k], liftM + ringExtraLiftM, currentExag);
       pos.setXYZ(i, wx, wy, wz);
     }
     pos.needsUpdate = true;

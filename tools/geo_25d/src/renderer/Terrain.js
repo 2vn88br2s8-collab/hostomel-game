@@ -211,19 +211,45 @@ function buildTacticalTexture(world) {
     }
   } else {
     // --- STRATEGIC NORTHERN THEATER TEXTURE ---
-    // Campaign sectors translucent tactical fill
-    const ownerFill = {
-      zsu: "rgba(42, 118, 186, 0.24)",
-      rf: "rgba(188, 56, 56, 0.24)",
-      contested: "rgba(218, 152, 42, 0.28)",
-    };
-    const ownerStroke = {
-      zsu: "rgba(96, 178, 245, 0.72)",
-      rf: "rgba(235, 98, 98, 0.72)",
-      contested: "rgba(248, 196, 76, 0.88)",
-    };
-    for (const s of fmap.campaign?.sectors || []) {
-      drawPoly(s.pts, ownerFill[s.owner] || "rgba(120,120,120,0.18)", ownerStroke[s.owner] || "rgba(255,255,255,0.4)", 2.2);
+    // Strategic 5 km hex grid translucent side tint (replaces old rectangular sector boxes)
+    if (fmap.hexGrid?.owners) {
+      const hg = fmap.hexGrid;
+      const ownerFill = {
+        Z: "rgba(42, 126, 206, 0.24)",
+        R: "rgba(196, 58, 58, 0.24)",
+        C: "rgba(224, 158, 42, 0.32)",
+        N: "rgba(92, 106, 122, 0.08)",
+      };
+      const cosA = [], sinA = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i;
+        cosA.push(hg.hexS * Math.cos(a));
+        sinA.push(hg.hexS * Math.sin(a));
+      }
+      const hostomelSet = new Set((hg.hostomelHexes || []).map(([c, r]) => `${c},${r}`));
+      for (let r = 0; r < hg.rows; r++) {
+        for (let c = 0; c < hg.cols; c++) {
+          const ch = hg.owners[r * hg.cols + c];
+          const fill = ownerFill[ch];
+          if (!fill) continue;
+          const [cx, cy] = world.hexCenterM(c, r);
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const pxX = toPxX(cx + cosA[i]);
+            const pxY = toPxY(cy + sinA[i]);
+            if (i === 0) ctx.moveTo(pxX, pxY);
+            else ctx.lineTo(pxX, pxY);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+          if (hostomelSet.has(`${c},${r}`)) {
+            ctx.strokeStyle = "rgba(255, 224, 92, 0.72)";
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
+        }
+      }
     }
 
     // Natural Earth Lakes (Kyiv Reservoir etc.)

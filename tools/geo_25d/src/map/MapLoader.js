@@ -96,6 +96,36 @@ export function buildWorldModel(fmap) {
     return hg.legacyGrid[row * hg.cols + col];
   }
 
+  const hostomelHexSet = new Set((hg?.hostomelHexes || []).map(([c, r]) => `${c},${r}`));
+
+  function getStrategicHexInfo(col, row) {
+    if (!hg || !isStrategic) return null;
+    if (col < 0 || col >= hg.cols || row < 0 || row >= hg.rows) return null;
+    const idx = row * hg.cols + col;
+    const ch = hg.owners?.[idx] || "N";
+    const owner = ch === "Z" ? "zsu" : ch === "R" ? "rf" : ch === "C" ? "contested" : "neutral";
+    const sCh = hg.sectorIdx?.[idx];
+    const sIdx = sCh && sCh !== "." ? Number(sCh) : -1;
+    const sector = sIdx >= 0 ? (fmap.campaign?.sectors?.[sIdx] || null) : null;
+    const [mx, my] = hexCenterM(col, row);
+    const [lat, lon] = mToLatLng(mx, my);
+    const oblast = sector?.oblast || (lon < 29.55 ? "Житомирська обл." : lon < 30.85 ? "Київська обл." : "Чернігівська обл.");
+    const isHostomel = hostomelHexSet.has(`${col},${row}`) || sector?.id === "hostomel_bucha_irpin";
+    let nearestCity = null;
+    let bestCityDist = Infinity;
+    for (const lm of fmap.campaign?.landmarks || []) {
+      const lx = lm.mx ?? lm.m?.[0] ?? lm.x;
+      const ly = lm.my ?? lm.m?.[1] ?? lm.y;
+      if (lx == null || ly == null) continue;
+      const d = Math.hypot(mx - lx, my - ly);
+      if (d < bestCityDist) {
+        bestCityDist = d;
+        nearestCity = { name: lm.name, distKm: d / 1000 };
+      }
+    }
+    return { col, row, owner, sector, oblast, nearestCity, isHostomel, lat, lon, mx, my };
+  }
+
   function getHexTerrainName(code) {
     const names = {
       F: "Поле / відкрита місцевість",
@@ -131,6 +161,7 @@ export function buildWorldModel(fmap) {
     mToHex,
     getHexTerrainCode,
     getHexTerrainName,
+    getStrategicHexInfo,
   };
 }
 
