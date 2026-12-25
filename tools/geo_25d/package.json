@@ -1,0 +1,11 @@
+{
+  "name": "frago-geo-25d",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "FragO Geo 2.5D v0.1 — offline Three.js 2.5D tactical & strategic map prototype using FMAP v0.1 and Nakaz 140 symbols",
+  "scripts": {
+    "build:fmap": "node scripts/build_fmap.mjs",
+    "verify": "node scripts/verify_fmap.mjs"
+  }
+}

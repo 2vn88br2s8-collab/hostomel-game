@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FragO Geo 2.5D v0.1 — Автономная тактическая карта (FMAP + Наказ № 140)</title>
+  <style>
+    :root {
+      --bg: #0c131c;
+      --panel: rgba(13, 21, 31, 0.88);
+      --border: rgba(154, 188, 224, 0.22);
+      --text: #e8f1fb;
+      --muted: #8fa6bf;
+      --accent: #4fc3ff;
+      --gold: #ffd24c;
+      --ok: #46d98f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; font-size: 13px; }
+    #viewport { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+    .topbar {
+      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 20;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; backdrop-filter: blur(8px);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: 0.3px; margin-right: 6px; }
+    .pill-offline { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(70,217,143,0.16); color: var(--ok); border: 1px solid rgba(70,217,143,0.45); }
+    .pill-fps { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.07); color: var(--muted); }
+
+    .seg { display: inline-flex; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+    .seg button {
+      background: transparent; color: var(--text); border: none; padding: 5px 10px;
+      cursor: pointer; font-size: 12px; font-weight: 600; transition: background 0.15s;
+    }
+    .seg button:hover { background: rgba(255,255,255,0.08); }
+    .seg button.active { background: var(--accent); color: #07121c; }
+
+    .file-btn {
+      margin-left: auto; font-size: 12px; color: var(--muted); cursor: pointer;
+      border: 1px dashed var(--border); padding: 4px 9px; border-radius: 6px;
+    }
+    .file-btn:hover { color: var(--text); border-color: var(--accent); }
+    .file-btn input { display: none; }
+
+    .panel-left {
+      position: fixed; top: 62px; left: 10px; z-index: 18; width: 235px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; backdrop-filter: blur(8px); display: flex; flex-direction: column; gap: 10px;
+    }
+    .panel-right {
+      position: fixed; top: 62px; right: 10px; z-index: 18; width: 265px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 13px; backdrop-filter: blur(8px);
+    }
+    .sec-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
+    .chk-row { display: flex; align-items: center; gap: 7px; padding: 3px 0; cursor: pointer; user-select: none; }
+    .chk-row input { accent-color: var(--accent); }
+    .slider-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .slider-row input { flex: 1; accent-color: var(--accent); }
+
+    .cam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .cam-grid button {
+      background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 5px 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .cam-grid button:hover { border-color: var(--accent); }
+    .cam-grid button.wide { grid-column: span 2; }
+
+    .insp-sym { display: flex; justify-content: center; margin-bottom: 6px; background: rgba(255,255,255,0.04); border-radius: 8px; padding: 6px; }
+    .insp-title { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+    .insp-sub { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .kv { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px; }
+    .kv span { color: var(--muted); }
+    .kv strong { text-align: right; color: var(--text); }
+    .hint { margin-top: 8px; font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .dive-btn {
+      margin-top: 10px; width: 100%; padding: 7px 10px; border-radius: 7px; border: none;
+      background: var(--gold); color: #10161e; font-weight: 700; cursor: pointer; font-size: 12px;
+    }
+    .dive-btn:hover { filter: brightness(1.06); }
+
+    .bottombar {
+      position: fixed; bottom: 10px; left: 10px; right: 10px; z-index: 18;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 12px; font-size: 12px; color: var(--muted); backdrop-filter: blur(8px);
+    }
+    #hover-bar { color: var(--text); font-weight: 500; }
+
+    @media (max-width: 760px) {
+      .panel-left { width: 190px; }
+      .panel-right { width: 210px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <div class="topbar">
+    <div class="brand">
+      <span>FragO Geo 2.5D</span>
+      <span class="pill-offline">100% OFFLINE</span>
+      <span id="fps-badge" class="pill-fps">-- FPS</span>
+    </div>
+
+    <div class="seg" role="group" aria-label="Уровень карты">
+      <button data-map="north_theater" class="active">Стратегический ТВД (Север)</button>
+      <button data-map="hostomel">Тактический: Гостомель</button>
+    </div>
+
+    <div class="seg" role="group" aria-label="Освещение">
+      <button data-light="day" class="active">День</button>
+      <button data-light="dusk">Сумерки</button>
+      <button data-light="thermal">Ночь / ТПВ</button>
+    </div>
+
+    <label class="file-btn">
+      Открыть .fmap
+      <input id="fmap-file" type="file" accept=".fmap,.json" />
+    </label>
+  </div>
+
+  <aside class="panel-left">
+    <div>
+      <div class="sec-title">Слои карты</div>
+      <label class="chk-row"><input id="chk-hex" type="checkbox" checked /> Гексы FragO (100 м)</label>
+      <label class="chk-row"><input id="chk-buildings" type="checkbox" checked /> Здания 2.5D (OSM)</label>
+      <label class="chk-row"><input id="chk-veg" type="checkbox" checked /> Леса 2.5D (OSM)</label>
+      <label class="chk-row"><input id="chk-symbols" type="checkbox" checked /> Знаки Наказа № 140</label>
+    </div>
+
+    <div>
+      <div class="sec-title">Усиление рельефа DEM</div>
+      <div class="slider-row">
+        <input id="exag-slider" type="range" min="1" max="10" step="0.2" value="3.8" />
+        <strong id="exag-val">3.8×</strong>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-title">Камера 2.5D</div>
+      <div class="cam-grid">
+        <button id="btn-cam-oblique">Наклон 2.5D</button>
+        <button id="btn-cam-top">Сверху (2D)</button>
+        <button id="btn-cam-focus" class="wide">Фокус: Гостомель / Антонов</button>
+      </div>
+      <div class="hint">ЛКМ — сдвиг · ПКМ / Shift — поворот и наклон · Колесо — зум · WASD/QERF</div>
+    </div>
+  </aside>
+
+  <aside class="panel-right">
+    <div class="sec-title">Инспектор</div>
+    <div id="inspector-body">Загрузка карты…</div>
+  </aside>
+
+  <footer class="bottombar">
+    <div id="hover-bar">Наведите курсор на карту…</div>
+    <div id="status-text">Инициализация Three.js…</div>
+  </footer>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
