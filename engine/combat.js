@@ -266,6 +266,82 @@ export function coverMatrixEntry(coverMatrix, cover, ammo) {
   };
 }
 
+// ---------- шаг 3: сила огня по численности стрелка ----------
+const VEHICLE_WEAPON_CATEGORIES = new Set(["autocannon", "tank_gun"]);
+const CREW_SERVED_CATEGORIES = new Set(["mortar", "artillery"]);
+const CREW_SERVED_IDS = new Set(["mortar82", "mortar120", "d30"]);
+const ARMORED_PLATFORM_IDS = ["bmd", "bmp", "btr", "brm"];
+
+function equipmentListOf(unit) {
+  return unit && unit.composition && Array.isArray(unit.composition.equipment) ? unit.composition.equipment : [];
+}
+
+/** Живые платформы (present > 0; если present не число — count) по фильтру id. */
+function alivePlatforms(unit, pred) {
+  let n = 0;
+  let found = false;
+  for (const e of equipmentListOf(unit)) {
+    if (!e || !pred(e.id)) continue;
+    found = true;
+    const v = typeof e.present === "number" ? e.present : (typeof e.count === "number" ? e.count : 0);
+    if (v > 0) n += v;
+  }
+  return { n, found };
+}
+
+/**
+ * Основа коэффициента численности стрелка:
+ * - 'platform' — бортовое оружие техники (requiresEquipment, например 2А42 на БМД; категории autocannon/tank_gun)
+ *   и расчёты миномётов/артиллерии (роль indirect, категории mortar/artillery, mortar82/mortar120/d30);
+ * - 'personnel' — пехотное/переносное оружие (АК, ПКМ, СВД, РПГ, ПТРК, АГС и т. п.).
+ */
+export function shooterStrengthBasis(shooter, weapon, weaponsIdx) {
+  if (!weapon) return "personnel";
+  if (typeof weapon === "string") weapon = { id: weapon };
+  const wDef = weaponsIdx && weaponsIdx.byId ? weaponsIdx.byId[weapon.id] : null;
+  const cat = (wDef && wDef.category) || weapon.category || null;
+  if (weapon.requiresEquipment) return "platform";
+  if (cat && VEHICLE_WEAPON_CATEGORIES.has(cat)) return "platform";
+  if (weapon.role === "indirect" || (cat && CREW_SERVED_CATEGORIES.has(cat)) || CREW_SERVED_IDS.has(weapon.id)) return "platform";
+  return "personnel";
+}
+
+/** Число живых платформ для бортового/расчётного оружия. */
+export function shooterAlivePlatforms(shooter, weapon, weaponsIdx) {
+  if (typeof weapon === "string") weapon = { id: weapon };
+  const wDef = weaponsIdx && weaponsIdx.byId && weapon ? weaponsIdx.byId[weapon.id] : null;
+  const cat = (wDef && wDef.category) || (weapon && weapon.category) || null;
+  if (weapon && weapon.requiresEquipment) return alivePlatforms(shooter, (id) => id === weapon.requiresEquipment).n;
+  const crewServed = weapon && (weapon.role === "indirect" || (cat && CREW_SERVED_CATEGORIES.has(cat)) || CREW_SERVED_IDS.has(weapon.id));
+  if (crewServed) {
+    const own = alivePlatforms(shooter, (id) => id === weapon.id);
+    if (own.found) return own.n;
+    const any = alivePlatforms(shooter, (id) => typeof id === "string" && (id.startsWith("mortar") || id === "d30" || id.startsWith("arty")));
+    return any.found ? any.n : 1;
+  }
+  const veh = alivePlatforms(shooter, (id) => ARMORED_PLATFORM_IDS.includes(id));
+  return veh.found ? veh.n : 1;
+}
+
+/**
+ * Коэффициент силы огня стрелка (шаг 3).
+ * Пехотное оружие: personnel <= 0 → 0, иначе clamp(sqrt(personnel / refPersonnel), 0.35, 1.8), refPersonnel = rules.combat.strengthRefPersonnel ?? 9.
+ * Бортовое оружие техники и расчёты миномётов/артиллерии: alivePlatforms <= 0 → 0, иначе clamp(sqrt(alivePlatforms), 0.5, 1.8).
+ */
+export function calcShooterStrengthFactor(shooter, weapon, rules, weaponsIdx) {
+  const combat = rules && rules.combat ? rules.combat : rules;
+  const basis = shooterStrengthBasis(shooter, weapon, weaponsIdx);
+  if (basis === "platform") {
+    const n = shooterAlivePlatforms(shooter, weapon, weaponsIdx);
+    if (!(n > 0)) return 0;
+    return clamp(Math.sqrt(n), 0.5, 1.8);
+  }
+  const ref = combat && typeof combat.strengthRefPersonnel === "number" && combat.strengthRefPersonnel > 0 ? combat.strengthRefPersonnel : 9;
+  const personnel = Math.max(0, livePersonnelOfTarget(shooter));
+  if (personnel <= 0) return 0;
+  return clamp(Math.sqrt(personnel / ref), 0.35, 1.8);
+}
+
 /**
  * Расчёт P_hit и разбора множителей для пары «стрелок — цель — конкретное оружие».
  * opts: {
@@ -348,7 +424,16 @@ export function computeFireBreakdown(opts) {
 
   const kCond = typeof kCondition === "number" ? kCondition : 1;
   const kBreakContact = targetBreakingContact ? ((breakContactRules && breakContactRules.incomingHitMult) || 0.7) : 1;
-  const pHit = reason ? 0 : clamp(pBase * kMoveTarget * kPosture * kShooterSuppressed * kShooterMoved * kVisibility * kCoverExposure * kSupport * kCond * kBreakContact, 0, 1);
+  const pHitUnscaled = reason ? 0 : clamp(pBase * kMoveTarget * kPosture * kShooterSuppressed * kShooterMoved * kVisibility * kCoverExposure * kSupport * kCond * kBreakContact, 0, 1);
+  // Шаг 3: сила огня зависит от численности стрелка (пехота) или числа живых машин/стволов (бортовое/расчётное оружие).
+  const strengthBasis = shooterStrengthBasis(shooter, unitWeapon, weaponsIdx);
+  const strengthFactor = calcShooterStrengthFactor(shooter, unitWeapon, rulesForCrew, weaponsIdx);
+  const strengthPlatforms = strengthBasis === "platform" ? shooterAlivePlatforms(shooter, unitWeapon, weaponsIdx) : null;
+  const pHit = reason ? 0 : clamp(pHitUnscaled * strengthFactor, 0, 0.95);
+  // Шаг 2 (следствие): стрелковое оружие без бронепробития (pen = 0) по каналу «техника»
+  // (все внутри брони: марш или остался только экипаж) броню не пробивает — эффект 0.
+  const smallArmsVsArmor = targetChannel === "vehicle" && targetHasArmor && weaponArmorPen(unitWeapon) === 0;
+  const pPenetrate = smallArmsVsArmor ? 0 : cm.pPenetrateOrDestroy;
 
   return {
     ok: !reason,
@@ -388,10 +473,13 @@ export function computeFireBreakdown(opts) {
       kCondition: r3(kCond),
       kBreakContact: r3(kBreakContact),
     },
+    strengthFactor: r3(strengthFactor),
+    strengthBasis,
+    strengthPlatforms,
     pHit: r3(pHit),
     pHitRaw: pHit,
-    pPenetrate: r3(cm.pPenetrateOrDestroy),
-    pPenetrateRaw: cm.pPenetrateOrDestroy,
+    pPenetrate: r3(pPenetrate),
+    pPenetrateRaw: pPenetrate,
   };
 }
 

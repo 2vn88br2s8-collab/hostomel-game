@@ -6,6 +6,7 @@ export {
   buildWeaponsIndex, calcBasePHit, resolveTargetCover, coverByCell, targetArmor,
   isWeaponAvailable, hasSupportWeapon, computeFireBreakdown, selectWeaponForFire,
   getTargetComponents, resolveTargetChannel, weaponArmorPen,
+  calcShooterStrengthFactor, shooterStrengthBasis, shooterAlivePlatforms,
 } from "./combat.js";
 export {
   MORALE_STATE_RU, DEFAULT_MORALE_RULES, moraleRulesOf,

@@ -12,6 +12,7 @@ const out = { checks: [], info: {}, problems: [] };
 const check = (name, ok, detail) => { out.checks.push({ name, ok: !!ok, detail }); console.log((ok ? "OK   " : "FAIL ") + name + (detail !== undefined ? " — " + JSON.stringify(detail).slice(0, 700) : "")); };
 const info = (k, v) => { out.info[k] = v; console.log("INFO " + k + " — " + JSON.stringify(v).slice(0, 900)); };
 const clone = (o) => JSON.parse(JSON.stringify(o));
+const sfPers = (n) => Math.min(1.8, Math.max(0.35, Math.sqrt(n / 9))); // шаг 3: сила огня по численности
 const near = (a, b, eps = 0.002) => typeof a === "number" && typeof b === "number" && Math.abs(a - b) <= eps;
 
 const FAR = { zsu_hq: [150, 110], zsu_inf: [150, 100], zsu_ptrk: [140, 110], zsu_pzrk: [150, 90], zsu_mortar: [130, 115], zsu_recon: [120, 115],
@@ -78,7 +79,7 @@ const AY = 66; // открытая строка x 1..51
   const bd = g.previewFire("rf_dsh1", { unitId: "zsu_inf" });
   const expBase = pBase("ak74", 200);
   const exp = expBase * 1.1 * cm("open", "ball_545").exposure;
-  check("previewFire: АК-74 на 200 м, открыто, поддержка ПКМ ×1,1", bd && bd.weaponId === "ak74" && bd.cover === "open" && near(bd.pBase, expBase) && near(bd.modifiers.kSupport, 1.1) && near(bd.pHit, Math.min(1, exp)), bd && { pBase: bd.pBase, pHit: bd.pHit, exp, mods: bd.modifiers, cover: bd.cover, ammo: bd.ammo, pPen: bd.pPenetrate });
+  check("previewFire: АК-74 на 200 м, открыто, поддержка ПКМ ×1,1", bd && bd.weaponId === "ak74" && bd.cover === "open" && near(bd.pBase, expBase) && near(bd.modifiers.kSupport, 1.1) && near(bd.pHit, Math.min(0.95, exp * sfPers(22))), bd && { pBase: bd.pBase, pHit: bd.pHit, exp, mods: bd.modifiers, cover: bd.cover, ammo: bd.ammo, pPen: bd.pPenetrate });
   check("previewFire: P(пробить) открыто ball_545 = 0,9", bd && near(bd.pPenetrate, 0.9), bd && bd.pPenetrate);
   check("previewFire не раскрывает pHitRaw (служебные поля)", bd && bd.pHitRaw === undefined, bd && Object.keys(bd));
 
@@ -116,7 +117,7 @@ const AY = 66; // открытая строка x 1..51
   const g = mk({ rf_dsh1: [10, AY], zsu_inf: [14, AY] });
   const still = g.previewFire("rf_dsh1", { unitId: "zsu_inf" });
   const moved = g.previewFire("rf_dsh1", { unitId: "zsu_inf" }, { targetMoved: true });
-  check("движение цели: ×0,77 для стрелкового", moved && near(moved.modifiers.kMoveTarget, 0.77) && near(moved.pHit, still.pHit * 0.77, 0.003), { still: still && still.pHit, moved: moved && moved.pHit, k: moved && moved.modifiers.kMoveTarget });
+  check("движение цели: ×0,77 для стрелкового", moved && near(moved.modifiers.kMoveTarget, 0.77) && near(moved.pHit, Math.min(0.95, still.pHit * 0.77), 0.003) || (still.pHit >= 0.95 - 1e-9 && moved.pHit < still.pHit && moved.pHit > still.pHit * 0.77), { still: still && still.pHit, moved: moved && moved.pHit, k: moved && moved.modifiers.kMoveTarget });
   const g2 = mk({ rf_dsh1: [10, AY], zsu_ptrk: [12, AY] });
   const rpgStill = g2.previewFire("rf_dsh1", { unitId: "zsu_ptrk" }, { weaponId: "rpg7_pg7vl" });
   const rpgMoved = g2.previewFire("rf_dsh1", { unitId: "zsu_ptrk" }, { weaponId: "rpg7_pg7vl", targetMoved: true });
@@ -195,14 +196,14 @@ function fireOnce(seed, shooter, target, pos, weapon) {
     const rec = { seed, dSup: t.suppression, dMor: 100 - t.morale, lost: loss ? loss.data.personnel : 0, before: pers(t) };
     if (miss) stats.miss.push(rec); else if (hit && !hit.data.effect) stats.hitNoEff.push(rec); else stats.effect.push(rec);
   }
-  const allMiss = stats.miss.every((r) => near(r.dSup, 15, 0.01) && near(r.dMor, 3, 0.01));
+  const allMiss = stats.miss.every((r) => near(r.dSup, 15 * sfPers(8), 0.01) && near(r.dMor, 3, 0.01));
   check("промах: подавление +15, мораль −3 (стрелок без пулемёта)", stats.miss.length > 0 && allMiss, { n: stats.miss.length, sample: stats.miss.slice(0, 3) });
-  const allNoEff = stats.hitNoEff.every((r) => near(r.dSup, 25, 0.01) && near(r.dMor, 3, 0.01));
+  const allNoEff = stats.hitNoEff.every((r) => near(r.dSup, 25 * sfPers(8), 0.01) && near(r.dMor, 3, 0.01));
   check("попадание без эффекта (укрытие выдержало): +15 +10 подавления, мораль −3", stats.hitNoEff.length === 0 || allNoEff, { n: stats.hitNoEff.length, sample: stats.hitNoEff.slice(0, 3) });
   info("эффект попадания АК (потери)", stats.effect.slice(0, 6));
   const lostShare = stats.effect.length ? stats.effect.filter((r) => r.lost > 0).length / stats.effect.length : null;
   info("доля эффекта с потерей человека (ожидание 0,5 для стрелкового)", { n: stats.effect.length, lostShare });
-  const lossOk = stats.effect.every((r) => r.lost <= 1 && (r.lost === 0 || near(r.dSup, 15 + 5, 0.01)));
+  const lossOk = stats.effect.every((r) => r.lost <= 1 && (r.lost === 0 || near(r.dSup, 15 * sfPers(8) + 5, 0.01)));
   check("потери стрелковым: не более 1 чел.; при потере подавление +15 +5", lossOk, stats.effect.slice(0, 5));
   const moraleLossOk = stats.effect.filter((r) => r.lost === 1).every((r) => near(r.dMor, 3 + 40 / 22, 0.02));
   check("мораль при потере 1 чел. из 22: −3 −40/22", moraleLossOk, stats.effect.filter((r) => r.lost === 1).slice(0, 4));
@@ -218,7 +219,7 @@ function fireOnce(seed, shooter, target, pos, weapon) {
     res.push({ seed, miss: !!miss, hitEff: hit ? hit.data.effect : null, sup: t.suppression, weapon: (ev.find((e) => e.type === "fire") || { data: {} }).data.weapon });
   }
   const miss = res.filter((r) => r.miss);
-  check("пулемёт поддержки: промах даёт +15 × 1,2 = 18 подавления", miss.length > 0 && miss.every((r) => near(r.sup, 18, 0.01)), { n: miss.length, sample: miss.slice(0, 3) });
+  check("пулемёт поддержки: промах даёт +15 × 1,2 = 18 подавления", miss.length > 0 && miss.every((r) => near(r.sup, 18 * sfPers(22), 0.02)), { n: miss.length, sample: miss.slice(0, 3) });
 }
 {
   // миномёт ×1,5
@@ -233,10 +234,10 @@ function fireOnce(seed, shooter, target, pos, weapon) {
     res.push({ seed, fired: !!fire, skipped: ev.filter((e) => e.type === "fireSkipped").map((e) => e.data.reason), miss: !!miss, hitEff: hit ? hit.data.effect : null, sup: t.suppression, lost: loss ? loss.data.personnel : 0, pHit: fire && fire.data.pHit });
   }
   const miss = res.filter((r) => r.miss);
-  check("миномёт: промах даёт +15 × 1,5 = 22,5 подавления", miss.length > 0 && miss.every((r) => near(r.sup, 22.5, 0.01)), { n: miss.length, sample: miss.slice(0, 3), noFire: res.filter((r) => !r.fired).slice(0, 2) });
+  check("миномёт: промах даёт +15 × 1,5 = 22,5 подавления", miss.length > 0 && miss.every((r) => near(r.sup, 22.5 * Math.sqrt(3), 0.01)), { n: miss.length, sample: miss.slice(0, 3), noFire: res.filter((r) => !r.fired).slice(0, 2) });
   const eff = res.filter((r) => r.hitEff === true);
   info("миномёт: эффект", eff.slice(0, 5));
-  check("миномёт/РПГ-класс: при эффекте потеря 1 чел. с вероятностью 1", eff.length === 0 || eff.every((r) => r.lost === 1 || r.lost === 0), eff.slice(0, 5));
+  check("миномёт/РПГ-класс: при эффекте потеря 1 чел. с вероятностью 1", eff.length === 0 || eff.every((r) => r.lost === 1 || r.lost === 2 || r.lost === 0), eff.slice(0, 5));
 }
 
 // ================= 5. Пороги состояний =================

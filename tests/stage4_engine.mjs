@@ -4,7 +4,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import {
   createGame, buildWeaponsIndex, calcCarryLoad, conditionPenalties, isUnitCombatCapable, evaluateRunwayControl,
-  calcFeelsLikeC, applyCarryOver, hexNeighbors, getTargetComponents, resolveTargetChannel,
+  calcFeelsLikeC, applyCarryOver, hexNeighbors, getTargetComponents, resolveTargetChannel, calcShooterStrengthFactor,
 } from "../engine/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -463,6 +463,95 @@ function makeGame(unitOverrides = {}, opts = {}) {
     }
     check("S2.d РПГ по смешанному отряду → канал vehicle, укрытие btr_side", fires === 80 && veh === 80, { fires, veh });
     check("S2.d РПГ может уничтожить БТР и экипаж (−2 чел.)", killed > 0 && crewOk, { killed, crewOk });
+  }
+}
+
+// ================= Шаг 3: сила огня по численности стрелка =================
+{
+  const FAR3 = { zsu_hq: [150, 110], zsu_inf: [150, 100], zsu_ptrk: [140, 110], zsu_pzrk: [150, 90], zsu_mortar: [130, 115], zsu_recon: [120, 115],
+    rf_hq: [5, 110], rf_dsh1: [5, 100], rf_dsh2: [15, 110], rf_pzrk: [5, 90], rf_ptrk: [25, 115], rf_bmd: [35, 115] };
+  function mk3(pos, seed = 1, mut) {
+    const sc = JSON.parse(JSON.stringify(DATA.scenario));
+    const all = Object.assign({}, FAR3, pos);
+    for (const u of sc.units) if (all[u.id]) { u.x = all[u.id][0]; u.y = all[u.id][1]; }
+    if (mut) mut(sc);
+    const g = createGame(Object.assign({}, DATA, { scenario: sc }), { seed, fogOfWar: false });
+    g.startMatch("hotseat");
+    return g;
+  }
+  const U3 = (g, id) => g.getState().units.find((u) => u.id === id);
+  const setPers = (sc, id, n) => {
+    const u = sc.units.find((x) => x.id === id);
+    u.composition = u.composition || {};
+    u.composition.personnel = Object.assign({}, u.composition.personnel || {}, { authorized: n, current: n });
+  };
+  const setEq = (sc, id, eqId, present) => {
+    const u = sc.units.find((x) => x.id === id);
+    u.composition = u.composition || {};
+    u.composition.equipment = Array.isArray(u.composition.equipment) ? u.composition.equipment : [];
+    const e = u.composition.equipment.find((q) => q.id === eqId);
+    if (e) e.present = present; else u.composition.equipment.push({ id: eqId, present });
+  };
+  const sfExp = (n) => Math.min(1.8, Math.max(0.35, Math.sqrt(n / 9)));
+
+  // 1. pHit и strengthFactor: 22 > 8 > 3 (АК-74, 300 м)
+  {
+    const res = {};
+    for (const n of [3, 8, 9, 22, 26]) {
+      const g = mk3({ rf_dsh1: [10, 66], zsu_inf: [13, 66] }, 1, (sc) => setPers(sc, "rf_dsh1", n));
+      const pv = g.previewFire("rf_dsh1", { unitId: "zsu_inf" }, { weaponId: "ak74" });
+      res[n] = { d: pv.distanceM, pHit: pv.pHit, sf: pv.strengthFactor, basis: pv.strengthBasis, pers: U3(g, "rf_dsh1").composition.personnel.current };
+    }
+    check("S3.1 одинаковая дистанция (~300 м) и заданная численность применились", [3, 8, 9, 22, 26].every((n) => res[n].d === res[9].d && res[n].d > 200 && res[n].d < 400 && res[n].pers === n), res);
+    check("S3.1 strengthFactor: 3 < 8 < 22 и совпадает с clamp(sqrt(n/9))", res[3].sf < res[8].sf && res[8].sf < res[22].sf
+      && [3, 8, 9, 22, 26].every((n) => Math.abs(res[n].sf - sfExp(n)) < 0.002) && Math.abs(res[9].sf - 1) < 1e-9 && res[22].basis === "personnel", res);
+    check("S3.1 pHit АК на 300 м: 22 чел. > 8 чел. > 3 чел.", res[22].pHit > res[8].pHit && res[8].pHit > res[3].pHit, res);
+    check("S3.1 pHit пропорционален strengthFactor (без упора в потолок 0,95)", Math.abs(res[8].pHit / res[9].pHit - res[8].sf) < 0.005 && Math.abs(res[3].pHit / res[9].pHit - res[3].sf) < 0.005 && res[22].pHit <= 0.95, res);
+    const zero = calcShooterStrengthFactor({ composition: { personnel: { current: 0 } } }, { id: "ak74", role: "primary" }, DATA.rules);
+    check("S3.1 calcShooterStrengthFactor: 0 бойцов → 0", zero === 0, zero);
+  }
+
+  // 2. Подавление и средние потери пехоты растут с численностью; взвод 22–26 может дать 2 потери
+  {
+    const N = 400;
+    const stat = {};
+    for (const n of [3, 8, 9, 22, 26]) {
+      let supMiss = null, hits = 0, lostSum = 0, two = 0, maxLost = 0;
+      for (let seed = 1; seed <= N; seed++) {
+        const g = mk3({ rf_dsh1: [10, 66], zsu_inf: [13, 66] }, seed, (sc) => setPers(sc, "rf_dsh1", n));
+        const before = U3(g, "zsu_inf").composition.personnel.current;
+        g.planOrder({ unitId: "rf_dsh1", side: "rf", type: "fire", target: { unitId: "zsu_inf" }, weapon: "ak74" });
+        const ev = g.resolveTurn();
+        const t = U3(g, "zsu_inf");
+        const lost = before - t.composition.personnel.current;
+        const miss = ev.find((e) => e.type === "miss" && e.data.shooter === "rf_dsh1");
+        const hit = ev.find((e) => e.type === "hit" && e.data.shooter === "rf_dsh1");
+        if (miss && supMiss === null) supMiss = t.suppression;
+        if (hit && hit.data.effect) { hits++; lostSum += lost; if (lost >= 2) two++; maxLost = Math.max(maxLost, lost); }
+      }
+      stat[n] = { supMiss, hits, avgLostPerEffect: hits ? lostSum / hits : 0, two, maxLost };
+    }
+    check("S3.2 подавление при промахе растёт с численностью: 3 < 8 < 22", stat[3].supMiss < stat[8].supMiss && stat[8].supMiss < stat[22].supMiss, stat);
+    check("S3.2 подавление при промахе = 15 × 1,2 (ПКМ) × strengthFactor", [3, 8, 9, 22, 26].every((n) => Math.abs(stat[n].supMiss - 18 * sfExp(n)) < 0.02) && Math.abs(stat[9].supMiss - 18) < 0.02, stat);
+    check("S3.2 средние потери пехоты за эффект: 22 чел. > 8 чел. > 3 чел.", stat[22].avgLostPerEffect > stat[8].avgLostPerEffect && stat[8].avgLostPerEffect > stat[3].avgLostPerEffect, stat);
+    check("S3.2 отделение 8–9 чел. — не более 1 потери, взвод 22–26 чел. иногда даёт 2 потери", stat[8].maxLost <= 1 && stat[9].maxLost <= 1 && stat[3].maxLost <= 1 && stat[22].two > 0 && stat[26].two > 0 && stat[26].maxLost === 2, stat);
+  }
+
+  // 3. Бортовое оружие БМД (2А42) зависит от числа живых машин, а не от числа пехоты
+  {
+    const pvOf = (pers, bmd) => {
+      const g = mk3({ rf_bmd: [10, 66], zsu_inf: [16, 66] }, 1, (sc) => { setPers(sc, "rf_bmd", pers); setEq(sc, "rf_bmd", "bmd", bmd); });
+      return g.previewFire("rf_bmd", { unitId: "zsu_inf" }, { weaponId: "2a42" });
+    };
+    const a = pvOf(22, 3), b = pvOf(8, 3), c = pvOf(22, 1), d = pvOf(22, 2);
+    const brief = (p) => p && { w: p.weaponId, ok: p.ok, reason: p.reason, pHit: p.pHit, sf: p.strengthFactor, basis: p.strengthBasis, n: p.strengthPlatforms };
+    check("S3.3 2А42: strengthBasis = platform", a && a.weaponId === "2a42" && a.strengthBasis === "platform" && a.strengthPlatforms === 3, brief(a));
+    check("S3.3 2А42: 3 БМД — strengthFactor = sqrt(3), не зависит от числа пехоты (22 vs 8)", a && b && Math.abs(a.strengthFactor - Math.sqrt(3)) < 0.002 && a.strengthFactor === b.strengthFactor && a.pHit === b.pHit, { a: brief(a), b: brief(b) });
+    check("S3.3 2А42: 1 БМД → 1,00; 2 БМД → sqrt(2); 3 БМД → sqrt(3); pHit растёт с числом машин", c && d && Math.abs(c.strengthFactor - 1) < 1e-9 && Math.abs(d.strengthFactor - Math.SQRT2) < 0.002
+      && c.pHit < d.pHit && d.pHit < a.pHit, { c: brief(c), d: brief(d), a: brief(a) });
+    const gm = mk3({ zsu_mortar: [10, 66], rf_dsh1: [16, 66] }, 1);
+    const pm = gm.previewFire("zsu_mortar", { unitId: "rf_dsh1" });
+    check("S3.3 миномёт 120-мм: расчётное оружие, 3 ствола → platform, sqrt(3)", pm && pm.strengthBasis === "platform" && pm.strengthPlatforms === 3 && Math.abs(pm.strengthFactor - Math.sqrt(3)) < 0.002, brief(pm));
   }
 }
 

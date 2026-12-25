@@ -1135,6 +1135,8 @@ export function createGame(data, opts = {}) {
           modifiers: bd.modifiers, pPenetrate: bd.pPenetrate,
           targetChannel: bd.targetChannel || (bd.isArmor ? "vehicle" : "infantry"),
           targetPosture: bd.targetPosture || null,
+          strengthFactor: bd.strengthFactor !== undefined ? bd.strengthFactor : 1,
+          strengthBasis: bd.strengthBasis || "personnel",
         },
       }, fireVis));
 
@@ -1171,10 +1173,23 @@ export function createGame(data, opts = {}) {
               ? lossesCfg.personnelLossChanceByAmmo[bd.ammo] : 1;
             const pCount = (lossesCfg.personnelByAmmo && lossesCfg.personnelByAmmo[bd.ammo] !== undefined)
               ? lossesCfg.personnelByAmmo[bd.ammo] : 1;
-            if (pChance >= 1 || rng.next() < pChance) {
-              rec.personnelLost += pCount;
+            // Шаг 3: потери пехоты масштабируются численностью стрелка (strengthFactor).
+            // Первая потеря: бросок < clamp(chance × sf, 0, 1); при sf > 1 возможна вторая потеря
+            // с шансом clamp((sf − 1) × chance, 0, 1). При sf = 1 (отделение 9 чел.) — как раньше.
+            const sf = typeof bd.strengthFactor === "number" ? bd.strengthFactor : 1;
+            const pFirst = clamp(pChance * sf, 0, 1);
+            let lost = 0;
+            if (pFirst > 0 && (pFirst >= 1 || rng.next() < pFirst)) {
+              lost = pCount;
+              if (sf > 1) {
+                const pSecond = clamp((sf - 1) * pChance, 0, 1);
+                if (pSecond > 0 && (pSecond >= 1 || rng.next() < pSecond)) lost += pCount;
+              }
+            }
+            if (lost > 0) {
+              rec.personnelLost += lost;
               // Канал «пехота»: потери только из спешенной пехоты, техника не уничтожается.
-              if (channel === "infantry") rec.infantryLost += pCount;
+              if (channel === "infantry") rec.infantryLost += lost;
             }
           }
         }
@@ -1189,7 +1204,10 @@ export function createGame(data, opts = {}) {
       if (targetUnit) {
         const rec = ensurePending(targetUnit.id);
         const wMult = suppressionWeaponMultiplier(bd.weaponCategory, bd.weaponRole, hasSupportWeapon(shooter), moraleRules);
-        rec.shots.push({ shooterSide: shooter.side, wMult, hitNoEffect: isHit && !penetrated });
+        rec.shots.push({
+          shooterSide: shooter.side, wMult, hitNoEffect: isHit && !penetrated,
+          strengthFactor: typeof bd.strengthFactor === "number" ? bd.strengthFactor : 1,
+        });
       }
     }
 
@@ -1265,8 +1283,10 @@ export function createGame(data, opts = {}) {
       let dSup = 0;
       let dMor = 0;
       for (const sh of rec.shots) {
-        dSup += (supCfg.perFire || 15) * sh.wMult;
-        if (sh.hitNoEffect) dSup += (supCfg.perHitNoEffect || 10);
+        // Шаг 3: подавление от выстрела масштабируется численностью стрелка.
+        const sf = typeof sh.strengthFactor === "number" ? sh.strengthFactor : 1;
+        dSup += (supCfg.perFire || 15) * sh.wMult * sf;
+        if (sh.hitNoEffect) dSup += (supCfg.perHitNoEffect || 10) * sf;
         dMor += (morCfg.perFire !== undefined ? morCfg.perFire : -3);
       }
       if (actualPersLost > 0) {
