@@ -55,12 +55,12 @@ export function createScene(container) {
   scene.background = new THREE.Color(LIGHTING_MODES.day.bg);
   scene.fog = new THREE.FogExp2(LIGHTING_MODES.day.fogColor, LIGHTING_MODES.day.fogDensity);
 
+  const isMobile = window.innerWidth <= 760;
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
     powerPreference: "high-performance",
-    preserveDrawingBuffer: true,
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
   renderer.setSize(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = LIGHTING_MODES.day.exposure;
@@ -78,7 +78,8 @@ export function createScene(container) {
   const sun = new THREE.DirectionalLight(LIGHTING_MODES.day.sunColor, LIGHTING_MODES.day.sunIntensity);
   sun.position.set(...LIGHTING_MODES.day.sunPos);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  const shadowRes = isMobile ? 1024 : 2048;
+  sun.shadow.mapSize.set(shadowRes, shadowRes);
   sun.shadow.camera.near = 10;
   sun.shadow.camera.far = 520;
   const d = 150;

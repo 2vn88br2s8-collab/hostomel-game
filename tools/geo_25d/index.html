@@ -15,27 +15,41 @@
       --accent: #4fc3ff;
       --gold: #ffd24c;
       --ok: #46d98f;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      width: 100%; height: 100%; overflow: hidden;
+      width: 100%; height: 100%; height: 100dvh; overflow: hidden;
       background: var(--bg); color: var(--text);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       font-size: 13px;
       overscroll-behavior: none;
     }
+    button, .file-btn, .chk-row {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
     #viewport, #viewport canvas {
-      position: fixed; inset: 0; width: 100%; height: 100%;
+      position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh;
+      z-index: 1;
       touch-action: none;
       -webkit-user-select: none;
       user-select: none;
     }
 
     .topbar {
-      position: fixed; top: 8px; left: 8px; right: 8px; z-index: 22;
+      position: fixed;
+      top: calc(8px + var(--sat));
+      left: calc(8px + var(--sal));
+      right: calc(8px + var(--sar));
+      z-index: 22;
       display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
-      padding: 7px 10px; backdrop-filter: blur(8px);
+      padding: 7px 10px;
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
     }
     .brand { display: flex; align-items: center; gap: 6px; font-weight: 700; letter-spacing: 0.2px; margin-right: 4px; }
     .pill-offline { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: rgba(70,217,143,0.16); color: var(--ok); border: 1px solid rgba(70,217,143,0.45); }
@@ -69,13 +83,14 @@
     .file-btn input { display: none; }
 
     .panel-left, .panel-right {
-      position: fixed; top: 58px; z-index: 20;
+      position: fixed; top: calc(58px + var(--sat)); z-index: 20;
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; backdrop-filter: blur(8px);
-      max-height: calc(100vh - 116px); overflow-y: auto;
+      padding: 10px 12px;
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+      max-height: calc(100dvh - 116px - var(--sat) - var(--sab)); overflow-y: auto;
     }
-    .panel-left { left: 8px; width: 240px; display: flex; flex-direction: column; gap: 10px; }
-    .panel-right { right: 8px; width: 268px; }
+    .panel-left { left: calc(8px + var(--sal)); width: 240px; display: flex; flex-direction: column; gap: 10px; }
+    .panel-right { right: calc(8px + var(--sar)); width: 268px; }
     .panel-left.collapsed, .panel-right.collapsed { display: none; }
 
     .panel-header {
@@ -88,24 +103,25 @@
       color: var(--accent); font-weight: 700;
     }
     .panel-close-btn {
-      width: 26px; height: 26px; border-radius: 6px;
+      width: 30px; height: 30px; border-radius: 6px;
       border: 1px solid var(--border); background: rgba(255,255,255,0.06);
-      color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+      color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
       line-height: 1;
     }
     .panel-close-btn:hover { border-color: var(--accent); color: var(--accent); }
 
     .sec-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
-    .chk-row { display: flex; align-items: center; gap: 7px; padding: 3px 0; cursor: pointer; user-select: none; }
-    .chk-row input { accent-color: var(--accent); }
+    .chk-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; min-height: 28px; cursor: pointer; user-select: none; }
+    .chk-row input { width: 16px; height: 16px; accent-color: var(--accent); }
     .slider-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .slider-row input { flex: 1; accent-color: var(--accent); }
+    .slider-row input { flex: 1; accent-color: var(--accent); min-height: 28px; }
 
-    .cam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .cam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .cam-grid button {
       background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border);
-      border-radius: 6px; padding: 6px 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+      border-radius: 6px; padding: 7px 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+      min-height: 32px;
     }
     .cam-grid button:hover { border-color: var(--accent); }
     .cam-grid button.wide { grid-column: span 2; }
@@ -118,57 +134,86 @@
     .kv strong { text-align: right; color: var(--text); }
     .hint { margin-top: 8px; font-size: 11px; color: var(--muted); line-height: 1.4; }
     .dive-btn {
-      margin-top: 10px; width: 100%; padding: 8px 10px; border-radius: 7px; border: none;
-      background: var(--gold); color: #10161e; font-weight: 700; cursor: pointer; font-size: 12px;
+      margin-top: 10px; width: 100%; padding: 10px 12px; border-radius: 7px; border: none;
+      background: var(--gold); color: #10161e; font-weight: 700; cursor: pointer; font-size: 13px;
+      min-height: 38px;
     }
     .dive-btn:hover { filter: brightness(1.06); }
 
     .zoom-controls {
-      position: fixed; right: 10px; bottom: 52px; z-index: 21;
+      position: fixed;
+      right: calc(10px + var(--sar));
+      bottom: calc(52px + var(--sab));
+      z-index: 21;
       display: flex; flex-direction: column; gap: 6px;
     }
     .zoom-controls button {
       width: 44px; height: 44px; border-radius: 10px;
       background: var(--panel); color: var(--text);
-      border: 1px solid var(--border); backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
       font-size: 22px; font-weight: 700; line-height: 1;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
-      touch-action: manipulation;
     }
     .zoom-controls button:hover, .zoom-controls button:active {
       border-color: var(--accent); color: var(--accent);
     }
 
     .bottombar {
-      position: fixed; bottom: 8px; left: 8px; right: 8px; z-index: 19;
+      position: fixed;
+      bottom: calc(8px + var(--sab));
+      left: calc(8px + var(--sal));
+      right: calc(8px + var(--sar));
+      z-index: 19;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
-      padding: 6px 10px; font-size: 12px; color: var(--muted); backdrop-filter: blur(8px);
+      padding: 6px 10px; font-size: 12px; color: var(--muted);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
     }
     #hover-bar { color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #status-text { white-space: nowrap; font-size: 11px; }
 
     @media (max-width: 760px) {
       .topbar {
-        top: 6px; left: 6px; right: 6px;
-        padding: 5px 7px; gap: 5px;
+        top: calc(6px + var(--sat));
+        left: calc(6px + var(--sal));
+        right: calc(6px + var(--sar));
+        padding: 6px 7px; gap: 5px;
       }
       .brand { font-size: 12px; margin-right: 2px; }
       .pill-offline, .file-btn { display: none; }
-      .seg button { padding: 5px 7px; font-size: 11px; }
-      .panel-toggle-btn { padding: 5px 8px; font-size: 11px; }
+      .seg button { padding: 7px 9px; font-size: 12px; min-height: 34px; }
+      .panel-toggle-btn { padding: 7px 9px; font-size: 12px; min-height: 34px; }
       .topbar-toggles { margin-left: auto; }
 
       .panel-left {
-        top: auto; bottom: 48px; left: 6px; right: 60px;
-        width: auto; max-height: 52vh;
+        top: auto;
+        bottom: calc(50px + var(--sab));
+        left: calc(6px + var(--sal));
+        right: calc(60px + var(--sar));
+        width: auto; max-height: 52dvh;
       }
       .panel-right {
-        top: auto; bottom: 48px; left: 6px; right: 60px;
-        width: auto; max-height: 46vh;
+        top: auto;
+        bottom: calc(50px + var(--sab));
+        left: calc(6px + var(--sal));
+        right: calc(60px + var(--sar));
+        width: auto; max-height: 46dvh;
       }
-      .zoom-controls { right: 8px; bottom: 48px; }
-      .bottombar { bottom: 6px; left: 6px; right: 6px; padding: 5px 8px; font-size: 11px; }
+      .panel-close-btn { width: 34px; height: 34px; font-size: 15px; }
+      .chk-row { min-height: 34px; }
+      .cam-grid button { min-height: 36px; font-size: 12px; }
+      .zoom-controls {
+        right: calc(8px + var(--sar));
+        bottom: calc(50px + var(--sab));
+      }
+      .bottombar {
+        bottom: calc(6px + var(--sab));
+        left: calc(6px + var(--sal));
+        right: calc(6px + var(--sar));
+        padding: 7px 9px; font-size: 11px;
+      }
+      #hover-bar { cursor: pointer; }
       #status-text { display: none; }
     }
   </style>
@@ -184,14 +229,14 @@
     </div>
 
     <div class="seg" role="group" aria-label="Уровень карты">
-      <button data-map="north_theater" class="active">ТВД Север</button>
-      <button data-map="hostomel">Гостомель</button>
+      <button data-map="north_theater" class="active" type="button">ТВД Север</button>
+      <button data-map="hostomel" type="button">Гостомель</button>
     </div>
 
     <div class="seg" role="group" aria-label="Освещение">
-      <button data-light="day" class="active">День</button>
-      <button data-light="dusk">Сумерки</button>
-      <button data-light="thermal">ТПВ</button>
+      <button data-light="day" class="active" type="button">День</button>
+      <button data-light="dusk" type="button">Сумерки</button>
+      <button data-light="thermal" type="button">ТПВ</button>
     </div>
 
     <div class="topbar-toggles">
@@ -228,9 +273,9 @@
     <div>
       <div class="sec-title">Камера 2.5D</div>
       <div class="cam-grid">
-        <button id="btn-cam-oblique">Наклон 2.5D</button>
-        <button id="btn-cam-top">Сверху (2D)</button>
-        <button id="btn-cam-focus" class="wide">Фокус: Гостомель / Антонов</button>
+        <button id="btn-cam-oblique" type="button">Наклон 2.5D</button>
+        <button id="btn-cam-top" type="button">Сверху (2D)</button>
+        <button id="btn-cam-focus" class="wide" type="button">Фокус: Гостомель / Антонов</button>
       </div>
       <div class="hint">1 палец / ЛКМ — сдвиг · 2 пальца / Колесо — зум · ПКМ — поворот</div>
     </div>

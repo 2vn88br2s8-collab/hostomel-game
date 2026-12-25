@@ -69,11 +69,24 @@ btnToggleLayers.addEventListener("click", () => setPanelOpen("left", panelLeft.c
 btnCloseLayers.addEventListener("click", () => setPanelOpen("left", false));
 btnToggleInspector.addEventListener("click", () => setPanelOpen("right", panelRight.classList.contains("collapsed")));
 btnCloseInspector.addEventListener("click", () => setPanelOpen("right", false));
+hoverBarEl.addEventListener("click", () => {
+  if (isMobileViewport()) setPanelOpen("right", panelRight.classList.contains("collapsed"));
+});
 
 const sceneCtx = createScene(viewport);
-const camCtrl = createCamera((viewport.clientWidth || window.innerWidth) / Math.max(1, viewport.clientHeight || window.innerHeight));
+let needsRender = true;
+let lastScaledDist = -1;
+function requestRender() {
+  needsRender = true;
+}
+
+const camCtrl = createCamera(
+  (viewport.clientWidth || window.innerWidth) / Math.max(1, viewport.clientHeight || window.innerHeight),
+  requestRender
+);
 
 let current = null;
+let loadSeq = 0;
 
 function ownerLabelRu(owner) {
   if (owner === "zsu") return "ЗСУ";
@@ -261,8 +274,10 @@ function mountWorld(key, world) {
 
   controls.setMapBounds(world.worldWidth, world.worldDepth);
   symbols.updateScale(camCtrl.state.distance);
+  lastScaledDist = camCtrl.state.distance;
 
   current = { key, world, terrain, buildings, vegetation, hexGrid, symbols, exag: world.defaultExag };
+  requestRender();
   setActiveButton("[data-map]", "data-map", key);
   updateInspectorDefault(world);
   const hg = world.fmap.hexGrid;
@@ -279,6 +294,7 @@ function mountWorld(key, world) {
     setLightingMode: (m) => {
       sceneCtx.setLightingMode(m, current?.terrain?.material);
       setActiveButton("[data-light]", "data-light", m);
+      requestRender();
     },
   };
 }
@@ -286,11 +302,14 @@ function mountWorld(key, world) {
 async function loadMapByKey(key) {
   const url = MAP_URLS[key];
   if (!url) return;
+  const seq = ++loadSeq;
   statusEl.textContent = `Загрузка ${key}.fmap…`;
   try {
     const world = await loadFmapUrl(url);
+    if (seq !== loadSeq) return;
     mountWorld(key, world);
   } catch (err) {
+    if (seq !== loadSeq) return;
     console.error(err);
     statusEl.textContent = "Ошибка загрузки FMAP: " + err.message;
   }
@@ -302,6 +321,7 @@ const controls = createCameraControls(sceneCtx.renderer.domElement, camCtrl, {
   onHover(res) {
     if (!current || !res) {
       current?.hexGrid?.setHoveredHex(null);
+      requestRender();
       return;
     }
     if (res.kind === "terrain") {
@@ -310,6 +330,7 @@ const controls = createCameraControls(sceneCtx.renderer.domElement, camCtrl, {
       const [lat, lon] = current.world.mToLatLng(mx, my);
       const hex = current.world.mToHex(mx, my);
       current.hexGrid.setHoveredHex(hex);
+      requestRender();
       if (!current.world.isStrategic) {
         const code = hex ? current.world.getHexTerrainCode(hex[0], hex[1]) : null;
         hoverBarEl.textContent = hex
@@ -332,8 +353,12 @@ const controls = createCameraControls(sceneCtx.renderer.domElement, camCtrl, {
       current.symbols.setSelected(res.meta);
       if (res.meta.hex) current.hexGrid.setSelectedHex(res.meta.hex);
       showSymbolInspector(res.meta);
+      if (isMobileViewport()) setPanelOpen("right", true);
+      requestRender();
     } else if (res.kind === "terrain") {
       showTerrainInspector(res.point);
+      if (isMobileViewport()) setPanelOpen("right", true);
+      requestRender();
     }
   },
   onDoubleClick(res) {
@@ -358,6 +383,7 @@ document.querySelectorAll("[data-light]").forEach((btn) => {
     const mode = btn.getAttribute("data-light");
     sceneCtx.setLightingMode(mode, current?.terrain?.material);
     setActiveButton("[data-light]", "data-light", mode);
+    requestRender();
   });
 });
 
@@ -371,19 +397,33 @@ exagSlider.addEventListener("input", () => {
   current.vegetation.updateExaggeration(val);
   current.hexGrid.updateExaggeration(val);
   current.symbols.updateExaggeration(val);
+  current.symbols.updateScale(camCtrl.state.distance);
+  requestRender();
 });
 
 chkHex.addEventListener("change", () => {
-  if (current) current.hexGrid.group.visible = chkHex.checked && current.hexGrid.hasGrid;
+  if (current) {
+    current.hexGrid.group.visible = chkHex.checked && current.hexGrid.hasGrid;
+    requestRender();
+  }
 });
 chkBuildings.addEventListener("change", () => {
-  if (current) current.buildings.group.visible = chkBuildings.checked && current.buildings.count > 0;
+  if (current) {
+    current.buildings.group.visible = chkBuildings.checked && current.buildings.count > 0;
+    requestRender();
+  }
 });
 chkVeg.addEventListener("change", () => {
-  if (current) current.vegetation.group.visible = chkVeg.checked && current.vegetation.count > 0;
+  if (current) {
+    current.vegetation.group.visible = chkVeg.checked && current.vegetation.count > 0;
+    requestRender();
+  }
 });
 chkSymbols.addEventListener("change", () => {
-  if (current) current.symbols.group.visible = chkSymbols.checked;
+  if (current) {
+    current.symbols.group.visible = chkSymbols.checked;
+    requestRender();
+  }
 });
 
 document.getElementById("btn-zoom-in").addEventListener("click", () => controls.zoomIn());
@@ -433,29 +473,28 @@ document.getElementById("fmap-file").addEventListener("change", async (ev) => {
   }
 });
 
-window.addEventListener("resize", () => sceneCtx.resize(camCtrl.camera));
+window.addEventListener("resize", () => {
+  sceneCtx.resize(camCtrl.camera);
+  requestRender();
+});
 
 let lastTs = performance.now();
-let frames = 0;
-let fpsAcc = 0;
 
 function animate(ts) {
   requestAnimationFrame(animate);
   const dt = Math.min(0.05, (ts - lastTs) / 1000);
   lastTs = ts;
   controls.tick(dt);
-  if (current) {
+  if (!needsRender) return;
+  needsRender = false;
+  const rStart = performance.now();
+  if (current && Math.abs(camCtrl.state.distance - lastScaledDist) > 0.05) {
     current.symbols.updateScale(camCtrl.state.distance);
+    lastScaledDist = camCtrl.state.distance;
   }
   sceneCtx.renderer.render(sceneCtx.scene, camCtrl.camera);
-
-  frames++;
-  fpsAcc += dt;
-  if (fpsAcc >= 0.5) {
-    fpsEl.textContent = Math.round(frames / fpsAcc) + " FPS";
-    frames = 0;
-    fpsAcc = 0;
-  }
+  const rMs = performance.now() - rStart;
+  fpsEl.textContent = rMs < 1 ? "60 FPS" : Math.min(60, Math.round(1000 / Math.max(16, rMs))) + " FPS";
 }
 requestAnimationFrame(animate);
 

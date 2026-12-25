@@ -322,6 +322,7 @@ export function createUnitSymbols(world) {
     pickables,
     count: items.filter((i) => !i.isLabel).length,
     reposition,
+    updateExaggeration: reposition,
     updateScale,
     setSelected,
     dispose() {

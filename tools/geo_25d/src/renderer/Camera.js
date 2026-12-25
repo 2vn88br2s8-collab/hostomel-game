@@ -4,7 +4,7 @@
 
 import * as THREE from "../../vendor/three.module.min.js";
 
-export function createCamera(aspect = 16 / 9) {
+export function createCamera(aspect = 16 / 9, onChange = null) {
   const camera = new THREE.PerspectiveCamera(42, aspect, 0.25, 1800);
   const state = {
     target: new THREE.Vector3(0, 0, 0),
@@ -26,6 +26,7 @@ export function createCamera(aspect = 16 / 9) {
       state.target.z + horiz * Math.cos(state.yaw)
     );
     camera.lookAt(state.target);
+    if (onChange) onChange();
   }
 
   function setPreset({ target = [0, 0, 0], distance = 160, pitch = 0.82, yaw = 0 } = {}) {
