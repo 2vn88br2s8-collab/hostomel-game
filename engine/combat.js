@@ -339,7 +339,120 @@ export function calcShooterStrengthFactor(shooter, weapon, rules, weaponsIdx) {
   const ref = combat && typeof combat.strengthRefPersonnel === "number" && combat.strengthRefPersonnel > 0 ? combat.strengthRefPersonnel : 9;
   const personnel = Math.max(0, livePersonnelOfTarget(shooter));
   if (personnel <= 0) return 0;
-  return clamp(Math.sqrt(personnel / ref), 0.35, 1.8);
+  // Шаг 4: легкораненые остаются в строю, но учитываются как 0,5 боеспособного бойца.
+  const effective = effectiveCombatPersonnel(shooter, personnel);
+  if (effective <= 0) return 0;
+  return clamp(Math.sqrt(effective / ref), 0.35, 1.8);
+}
+
+/**
+ * Эффективная численность для силы огня пехотного оружия (шаг 4):
+ * effectivePersonnel = max(0, personnel − 0.5 × min(personnel, lightWounded)).
+ */
+export function effectiveCombatPersonnel(unit, personnel) {
+  const n = typeof personnel === "number" ? personnel : Math.max(0, livePersonnelOfTarget(unit));
+  const lw = unit && typeof unit.lightWounded === "number" && unit.lightWounded > 0 ? unit.lightWounded : 0;
+  return Math.max(0, n - 0.5 * Math.min(n, lw));
+}
+
+// ---------- шаг 4: потери внутри подбитой машины ----------
+export const DEFAULT_VEHICLE_KILL_CASUALTIES = Object.freeze({
+  crewHitChance: 0.65,
+  passengerHitChance: 0.55,
+  kiaShare: 0.30,
+  heavyWoundedShare: 0.35,
+  moraleWeights: Object.freeze({ kia: 1.0, woundedHeavy: 0.7, woundedLight: 0.25 }),
+  vehicleKillSuppressionBonus: 12,
+  suppressionPerWeightedLoss: 6,
+});
+
+/** Параметры броска потерь при подбитии машины: rules.combat.vehicleKillCasualties поверх значений по умолчанию. */
+export function vehicleKillCasualtyRules(rules) {
+  const combat = rules && rules.combat ? rules.combat : rules;
+  const c = (combat && combat.vehicleKillCasualties) || {};
+  const d = DEFAULT_VEHICLE_KILL_CASUALTIES;
+  const num = (v, def) => (typeof v === "number" && Number.isFinite(v) ? v : def);
+  const mw = c.moraleWeights || {};
+  return {
+    crewHitChance: num(c.crewHitChance, d.crewHitChance),
+    passengerHitChance: num(c.passengerHitChance, d.passengerHitChance),
+    kiaShare: num(c.kiaShare, d.kiaShare),
+    heavyWoundedShare: num(c.heavyWoundedShare, d.heavyWoundedShare),
+    moraleWeights: {
+      kia: num(mw.kia, d.moraleWeights.kia),
+      woundedHeavy: num(mw.woundedHeavy, d.moraleWeights.woundedHeavy),
+      woundedLight: num(mw.woundedLight, d.moraleWeights.woundedLight),
+    },
+    vehicleKillSuppressionBonus: num(c.vehicleKillSuppressionBonus, d.vehicleKillSuppressionBonus),
+    suppressionPerWeightedLoss: num(c.suppressionPerWeightedLoss, d.suppressionPerWeightedLoss),
+  };
+}
+
+function rngFn(rng) {
+  if (typeof rng === "function") return rng;
+  if (rng && typeof rng.next === "function") return () => rng.next();
+  return Math.random;
+}
+
+/**
+ * Бросок потерь среди людей внутри подбитой машины (шаг 4).
+ * params: { crewInside, passengersInside, cfg } — cfg = rules.combat.vehicleKillCasualties (или rules целиком).
+ * Для каждого человека внутри: rng() < hitChance (экипаж — crewHitChance, десант — passengerHitChance);
+ * если пострадал, r = rng(): r < kiaShare → погибший; r < kiaShare + heavyWoundedShare → тяжелораненый; иначе легкораненый.
+ * rng — функция () → [0,1) или генератор с next().
+ */
+export function rollVehicleKillCasualties(params, rng) {
+  const p = params || {};
+  const rawCfg = p.cfg && p.cfg.combat ? p.cfg.combat.vehicleKillCasualties : p.cfg;
+  const cfg = vehicleKillCasualtyRules({ combat: { vehicleKillCasualties: rawCfg || {} } });
+  const w = cfg.moraleWeights;
+  const next = rngFn(rng);
+  const crewInside = Math.max(0, Math.floor(Number(p.crewInside) || 0));
+  const passengersInside = Math.max(0, Math.floor(Number(p.passengersInside) || 0));
+  let kia = 0, woundedHeavy = 0, woundedLight = 0;
+  const rollOne = (chance) => {
+    if (!(next() < chance)) return;
+    const r = next();
+    if (r < cfg.kiaShare) kia++;
+    else if (r < cfg.kiaShare + cfg.heavyWoundedShare) woundedHeavy++;
+    else woundedLight++;
+  };
+  for (let i = 0; i < crewInside; i++) rollOne(cfg.crewHitChance);
+  for (let i = 0; i < passengersInside; i++) rollOne(cfg.passengerHitChance);
+  return {
+    crewInside, passengersInside, totalInside: crewInside + passengersInside,
+    kia, woundedHeavy, woundedLight,
+    outOfAction: kia + woundedHeavy,
+    moraleWeight: +(kia * w.kia + woundedHeavy * w.woundedHeavy + woundedLight * w.woundedLight).toFixed(3),
+  };
+}
+
+/**
+ * Кто находится внутри подбитой машины (шаг 4). Вызывать до уменьшения present у подбитой машины.
+ * - crewInside — экипаж машины (rules.logistics.vehicles[eqId].crew), не больше доступных людей;
+ * - passengersInside — 0 в бою/на стоянке (пехота спешена); на марше
+ *   min(maxPassengers, ceil(mountedTotal / aliveVehiclesBeforeHit)),
+ *   где mountedTotal = max(0, min(totalPassengerSeats, personnel − totalCrew)).
+ * opts: { onMarch, personnel, aliveVehiclesBeforeHit }.
+ */
+export function vehicleKillOccupants(unit, eqId, rules, opts = {}) {
+  const combatRules = rules && rules.combat ? rules.combat : rules;
+  const onMarch = opts.onMarch === true;
+  const personnel = Math.max(0, Math.floor(typeof opts.personnel === "number" ? opts.personnel : livePersonnelOfTarget(unit)));
+  const comp = getTargetComponents(unit, rules, { onMarch });
+  const crewEach = vehicleCrewSize(eqId, rules, combatRules);
+  const paxEach = vehiclePassengerSeats(eqId, rules);
+  const crewInside = Math.max(0, Math.min(crewEach, personnel));
+  let passengersInside = 0;
+  if (onMarch) {
+    const totalCrew = comp.crewInVehicles;
+    const totalPassengerSeats = Math.max(0, comp.vehicleSeats - comp.crewInVehicles);
+    const mountedTotal = Math.max(0, Math.min(totalPassengerSeats, personnel - totalCrew));
+    const alive = typeof opts.aliveVehiclesBeforeHit === "number" ? opts.aliveVehiclesBeforeHit : comp.vehiclesAlive;
+    if (alive > 0 && mountedTotal > 0) passengersInside = Math.min(paxEach, Math.ceil(mountedTotal / alive));
+    passengersInside = Math.max(0, Math.min(passengersInside, personnel - crewInside));
+  }
+  return { crewInside, passengersInside, posture: onMarch ? "march" : "combat" };
 }
 
 /**

@@ -5,6 +5,7 @@ import { fileURLToPath } from "url";
 import {
   createGame, buildWeaponsIndex, calcCarryLoad, conditionPenalties, isUnitCombatCapable, evaluateRunwayControl,
   calcFeelsLikeC, applyCarryOver, hexNeighbors, getTargetComponents, resolveTargetChannel, calcShooterStrengthFactor,
+  rollVehicleKillCasualties, vehicleKillOccupants, effectiveCombatPersonnel,
 } from "../engine/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -458,7 +459,10 @@ function makeGame(unitOverrides = {}, opts = {}) {
       const t = U2(g, "zsu_ptrk");
       if (eqPresent(t, "btr") < 1) {
         killed++;
-        if (t.composition.personnel.current !== 5) crewOk = false;
+        // Шаг 4: потери внутри подбитой машины — бросок; выбывают погибшие и тяжелораненые, легкораненые остаются.
+        const hv = ev.find((e) => e.type === "hit" && e.data.vehicleCasualties);
+        const vc = hv && hv.data.vehicleCasualties;
+        if (!vc || vc.passengersInside !== 0 || t.composition.personnel.current !== 7 - (vc.kia + vc.woundedHeavy) || (t.lightWounded || 0) !== vc.woundedLight) crewOk = false;
       }
     }
     check("S2.d РПГ по смешанному отряду → канал vehicle, укрытие btr_side", fires === 80 && veh === 80, { fires, veh });
@@ -552,6 +556,136 @@ function makeGame(unitOverrides = {}, opts = {}) {
     const gm = mk3({ zsu_mortar: [10, 66], rf_dsh1: [16, 66] }, 1);
     const pm = gm.previewFire("zsu_mortar", { unitId: "rf_dsh1" });
     check("S3.3 миномёт 120-мм: расчётное оружие, 3 ствола → platform, sqrt(3)", pm && pm.strengthBasis === "platform" && pm.strengthPlatforms === 3 && Math.abs(pm.strengthFactor - Math.sqrt(3)) < 0.002, brief(pm));
+  }
+}
+
+
+// ================= Шаг 4: потери внутри подбитой машины (погибшие / тяжелораненые / легкораненые) =================
+{
+  const FAR4 = { zsu_hq: [150, 110], zsu_inf: [150, 100], zsu_ptrk: [140, 110], zsu_pzrk: [150, 90], zsu_mortar: [130, 115], zsu_recon: [120, 115],
+    rf_hq: [5, 110], rf_dsh1: [5, 100], rf_dsh2: [15, 110], rf_pzrk: [5, 90], rf_ptrk: [25, 115], rf_bmd: [35, 115] };
+  function mk4(pos, seed = 1) {
+    const sc = JSON.parse(JSON.stringify(DATA.scenario));
+    const all = Object.assign({}, FAR4, pos);
+    for (const u of sc.units) if (all[u.id]) { u.x = all[u.id][0]; u.y = all[u.id][1]; }
+    const g = createGame(Object.assign({}, DATA, { scenario: sc }), { seed, fogOfWar: false });
+    g.startMatch("hotseat");
+    return g;
+  }
+  const U4 = (g, id) => g.getState().units.find((u) => u.id === id);
+  const eqP = (u, id) => { const e = u.composition.equipment.find((q) => q.id === id); return e ? e.present : 0; };
+
+  // 1. Распределение броска rollVehicleKillCasualties
+  {
+    const { createRng } = await import("../engine/rng.js");
+    const rng = createRng(20261226);
+    const N = 4000;
+    let kia = 0, heavy = 0, light = 0, unaffected = 0, fullWipe = 0, inside = 0;
+    let badWeight = 0;
+    const bySeverity = { kia: [], heavy: [], light: [] };
+    for (let i = 0; i < N; i++) {
+      const r = rollVehicleKillCasualties({ crewInside: 3, passengersInside: 5 }, rng);
+      kia += r.kia; heavy += r.woundedHeavy; light += r.woundedLight;
+      inside += r.totalInside;
+      unaffected += r.totalInside - (r.kia + r.woundedHeavy + r.woundedLight);
+      if (r.kia + r.woundedHeavy + r.woundedLight === r.totalInside) fullWipe++;
+      const wExp = +(r.kia * 1.0 + r.woundedHeavy * 0.7 + r.woundedLight * 0.25).toFixed(3);
+      if (Math.abs(r.moraleWeight - wExp) > 1e-9 || r.outOfAction !== r.kia + r.woundedHeavy || r.crewInside !== 3 || r.passengersInside !== 5) badWeight++;
+      if (r.kia + r.woundedHeavy + r.woundedLight === 1) {
+        if (r.kia === 1) bySeverity.kia.push(r.moraleWeight);
+        else if (r.woundedHeavy === 1) bySeverity.heavy.push(r.moraleWeight);
+        else bySeverity.light.push(r.moraleWeight);
+      }
+    }
+    const affected = kia + heavy + light;
+    check("S4.1 бросок: встречаются погибшие, тяжелораненые и легкораненые; часть людей внутри не страдает (не полное выбывание)", kia > 0 && heavy > 0 && light > 0 && unaffected > 0 && fullWipe < N, { kia, heavy, light, unaffected, fullWipe, N });
+    check("S4.1 доли тяжести среди пострадавших близки к 0,30 / 0,35 / 0,35", Math.abs(kia / affected - 0.30) < 0.04 && Math.abs(heavy / affected - 0.35) < 0.04 && Math.abs(light / affected - 0.35) < 0.04, { kia: kia / affected, heavy: heavy / affected, light: light / affected });
+    check("S4.1 доля пострадавших среди 8 человек внутри согласуется с шансами 0,65/0,55", Math.abs(affected / inside - (3 * 0.65 + 5 * 0.55) / 8) < 0.03, { share: affected / inside });
+    check("S4.1 outOfAction = погибшие + тяжелораненые; moraleWeight по весам", badWeight === 0, { badWeight });
+    check("S4.1 moraleWeight растёт с тяжестью: погибший 1,0 > тяжелораненый 0,7 > легкораненый 0,25",
+      bySeverity.kia.length > 0 && bySeverity.heavy.length > 0 && bySeverity.light.length > 0
+      && bySeverity.kia.every((w) => w === 1) && bySeverity.heavy.every((w) => w === 0.7) && bySeverity.light.every((w) => w === 0.25),
+      { k: bySeverity.kia.length, h: bySeverity.heavy.length, l: bySeverity.light.length });
+    const none = rollVehicleKillCasualties({ crewInside: 0, passengersInside: 0 }, rng);
+    check("S4.1 никто внутри → нулевые потери", none.totalInside === 0 && none.outOfAction === 0 && none.woundedLight === 0 && none.moraleWeight === 0, none);
+    const occMarch = vehicleKillOccupants({ composition: { personnel: { current: 22 }, equipment: [{ id: "bmd", present: 3 }] } }, "bmd", DATA.rules, { onMarch: true });
+    const occCombat = vehicleKillOccupants({ composition: { personnel: { current: 22 }, equipment: [{ id: "bmd", present: 3 }] } }, "bmd", DATA.rules, { onMarch: false });
+    check("S4.1 внутри БМД: на марше экипаж 2 + десант ceil(15/3)=5; в бою только экипаж 2",
+      occMarch.crewInside === 2 && occMarch.passengersInside === 5 && occMarch.posture === "march" && occCombat.crewInside === 2 && occCombat.passengersInside === 0,
+      { occMarch, occCombat });
+  }
+
+  // 2. Марш с десантом внутри против стоянки (пехота спешена): rf_bmd — 22 чел., 3 БМД
+  {
+    const N = 600;
+    const run = (march) => {
+      const st = { kills: 0, paxPos: 0, paxZero: 0, postureOk: 0, sumOut: 0, sumLight: 0, sumSup: 0, sumMor: 0, consistent: 0, bad: [] };
+      for (let seed = 1; seed <= N; seed++) {
+        const g = mk4(march ? { rf_bmd: [110, 20], zsu_ptrk: [104, 20] } : { rf_bmd: [110, 20], zsu_ptrk: [104, 20] }, seed);
+        if (march) g.planOrder({ unitId: "rf_bmd", side: "rf", type: "move", mode: "march", path: [[111, 20]] });
+        g.planOrder({ unitId: "zsu_ptrk", side: "zsu", type: "fire", target: { unitId: "rf_bmd" } });
+        const ev = g.resolveTurn();
+        const t = U4(g, "rf_bmd");
+        const hit = ev.find((e) => e.type === "hit" && e.data.vehicleCasualties);
+        if (eqP(t, "bmd") >= 3 || !hit) continue;
+        const vc = hit.data.vehicleCasualties;
+        st.kills++;
+        if (vc.passengersInside > 0) st.paxPos++;
+        if (vc.passengersInside === 0) st.paxZero++;
+        if (vc.posture === (march ? "march" : "combat")) st.postureOk++;
+        const lost = 22 - t.composition.personnel.current;
+        if (lost === vc.kia + vc.woundedHeavy && (t.lightWounded || 0) === vc.woundedLight && t.casualtyBreakdown
+          && t.casualtyBreakdown.kia === vc.kia && t.casualtyBreakdown.woundedHeavy === vc.woundedHeavy && t.casualtyBreakdown.woundedLight === vc.woundedLight) st.consistent++;
+        else if (st.bad.length < 3) st.bad.push({ seed, vc, lost, lw: t.lightWounded, cb: t.casualtyBreakdown });
+        st.sumOut += lost;
+        st.sumLight += t.lightWounded || 0;
+        st.sumSup += t.suppression;
+        st.sumMor += t.morale;
+      }
+      const k = Math.max(1, st.kills);
+      return { kills: st.kills, paxPos: st.paxPos, paxZero: st.paxZero, postureOk: st.postureOk, consistent: st.consistent, bad: st.bad,
+        avgOut: st.sumOut / k, avgLight: st.sumLight / k, avgSup: st.sumSup / k, avgMor: st.sumMor / k };
+    };
+    const m = run(true), c = run(false);
+    check("S4.2 подбития БМД есть и на марше, и на стоянке", m.kills >= 20 && c.kills >= 20, { march: m.kills, combat: c.kills });
+    check("S4.2 марш: passengersInside > 0, posture = march", m.kills > 0 && m.paxPos === m.kills && m.postureOk === m.kills, m);
+    check("S4.2 стоянка: passengersInside = 0 (только экипаж), posture = combat", c.kills > 0 && c.paxZero === c.kills && c.postureOk === c.kills, c);
+    check("S4.2 выбывшие = погибшие + тяжелораненые; lightWounded и casualtyBreakdown совпадают с броском", m.consistent === m.kills && c.consistent === c.kills, { m: m.bad, c: c.bad });
+    check("S4.2 марш: больше выбывших и легкораненых в среднем, чем на стоянке", m.avgOut > c.avgOut && m.avgLight > c.avgLight && (m.avgOut + m.avgLight) > (c.avgOut + c.avgLight), { march: m, combat: c });
+    check("S4.2 марш: сильнее подавление и ниже мораль, чем на стоянке", m.avgSup > c.avgSup && m.avgMor < c.avgMor, { march: { sup: m.avgSup, mor: m.avgMor }, combat: { sup: c.avgSup, mor: c.avgMor } });
+  }
+
+  // 3. Легкораненые остаются в строю и снижают силу огня
+  {
+    const base = { composition: { personnel: { current: 9 } } };
+    const lw = { composition: { personnel: { current: 9 } }, lightWounded: 4 };
+    const all = { composition: { personnel: { current: 9 } }, lightWounded: 9 };
+    const over = { composition: { personnel: { current: 9 } }, lightWounded: 20 };
+    const AK = { id: "ak74", role: "primary" };
+    const sf = (u) => calcShooterStrengthFactor(u, AK, DATA.rules);
+    const exp = (n) => Math.min(1.8, Math.max(0.35, Math.sqrt(n / 9)));
+    check("S4.3 effectiveCombatPersonnel: 9 чел., 4 легкораненых → 7", effectiveCombatPersonnel(lw) === 7 && effectiveCombatPersonnel(base) === 9 && effectiveCombatPersonnel(all) === 4.5, { a: effectiveCombatPersonnel(lw), b: effectiveCombatPersonnel(base), c: effectiveCombatPersonnel(all) });
+    check("S4.3 calcShooterStrengthFactor: легкораненые снижают коэффициент (sqrt(effective/9))", Math.abs(sf(lw) - exp(7)) < 1e-9 && sf(lw) < sf(base) && Math.abs(sf(all) - exp(4.5)) < 1e-9 && Math.abs(sf(over) - exp(4.5)) < 1e-9, { base: sf(base), lw: sf(lw), all: sf(all), over: sf(over) });
+    const g = mk4({});
+    const u = U4(g, "rf_bmd");
+    check("S4.3 новые отряды: lightWounded = 0, casualtyBreakdown нулевой", u.lightWounded === 0 && u.casualtyBreakdown && u.casualtyBreakdown.kia === 0 && u.casualtyBreakdown.woundedHeavy === 0 && u.casualtyBreakdown.woundedLight === 0, { lw: u.lightWounded, cb: u.casualtyBreakdown });
+
+    // В игре: легкораненые остаются в personnel
+    let seen = 0, stayOk = 0, bounded = 0;
+    for (let seed = 1; seed <= 400; seed++) {
+      const gg = mk4({ rf_bmd: [110, 20], zsu_ptrk: [104, 20] }, seed);
+      gg.planOrder({ unitId: "rf_bmd", side: "rf", type: "move", mode: "march", path: [[111, 20]] });
+      gg.planOrder({ unitId: "zsu_ptrk", side: "zsu", type: "fire", target: { unitId: "rf_bmd" } });
+      const ev = gg.resolveTurn();
+      const hit = ev.find((e) => e.type === "hit" && e.data.vehicleCasualties);
+      if (!hit || !(hit.data.vehicleCasualties.woundedLight > 0)) continue;
+      seen++;
+      const t = U4(gg, "rf_bmd");
+      const vc = hit.data.vehicleCasualties;
+      if (t.composition.personnel.current === 22 - vc.kia - vc.woundedHeavy && t.lightWounded >= vc.woundedLight) stayOk++;
+      if (t.lightWounded <= t.composition.personnel.current) bounded++;
+    }
+    check("S4.3 легкораненые остаются в personnel (численность уменьшается только на погибших и тяжелораненых) и lightWounded ≤ personnel", seen > 0 && stayOk === seen && bounded === seen, { seen, stayOk, bounded });
   }
 }
 

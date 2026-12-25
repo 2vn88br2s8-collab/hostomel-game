@@ -602,6 +602,42 @@ MDMP, PSYOP, кибердействия, OPSEC и дальние удары — 
   - Потери канала `infantry` по-прежнему ограничены числом людей цели вне брони (см. 10.3a).
 - `strengthFactor` и `strengthBasis` записываются в `breakdown` события журнала `fire`.
 
+### 10.3c Потери внутри подбитой машины (шаг 4)
+
+При уничтожении машины (канал `vehicle`, бросок `vehicleKillChance`) потери людей внутри определяются броском `rollVehicleKillCasualties(params, rng)` (`engine/combat.js`), а не фиксированным `crewLossOnVehicleKill`. Прежнее значение `crewLossOnVehicleKill = 2` для этого случая больше не применяется.
+
+Кто внутри подбитой машины (`vehicleKillOccupants`):
+
+- **В бою или на стоянке** (`posture = combat`): пехота спешена, внутри только экипаж машины — `crewInside = min(crew, personnel)`, `passengersInside = 0`. Десант снаружи при подбитии машины не страдает.
+- **На марше** (`posture = march`): внутри экипаж и десант этой машины. `mountedTotal = max(0, min(totalPassengerSeats, personnel − totalCrew))`; `passengersInside = min(maxPassengers, ceil(mountedTotal / aliveVehiclesBeforeHit))`, не больше `personnel − crewInside`. Страдают люди именно этой машины, а не весь отряд.
+- Экипаж и места десанта берутся из `rules.logistics.vehicles.<id>` (`crew`, `maxPassengers`). Несколько машин, подбитых за один ход, обрабатываются по очереди: после каждой подбитой машины уменьшается число оставшихся людей и машин.
+
+Параметры `rules.combat.vehicleKillCasualties` (все — **допущение**, в `rules.json` не заданы, используются значения по умолчанию):
+
+| Поле | По умолчанию | Смысл |
+|---|---|---|
+| `crewHitChance` | 0,65 | Шанс пострадать для члена экипажа |
+| `passengerHitChance` | 0,55 | Шанс пострадать для десантника |
+| `kiaShare` | 0,30 | Доля погибших среди пострадавших |
+| `heavyWoundedShare` | 0,35 | Доля тяжелораненых среди пострадавших (остальные 0,35 — легкораненые) |
+| `moraleWeights` | `{ kia: 1.0, woundedHeavy: 0.7, woundedLight: 0.25 }` | Вес потерь для подавления и морали |
+| `vehicleKillSuppressionBonus` | 12 | Дополнительное подавление за каждую подбитую машину |
+| `suppressionPerWeightedLoss` | 6 | Подавление за единицу взвешенных потерь |
+
+Бросок: для каждого человека внутри `rng() < hitChance`; если пострадал, `r = rng()`: `r < kiaShare` — погибший (`kia`), `r < kiaShare + heavyWoundedShare` — тяжелораненый (`woundedHeavy`), иначе легкораненый (`woundedLight`). Результат: `{ crewInside, passengersInside, totalInside, kia, woundedHeavy, woundedLight, outOfAction, moraleWeight }`, где `outOfAction = kia + woundedHeavy`, `moraleWeight = kia × 1,0 + woundedHeavy × 0,7 + woundedLight × 0,25`. Часть людей покидает машину без ранений, поэтому потери внутри не обязательно равны числу сидевших.
+
+Последствия для отряда:
+
+- Погибшие и тяжелораненые (`outOfAction`) вычитаются из `personnel.current` (или `health`), не ниже 0.
+- Легкораненые остаются в `personnel.current` и накапливаются в `u.lightWounded` (не больше текущей численности).
+- На отряде ведётся `u.casualtyBreakdown = { kia, woundedHeavy, woundedLight }` — накопленные потери внутри подбитых машин. Поля сохраняются в состоянии партии; у старых сохранений без этих полей они считаются нулевыми.
+- Сила огня пехотного оружия (10.3b) считается от эффективной численности: `effectivePersonnel = max(0, personnel − 0.5 × min(personnel, lightWounded))`, то есть легкораненый учитывается как 0,5 боеспособного бойца. Бортовое и расчётное оружие (`platform`) от легкораненых не зависит.
+- Подавление: `+ vehicleKillSuppressionBonus` за каждую подбитую машину и `+ suppressionPerWeightedLoss × moraleWeight`.
+- Мораль: `perPersonnelLostShare × moraleWeight / personnelDenominator` (дополнительно к `perVehicleLost` за саму машину).
+- Поэтому подбитие машины с десантом на марше в среднем даёт больше выбывших и легкораненых и сильнее подавляет отряд, чем подбитие машины со спешенной пехотой.
+
+Журнал: в событие `hit`, при котором машина уничтожена, записываются `vehicleDestroyed` и `vehicleCasualties = { kia, woundedHeavy, woundedLight, crewInside, passengersInside, posture }`. Событие `losses` содержит `personnel` (включая выбывших внутри машин), `vehicleCasualties` со сводкой и списком машин, а также текст вида «Подбита техника: погибшие — N, тяжелораненые — N, легкораненые — N».
+
 ### 10.4 Потери (`combat.losses`)
 
 | Поле | Тип | Обяз. | Описание |

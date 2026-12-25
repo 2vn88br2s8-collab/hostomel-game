@@ -15,6 +15,7 @@ import {
 import {
   buildWeaponsIndex, isWeaponAvailable, hasSupportWeapon, coverByCell,
   computeFireBreakdown, selectWeaponForFire, getTargetComponents,
+  rollVehicleKillCasualties, vehicleKillOccupants, vehicleKillCasualtyRules,
 } from "./combat.js";
 import {
   initUnitSupply, calcCarryLoad, hasAmmoForWeapon, spendAmmoForFire,
@@ -244,6 +245,8 @@ export function createGame(data, opts = {}) {
       cu.rootUnitId = cu.id;
       cu.parentUnitId = null;
       cu.splitRole = null;
+      cu.lightWounded = 0;
+      cu.casualtyBreakdown = { kia: 0, woundedHeavy: 0, woundedLight: 0 };
       const utDef = unitTypesMap[cu.type] || null;
       cu.weaponIcon = (utDef && utDef.logistics && utDef.logistics.defaultWeaponIcon) || inferWeaponIcon(cu);
       cu.supply = initUnitSupply(cu, utDef, WI, nd.rules);
@@ -1095,9 +1098,9 @@ export function createGame(data, opts = {}) {
     }
 
     // Одновременное выполнение огня (порядок бросков — по id стрелка)
-    const pending = new Map(); // targetId -> { shots: [], personnelLost, infantryLost, vehiclesLost: { eqId: count } }
+    const pending = new Map(); // targetId -> { shots: [], personnelLost, infantryLost, vehiclesLost: { eqId: count }, vehicleKills: [{ eqId, hitEvent }] }
     const ensurePending = (id) => {
-      if (!pending.has(id)) pending.set(id, { shots: [], personnelLost: 0, infantryLost: 0, vehiclesLost: {} });
+      if (!pending.has(id)) pending.set(id, { shots: [], personnelLost: 0, infantryLost: 0, vehiclesLost: {}, vehicleKills: [] });
       return pending.get(id);
     };
     const lossesCfg = combatRules.losses || {};
@@ -1150,12 +1153,13 @@ export function createGame(data, opts = {}) {
         }, fireVis));
       } else if (isHit && targetUnit) {
         penetrated = rng.next() < bd.pPenetrateRaw;
-        events.push(logEvent(turn, 0, "hit", shooter, {
+        const hitEvent = logEvent(turn, 0, "hit", shooter, {
           shooter: shooter.id, target: targetUnit.id, weapon: bd.weaponId,
           effect: penetrated, pPenetrate: bd.pPenetrate,
           targetChannel: bd.targetChannel || (bd.isArmor ? "vehicle" : "infantry"),
           targetPosture: bd.targetPosture || null,
-        }, fireVis));
+        }, fireVis);
+        events.push(hitEvent);
 
         if (penetrated) {
           const rec = ensurePending(targetUnit.id);
@@ -1166,7 +1170,8 @@ export function createGame(data, opts = {}) {
               rec.vehiclesLost[bd.equipmentId] = (rec.vehiclesLost[bd.equipmentId] || 0) + 1;
               const xpCfg = conditionRulesOf(nd.rules).xp;
               shooter.xp = clamp((shooter.xp || 0) + (xpCfg.enemyVehicleDestroyed || 5), 0, xpCfg.max || 100);
-              rec.personnelLost += (lossesCfg.crewLossOnVehicleKill !== undefined ? lossesCfg.crewLossOnVehicleKill : 2);
+              // Шаг 4: потери людей внутри подбитой машины определяются броском при применении потерь.
+              rec.vehicleKills.push({ eqId: bd.equipmentId, hitEvent });
             }
           } else {
             const pChance = (lossesCfg.personnelLossChanceByAmmo && lossesCfg.personnelLossChanceByAmmo[bd.ammo] !== undefined)
@@ -1230,6 +1235,8 @@ export function createGame(data, opts = {}) {
       // Потери техники
       let totalVehLost = 0;
       const eqLostList = [];
+      const destroyedVehicles = []; // { eqId, hitEvent } — фактически уничтоженные машины
+      const killQueue = (rec.vehicleKills || []).slice();
       for (const [eqId, cnt] of Object.entries(rec.vehiclesLost)) {
         const item = u.composition && Array.isArray(u.composition.equipment)
           ? u.composition.equipment.find((e) => e.id === eqId) : null;
@@ -1238,6 +1245,59 @@ export function createGame(data, opts = {}) {
           item.present -= actual;
           totalVehLost += actual;
           if (actual > 0) eqLostList.push({ id: eqId, lost: actual });
+          for (let k = 0; k < actual; k++) {
+            const qi = killQueue.findIndex((q) => q.eqId === eqId);
+            destroyedVehicles.push({ eqId, hitEvent: qi >= 0 ? killQueue.splice(qi, 1)[0].hitEvent : null });
+          }
+        }
+      }
+
+      // Шаг 4: бросок потерь среди людей внутри каждой подбитой машины.
+      const persOf = () => {
+        if (p0 && typeof p0.authorized === "number" && typeof p0.current === "number") return p0.current;
+        if (typeof u.health === "number") return u.health;
+        return 0;
+      };
+      const p0 = u.composition && u.composition.personnel;
+      const vkCfg = vehicleKillCasualtyRules(nd.rules);
+      const onMarchNow = u.marchingThisTurn === true;
+      const vkTotals = { kia: 0, woundedHeavy: 0, woundedLight: 0, outOfAction: 0, moraleWeight: 0, kills: [] };
+      // Состав внутри машин считается до подбития: временно возвращаем подбитые машины в present.
+      const eqItemOf = (eqId) => (u.composition && Array.isArray(u.composition.equipment)
+        ? u.composition.equipment.find((e) => e.id === eqId) : null);
+      for (const dv of destroyedVehicles) {
+        const it = eqItemOf(dv.eqId);
+        if (it && typeof it.present === "number") it.present += 1;
+      }
+      let vehiclesLeftForKills = getTargetComponents(u, nd.rules, { onMarch: onMarchNow }).vehiclesAlive;
+      for (const dv of destroyedVehicles) {
+        const occ = vehicleKillOccupants(u, dv.eqId, nd.rules, {
+          onMarch: onMarchNow,
+          personnel: Math.max(0, persOf() - vkTotals.outOfAction),
+          aliveVehiclesBeforeHit: vehiclesLeftForKills,
+        });
+        vehiclesLeftForKills = Math.max(0, vehiclesLeftForKills - 1);
+        const itDv = eqItemOf(dv.eqId);
+        if (itDv && typeof itDv.present === "number") itDv.present = Math.max(0, itDv.present - 1);
+        const roll = rollVehicleKillCasualties({ crewInside: occ.crewInside, passengersInside: occ.passengersInside, cfg: vkCfg }, rng);
+        vkTotals.kia += roll.kia;
+        vkTotals.woundedHeavy += roll.woundedHeavy;
+        vkTotals.woundedLight += roll.woundedLight;
+        vkTotals.outOfAction += roll.outOfAction;
+        vkTotals.moraleWeight += roll.moraleWeight;
+        const info = {
+          equipmentId: dv.eqId, posture: occ.posture,
+          crewInside: roll.crewInside, passengersInside: roll.passengersInside,
+          kia: roll.kia, woundedHeavy: roll.woundedHeavy, woundedLight: roll.woundedLight,
+          outOfAction: roll.outOfAction, moraleWeight: roll.moraleWeight,
+        };
+        vkTotals.kills.push(info);
+        if (dv.hitEvent) {
+          dv.hitEvent.data.vehicleDestroyed = dv.eqId;
+          dv.hitEvent.data.vehicleCasualties = {
+            kia: roll.kia, woundedHeavy: roll.woundedHeavy, woundedLight: roll.woundedLight,
+            crewInside: roll.crewInside, passengersInside: roll.passengersInside, posture: occ.posture,
+          };
         }
       }
 
@@ -1270,11 +1330,45 @@ export function createGame(data, opts = {}) {
         }
       }
 
-      if (actualPersLost > 0 || eqLostList.length > 0) {
-        events.push(logEvent(turn, 0, "losses", u, {
-          personnel: actualPersLost,
+      // Шаг 4: погибшие и тяжелораненые внутри подбитых машин выбывают из состава;
+      // легкораненые остаются в строю и накапливаются в lightWounded.
+      let vkOutApplied = 0;
+      if (destroyedVehicles.length > 0) {
+        if (vkTotals.outOfAction > 0) {
+          if (p && typeof p.authorized === "number" && typeof p.current === "number") {
+            vkOutApplied = Math.min(p.current, vkTotals.outOfAction);
+            p.current -= vkOutApplied;
+          } else if (typeof u.health === "number") {
+            vkOutApplied = Math.min(u.health, vkTotals.outOfAction);
+            u.health -= vkOutApplied;
+          }
+        }
+        const persNow = Math.max(0, persOf());
+        u.lightWounded = Math.min(persNow, Math.max(0, (u.lightWounded || 0) + vkTotals.woundedLight));
+        if (!u.casualtyBreakdown || typeof u.casualtyBreakdown !== "object") u.casualtyBreakdown = { kia: 0, woundedHeavy: 0, woundedLight: 0 };
+        u.casualtyBreakdown.kia = (u.casualtyBreakdown.kia || 0) + vkTotals.kia;
+        u.casualtyBreakdown.woundedHeavy = (u.casualtyBreakdown.woundedHeavy || 0) + vkTotals.woundedHeavy;
+        u.casualtyBreakdown.woundedLight = (u.casualtyBreakdown.woundedLight || 0) + vkTotals.woundedLight;
+      } else if (typeof u.lightWounded === "number" && u.lightWounded > persOf()) {
+        u.lightWounded = Math.max(0, persOf());
+      }
+      const totalPersLost = actualPersLost + vkOutApplied;
+
+      if (totalPersLost > 0 || eqLostList.length > 0) {
+        const lossData = {
+          personnel: totalPersLost,
           equipment: eqLostList,
-        }, lossVis));
+        };
+        if (destroyedVehicles.length > 0) {
+          lossData.vehicleCasualties = {
+            kia: vkTotals.kia, woundedHeavy: vkTotals.woundedHeavy, woundedLight: vkTotals.woundedLight,
+            outOfAction: vkOutApplied, lightWounded: u.lightWounded || 0,
+            vehicles: vkTotals.kills,
+          };
+          lossData.text = "Подбита техника: погибшие — " + vkTotals.kia + ", тяжелораненые — " + vkTotals.woundedHeavy
+            + ", легкораненые — " + vkTotals.woundedLight;
+        }
+        events.push(logEvent(turn, 0, "losses", u, lossData, lossVis));
       }
 
       // Подавление и мораль
@@ -1293,6 +1387,13 @@ export function createGame(data, opts = {}) {
         dSup += (supCfg.perPersonnelLost || 5) * actualPersLost;
         const denom = personnelDenominator(u);
         dMor += (morCfg.perPersonnelLostShare !== undefined ? morCfg.perPersonnelLostShare : -40) * (actualPersLost / denom);
+      }
+      if (destroyedVehicles.length > 0) {
+        // Шаг 4: шок от подбития машины + взвешенные потери внутри (погибший 1,0; тяжелораненый 0,7; легкораненый 0,25).
+        const mw = vkTotals.moraleWeight;
+        dSup += vkCfg.vehicleKillSuppressionBonus * destroyedVehicles.length + vkCfg.suppressionPerWeightedLoss * mw;
+        const denomVk = personnelDenominator(u);
+        dMor += (morCfg.perPersonnelLostShare !== undefined ? morCfg.perPersonnelLostShare : -40) * (mw / denomVk);
       }
       if (totalVehLost > 0) {
         dMor += (morCfg.perVehicleLost !== undefined ? morCfg.perVehicleLost : -10) * totalVehLost;
@@ -2289,6 +2390,8 @@ export function createGame(data, opts = {}) {
         if (typeof su.moraleState === "string") u.moraleState = su.moraleState;
         if (typeof su.suppressed === "boolean") u.suppressed = su.suppressed;
         if (typeof su.dugIn === "boolean") u.dugIn = su.dugIn;
+        if (typeof su.lightWounded === "number") u.lightWounded = Math.max(0, su.lightWounded);
+        if (su.casualtyBreakdown && typeof su.casualtyBreakdown === "object") u.casualtyBreakdown = clone(su.casualtyBreakdown);
         if (typeof su.facing === "number") u.facing = ((su.facing % 360) + 360) % 360;
         if (su.composition) u.composition = clone(su.composition);
         if (u.alive) {

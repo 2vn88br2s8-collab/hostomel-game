@@ -7,6 +7,8 @@ export {
   isWeaponAvailable, hasSupportWeapon, computeFireBreakdown, selectWeaponForFire,
   getTargetComponents, resolveTargetChannel, weaponArmorPen,
   calcShooterStrengthFactor, shooterStrengthBasis, shooterAlivePlatforms,
+  effectiveCombatPersonnel, rollVehicleKillCasualties, vehicleKillOccupants, vehicleKillCasualtyRules,
+  DEFAULT_VEHICLE_KILL_CASUALTIES,
 } from "./combat.js";
 export {
   MORALE_STATE_RU, DEFAULT_MORALE_RULES, moraleRulesOf,
