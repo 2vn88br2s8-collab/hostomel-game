@@ -55,3 +55,16 @@ export {
   COMBAT_POTENTIALS, SECTOR_ENGINEERING_MULT, CRITICAL_LOSS_THRESHOLDS,
   calcForceCombatPotential, evaluateForceRatio, evaluateCriticalLossStatus, getSectorReadinessSummary,
 } from "./campaign.js";
+
+export {
+  DEFAULT_ECONOMY, initEconomyState, describeForPricing, calculateUnitPrice, calculateSoldierPrice, calculateVehiclePrice,
+  isCatalogItemUnlocked, listAvailableCatalog, computeTurnIncome, applyCampaignTurnIncome,
+  purchaseUnit, payAmmo, payFuel, evacuateAndRepairVehicle, replaceDestroyedVehicle,
+  addVictoryPoints, getLedger, verifyLedger, simulateCampaign, simulateMirrorCampaigns,
+} from "./economy.js";
+export {
+  CAMPAIGN_STORAGE_KEY, createCampaignState, ensureCampaignEconomy, applyCampaignEconomyIncome, countSupplyNodes,
+} from "./campaign.js";
+export {
+  VICTORY_MODES, normalizeVictoryMode, isSymmetricVictoryMode, validateSymmetricBudget, computeForceValue,
+} from "./victory.js";

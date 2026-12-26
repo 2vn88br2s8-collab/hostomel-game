@@ -3,6 +3,8 @@
 // Без DOM и canvas; работает в браузере и в Node.
 
 import { normalizeData } from "./data.js";
+import { calculateUnitPrice, DEFAULT_ECONOMY } from "./economy.js";
+import { VICTORY_MODES, normalizeVictoryMode, isSymmetricVictoryMode, unitPersonnel, unitVehicles, computeForceValue } from "./victory.js";
 import { createMovement } from "./movement.js";
 import { createRng } from "./rng.js";
 import { buildVisibilityParams, createVisibility, fogFactor, azimuth, angleDiff } from "./visibility.js";
@@ -199,6 +201,216 @@ export function createGame(data, opts = {}) {
 
   const maxTurns = nd.turns || nd.rules.turns || 8;
 
+  // ---------- режимы победы ----------
+  const scen = (data && data.scenario) || {};
+  const victoryMode = normalizeVictoryMode(opts.victoryMode || scen.victoryMode || (scen.victory && scen.victory.mode) || "historical");
+  const symmetricMode = isSymmetricVictoryMode(victoryMode);
+  const economyCfg = opts.economy || (data && data.economy) || DEFAULT_ECONOMY;
+  const cbRequested = opts.counterBatteryMode || scen.counterBatteryMode || null;
+  // Контрбатарейный огонь: в симметричных режимах по умолчанию выключен, иначе только для обеих сторон.
+  const counterBatteryMode = cbRequested === "both" ? "both" : (cbRequested === "off" ? "off" : (symmetricMode ? "off" : "both"));
+  const victoryCfg = Object.assign({}, (economyCfg && economyCfg.battle && economyCfg.battle[victoryMode]) || {}, opts.victoryRules || scen.victoryRules || {});
+  const vehicleIdSet = new Set(((economyCfg.pricing || DEFAULT_ECONOMY.pricing).vehicleIds) || []);
+  const priceCache = new Map();
+  function priceOfUnit(u) {
+    const key = u.rootUnitId || u.id;
+    if (!priceCache.has(key)) {
+      const base = initialUnits.find((x) => x.id === key) || u;
+      priceCache.set(key, calculateUnitPrice(base, nd.weapons, economyCfg));
+    }
+    return priceCache.get(key);
+  }
+  let initialForce = null;
+  function snapshotInitialForce() {
+    initialForce = { zsu: { personnel: 0, vehicles: 0, value: 0 }, rf: { personnel: 0, vehicles: 0, value: 0 } };
+    for (const u of initialUnits) {
+      const f = initialForce[u.side];
+      if (!f) continue;
+      f.personnel += unitPersonnel(u);
+      f.vehicles += unitVehicles(u, vehicleIdSet);
+    }
+    for (const side of SIDES) initialForce[side].value = computeForceValue(initialUnits, side, economyCfg, nd.weapons);
+  }
+  function currentForce(side) {
+    const out = { personnel: 0, vehicles: 0 };
+    for (const u of S.units) if (u.side === side) { out.personnel += unitPersonnel(u); out.vehicles += unitVehicles(u, vehicleIdSet); }
+    return out;
+  }
+  function sideLosses(side) {
+    const init = (initialForce && initialForce[side]) || { personnel: 0, vehicles: 0, value: 0 };
+    const cur = currentForce(side);
+    let soldiersLost = 0, vehiclesLost = 0, soldierPoints = 0, vehiclePoints = 0;
+    // Потери считаем по отрядам, чтобы цена бойца/машины бралась из формулы для своего типа отряда.
+    const byRoot = {};
+    for (const u of S.units) {
+      if (u.side !== side) continue;
+      const key = u.rootUnitId || u.id;
+      byRoot[key] = byRoot[key] || { personnel: 0, vehicles: 0 };
+      byRoot[key].personnel += unitPersonnel(u);
+      byRoot[key].vehicles += unitVehicles(u, vehicleIdSet);
+    }
+    for (const base of initialUnits) {
+      if (base.side !== side) continue;
+      const now = byRoot[base.id] || { personnel: 0, vehicles: 0 };
+      const ps = Math.max(0, unitPersonnel(base) - now.personnel);
+      const vs = Math.max(0, unitVehicles(base, vehicleIdSet) - now.vehicles);
+      const pr = priceOfUnit(base);
+      soldiersLost += ps; vehiclesLost += vs;
+      soldierPoints += ps * pr.soldierPrice;
+      vehiclePoints += vs * pr.vehiclePrice;
+    }
+    return {
+      soldiersLost, vehiclesLost,
+      soldierPoints: Math.round(soldierPoints * 10) / 10,
+      vehiclePoints: Math.round(vehiclePoints * 10) / 10,
+      points: Math.round((soldierPoints + vehiclePoints) * 10) / 10,
+      personnelStart: init.personnel, vehiclesStart: init.vehicles,
+      personnelNow: cur.personnel, vehiclesNow: cur.vehicles,
+    };
+  }
+
+  function captureZonesDef() {
+    const src = opts.captureZones || scen.captureZones || (scen.victory && scen.victory.captureZones) || null;
+    if (Array.isArray(src) && src.length) return src.map((z, i) => ({ id: z.id || "zone" + (i + 1), name: z.name || ("Зона " + (i + 1)), hexes: (z.hexes || []).map((h) => [h[0], h[1]]), pointsPerTurn: typeof z.pointsPerTurn === "number" ? z.pointsPerTurn : 5 }));
+    // Зоны по умолчанию: три одинаковые зоны вдоль центральной вертикали карты (симметрично для запада и востока).
+    const cx = Math.floor(W / 2), cy = Math.floor(H / 2);
+    const ppt = (economyCfg.battle && economyCfg.battle.capture && economyCfg.battle.capture.defaultPointsPerTurn) || 5;
+    const mk = (id, name, ox, oy) => {
+      const hexes = [];
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+        const x = cx + ox + dx, y = cy + oy + dy;
+        if (x >= 0 && y >= 0 && x < W && y < H) hexes.push([x, y]);
+      }
+      return { id, name, hexes, pointsPerTurn: ppt };
+    };
+    const off = Math.max(4, Math.floor(H / 6));
+    return [mk("zone_north", "Северная зона", 0, -off), mk("zone_center", "Центральная зона", 0, 0), mk("zone_south", "Южная зона", 0, off)];
+  }
+  const captureZones = victoryMode === "capture" ? captureZonesDef() : [];
+  S.victory = {
+    mode: victoryMode,
+    score: { zsu: 0, rf: 0 },
+    zoneControl: {},
+    zoneHoldTurns: { zsu: {}, rf: {} },
+    lastScoredTurn: 0,
+    history: [],
+  };
+  for (const z of captureZones) { S.victory.zoneControl[z.id] = null; S.victory.zoneHoldTurns.zsu[z.id] = 0; S.victory.zoneHoldTurns.rf[z.id] = 0; }
+
+  function zonePresence(z) {
+    const set = new Set(z.hexes.map(([x, y]) => M.key(x, y)));
+    const present = { zsu: 0, rf: 0 };
+    for (const u of S.units) {
+      if (!u.alive || !set.has(M.key(u.x, u.y))) continue;
+      if (!isUnitCombatCapable(u, {})) continue;
+      if (present[u.side] !== undefined) present[u.side]++;
+    }
+    return present;
+  }
+
+  /** Обновить счёт симметричных режимов по итогам разрешённого хода (один раз за ход). */
+  function updateSymmetricScore(turn) {
+    if (!symmetricMode) return;
+    const VS = S.victory;
+    if (VS.lastScoredTurn === turn) return;
+    if (!initialForce) snapshotInitialForce();
+    if (victoryMode === "annihilation") {
+      // Очки стороны = стоимость потерь противника (бойцы и техника по цене из data/economy.json).
+      VS.score.zsu = sideLosses("rf").points;
+      VS.score.rf = sideLosses("zsu").points;
+    } else if (victoryMode === "capture") {
+      for (const z of captureZones) {
+        const pr = zonePresence(z);
+        let ctrl = VS.zoneControl[z.id];
+        if (pr.zsu > 0 && pr.rf === 0) ctrl = "zsu";
+        else if (pr.rf > 0 && pr.zsu === 0) ctrl = "rf";
+        else if (pr.zsu > 0 && pr.rf > 0) ctrl = "contested";
+        // Пустая зона сохраняет прежнего владельца.
+        VS.zoneControl[z.id] = ctrl;
+        if (ctrl === "zsu" || ctrl === "rf") {
+          VS.score[ctrl] = Math.round((VS.score[ctrl] + z.pointsPerTurn) * 10) / 10;
+          VS.zoneHoldTurns[ctrl][z.id] = (VS.zoneHoldTurns[ctrl][z.id] || 0) + 1;
+        }
+      }
+    }
+    VS.lastScoredTurn = turn;
+    VS.history.push({ turn, zsu: VS.score.zsu, rf: VS.score.rf });
+  }
+
+  function symmetricPointLimit() {
+    if (typeof victoryCfg.pointLimit === "number") return victoryCfg.pointLimit;
+    if (victoryMode === "annihilation") {
+      const frac = typeof victoryCfg.pointLimitFraction === "number" ? victoryCfg.pointLimitFraction : 0.6;
+      if (!initialForce) snapshotInitialForce();
+      const enemyMin = Math.min(initialForce.zsu.value, initialForce.rf.value);
+      return Math.round(enemyMin * frac);
+    }
+    return 30;
+  }
+
+  function buildBreakdown(winner, code) {
+    if (!initialForce) snapshotInitialForce();
+    const losses = { zsu: sideLosses("zsu"), rf: sideLosses("rf") };
+    const zones = captureZones.map((z) => ({
+      id: z.id, name: z.name, pointsPerTurn: z.pointsPerTurn, controller: S.victory.zoneControl[z.id] || null,
+      heldTurns: { zsu: S.victory.zoneHoldTurns.zsu[z.id] || 0, rf: S.victory.zoneHoldTurns.rf[z.id] || 0 },
+    }));
+    return {
+      mode: victoryMode,
+      modeNameRu: VICTORY_MODES[victoryMode].nameRu,
+      asymmetric: !symmetricMode,
+      winner,
+      code,
+      score: { zsu: S.victory.score.zsu, rf: S.victory.score.rf },
+      pointLimit: symmetricMode ? symmetricPointLimit() : null,
+      losses,
+      forceValue: { zsu: initialForce.zsu.value, rf: initialForce.rf.value },
+      zones: victoryMode === "capture" ? zones : [],
+      counterBatteryMode,
+      scriptedEvents: !symmetricMode,
+      history: S.victory.history.slice(),
+    };
+  }
+
+  function checkSymmetricVictory() {
+    const VS = S.victory;
+    const limit = symmetricPointLimit();
+    const z = VS.score.zsu, r = VS.score.rf;
+    const sideName = (s) => (s === "zsu" ? "ЗСУ" : "РФ");
+    const modeName = VICTORY_MODES[victoryMode].nameRu;
+    const mk = (winner, code, reason) => ({ winner, code, reason, victoryMode, details: buildBreakdown(winner, code) });
+    if (z >= limit || r >= limit) {
+      if (z > r) return mk("zsu", victoryMode + "Limit", modeName + ": ЗСУ набрали " + z + " ОП (лимит " + limit + "), РФ — " + r + ".");
+      if (r > z) return mk("rf", victoryMode + "Limit", modeName + ": РФ набрали " + r + " ОП (лимит " + limit + "), ЗСУ — " + z + ".");
+      return mk("draw", victoryMode + "LimitDraw", modeName + ": обе стороны достигли лимита " + limit + " с равным счётом. Ничья.");
+    }
+    const zsuAlive = sideUnits("zsu").length, rfAlive = sideUnits("rf").length;
+    const endByWipe = (zsuAlive === 0 || rfAlive === 0);
+    if (!endByWipe && S.turn < maxTurns) return null;
+    const tail = endByWipe ? "Одна из сторон полностью выбыла из боя. " : "Лимит ходов (" + maxTurns + "). ";
+    if (z > r) return mk("zsu", victoryMode + "ByScore", modeName + ": " + tail + "По счёту побеждает ЗСУ (" + z + " : " + r + ").");
+    if (r > z) return mk("rf", victoryMode + "ByScore", modeName + ": " + tail + "По счёту побеждает РФ (" + r + " : " + z + ").");
+    return mk("draw", victoryMode + "Draw", modeName + ": " + tail + "Равный счёт " + z + " : " + r + ". Ничья.");
+  }
+
+  function getVictoryScore() {
+    if (!initialForce) snapshotInitialForce();
+    const zones = captureZones.map((z) => ({ id: z.id, name: z.name, pointsPerTurn: z.pointsPerTurn, hexes: z.hexes.map((h) => h.slice()), controller: S.victory.zoneControl[z.id] || null }));
+    return {
+      mode: victoryMode,
+      modeNameRu: VICTORY_MODES[victoryMode].nameRu,
+      asymmetric: !symmetricMode,
+      badge: symmetricMode ? null : "несимметричный",
+      score: { zsu: S.victory.score.zsu, rf: S.victory.score.rf },
+      pointLimit: symmetricMode ? symmetricPointLimit() : null,
+      zones,
+      counterBatteryMode,
+      scriptedEvents: !symmetricMode,
+      turn: S.turn,
+      maxTurns,
+    };
+  }
+
   // ---------- вспомогательное ----------
   const unitById = (id) => S.units.find((u) => u.id === id) || null;
   const aliveUnits = () => S.units.filter((u) => u.alive);
@@ -243,6 +455,10 @@ export function createGame(data, opts = {}) {
   // ---------- запуск ----------
   function startMatch(mode = "hotseat") {
     rng = createRng(seed);
+    S.victory = {
+      mode: victoryMode, score: { zsu: 0, rf: 0 }, zoneControl: {}, zoneHoldTurns: { zsu: {}, rf: {} }, lastScoredTurn: 0, history: [],
+    };
+    for (const z of captureZones) { S.victory.zoneControl[z.id] = null; S.victory.zoneHoldTurns.zsu[z.id] = 0; S.victory.zoneHoldTurns.rf[z.id] = 0; }
     S.mode = mode;
     S.humanSides = mode === "hotseat" ? ["rf", "zsu"] : [mode];
     const startSup = (moraleRules.start && moraleRules.start.suppression) || 0;
@@ -734,6 +950,7 @@ export function createGame(data, opts = {}) {
 
   // ---------- шаг 0: события сценария ----------
   function resolveScenarioEvents(turn, events) {
+    if (symmetricMode) return; // режимы «Уничтожение» и «Захват» — без скриптовых событий
     if (!nd.events || !nd.events.length || !combatRules || !combatRules.events) return;
     const rwSet = new Set(runwayCells().map(([x, y]) => M.key(x, y)));
     for (const ev of nd.events) {
@@ -1622,6 +1839,10 @@ export function createGame(data, opts = {}) {
   }
 
   function checkVictory() {
+    if (symmetricMode) {
+      if (S.phase === "execute") updateSymmetricScore(S.turn);
+      return checkSymmetricVictory();
+    }
     const atk = sideUnits("rf");
     // Счётчики контроля обновляются только по итогам разрешённого хода (resolveTurn ставит фазу execute).
     const rc = S.phase === "execute" ? updateRunwayControl(S.turn)
@@ -2006,7 +2227,7 @@ export function createGame(data, opts = {}) {
       const ev = logEvent(t, st, type, u, d, vis);
       events.push(ev);
       return ev;
-    }, rng, { rules: (data && data.jfsRules) || DEFAULT_JFS_RULES, W, H, weather: weatherForTurn(turn), gameRules: nd.rules });
+    }, rng, { rules: Object.assign({}, (data && data.jfsRules) || DEFAULT_JFS_RULES, { counterBatteryMode }), W, H, weather: weatherForTurn(turn), gameRules: nd.rules });
     // Шаг 0б и 1: проверка морали на движение + одновременное движение и onContact
     const mvres = resolveMovement(turn, events);
     for (const u of S.units) u.movedThisTurn = mvres.movedKind[u.id] || null;
@@ -2375,6 +2596,8 @@ export function createGame(data, opts = {}) {
       lastSteps: S.lastSteps || [], lastHalted: S.lastHalted || [],
       contacts: S.contacts,
       runwayControl: S.runwayControl || null,
+      victory: clone(S.victory),
+      victoryScore: getVictoryScore(),
       fortifications: S.fortifications || {},
       minefields: S.minefields || {},
       buildingDamage: S.buildingDamage || {},
@@ -2451,6 +2674,7 @@ export function createGame(data, opts = {}) {
       fogOfWar: fogEnabled,
       fireSupport: getFireSupportView(S, side),
       engineering: getEngineeringView(S, side, fogEnabled),
+      victoryScore: getVictoryScore(),
     };
   }
 
@@ -2704,6 +2928,7 @@ export function createGame(data, opts = {}) {
     getJfsEffects: () => getJfsEffects((data && data.jfsRules) || DEFAULT_JFS_RULES),
     reachable, previewPath, pathVia, explainMove,
     endPlanning, continueHandover, resolveTurn, checkVictory, getState, viewFor, save, load,
+    getVictoryScore,
     explainDetection, previewFire: previewFireMethod,
     splitUnit, mergeUnits, dropUnitCargo, exportCarryOver,
     visibleCellsFor, visibleCellsMaskFor,

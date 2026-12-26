@@ -1106,3 +1106,33 @@ MDMP, PSYOP, кибердействия, OPSEC и дальние удары — 
 - `COMBAT_POTENTIALS`: `tank: 3.1`, `ifv: 0.92`, `apc: 0.55`, `atgm: 0.35`, `rpg: 0.06`, `infantrySquad: 0.25`, `artillery: 1.8`, `mortar: 0.45`, `manpads: 0.20`.
 - `SECTOR_ENGINEERING_MULT`: `unprepared: 1.0`, `hasty: 1.3`, `prepared: 1.7`, `fortified: 2.5`.
 - `CRITICAL_LOSS_THRESHOLDS`: критический порог потерь для наступающего `30–40%`, для обороняющегося `50–60%` (`evaluateCriticalLossStatus`, `evaluateForceRatio`).
+
+---
+
+## Проект изменения (ждёт согласия)
+
+Раздел не утверждён: описанные ниже форматы реализованы как предложение и помечены «допущение». Существующие правила документа выше не меняются.
+
+### A. Экономика кампании (`data/economy.json`, `engine/economy.js`)
+
+- `schema`: `"frago-economy-v1"`.
+- Очки снабжения (`ОС`, `supplyPoints`) и очки победы (`ОП`, `victoryPoints`) учитываются раздельно. В состоянии кампании `state.vp` остаётся ОП, ОС хранятся в `state.economy.sides[side].supplyPoints`.
+- `startSupplyPoints: 1000` — стартовый запас ОС каждой стороны.
+- Доход за ход кампании: `baseTurnIncome: 100` + `nodeBonus: 20` за каждый контролируемый узел снабжения, бонус узлов не более `maxNodeBonus: 60` (максимум 160 ОС за ход). Узел — сектор под контролем стороны; если в данных кампании есть сектора с `supplyNode: true`, считаются только они.
+- `pricing` — общая формула цены: `люди` (`personnel.perSoldier` × численность) + `огневая мощь` (сумма очков категорий оружия из `data/weapons.json` × число единиц) + `защита` (броня людей и техники) + `подвижность` (скорость и перевозка) + `обзор` (дальность наблюдения). `calculateUnitPrice` возвращает `unitPrice`, `soldierPrice` (за одного выбывшего бойца), `vehiclePrice` (за одну потерянную машину) и разбивку `components`.
+- `operating`: `ammo.perLoad` — ОС за пополнение боекомплекта, `fuel.perLiter` — ОС за литр топлива.
+- `recovery`: подбитую технику можно эвакуировать (`evacuateFraction: 0.15` × `vehiclePrice`) и отремонтировать (`repairFraction: 0.35` × `vehiclePrice`); уничтоженную технику ремонтировать нельзя, только купить за полную `vehiclePrice`.
+- `trust`: доверие (0–100) открывает позиции каталога по `minTrust`, но не меняет цену и доход (`affectsPrice: false`, `affectsIncome: false`).
+- Никаких скрытых бонусов ИИ: старт, доход, цены и формула одинаковы для `zsu` и `rf`.
+- Журнал `ledger[]`: `{ seq, turn, side, type: "income"|"expense", category: "turn_income"|"node_bonus"|"purchase"|"ammo"|"fuel"|"evacuate"|"repair"|"replacement", amount, balanceAfter, label }`. Стартовый запас записывается как доход `turn_income` на ходу 0.
+- `catalog[]`: позиции для покупки `{ id, name, role, minTrust, personnel, weapons, equipment, speedKmh, sight }`.
+- `logisticsModel` (проект): пополнение БК и снабжения выполняют отдельные отряды логистики — отделение ВМТО (водитель и второй член экипажа на машине ВМТО, снабжение стационарных точек и орудий), бронемашина из резерва роты с экипажем (подвоз снабжения роте и эвакуация раненых), CASEVAC медицинской службы (эвакуация раненых и попутный подвоз снабжения). Требует отдельного решения.
+
+### B. Режимы победы боя (`victoryMode`)
+
+- `victoryMode`: `"historical"` (по умолчанию, для совместимости) | `"annihilation"` | `"capture"`. Задаётся в `scenario.victoryMode`, в `opts.victoryMode` при `createGame` или параметром адреса `?mode=`.
+- `"annihilation"` («Уничтожение»): сторона получает ОП за каждого выбывшего бойца и каждую потерянную машину противника по `soldierPrice` / `vehiclePrice`. Победа при достижении `pointLimit` (по умолчанию 60% стоимости сил противника, `battle.annihilation.pointLimitFraction`) или по счёту на лимите ходов; равный счёт — ничья.
+- `"capture"` («Захват»): `captureZones[]` = `{ id, name, hexes: [[x, y]], pointsPerTurn }`. Зона приносит `pointsPerTurn` за ход стороне, которая контролирует её единолично боеспособными отрядами; спорная зона очков не даёт, пустая сохраняет прежнего владельца. Без заданных зон создаются три одинаковые зоны вдоль центральной линии карты. Лимит по умолчанию 30 ОП.
+- `"historical"` («Исторический»): текущий сценарий с контролем ВПП и обстрелом Д-30 на 9-м ходу, `asymmetric: true`, в интерфейсе пометка «несимметричный».
+- В режимах `annihilation` и `capture`: скриптовые события сценария отключены; `counterBatteryMode: "both" | "off"` (по умолчанию `"off"`), контрбатарейный огонь никогда не бывает односторонним; автоматические решения принимают только `viewFor(side)`; равенство бюджетов проверяет `validateSymmetricBudget(units, economyCfg, weapons, maxDiffPct)`.
+- Счёт доступен в `viewFor(side).victoryScore`; итог боя содержит `result.details` — разбор боя (режим, победитель, счёт, потери бойцов и техники с ценой, удержание зон).

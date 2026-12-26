@@ -9,6 +9,8 @@ import {
   resetCampaignState,
   detectSalients,
 } from "../engine/campaign.js";
+import { ensureCampaignEconomy, countSupplyNodes } from "../engine/campaign.js";
+import { computeTurnIncome, DEFAULT_ECONOMY } from "../engine/economy.js";
 import { createGeo25dCampaignView } from "./geo25d_campaign_view.js";
 
 const OWNER_FILL = {
@@ -916,6 +918,40 @@ export function initCampaignScreen({
     `;
   }
 
+  function renderEconomyLedgerHtml(state) {
+    ensureCampaignEconomy(state);
+    const econ = state.economy;
+    const side = state.playerSide || "zsu";
+    const es = econ.sides[side] || { supplyPoints: 0 };
+    const nodes = countSupplyNodes(state, side);
+    const inc = computeTurnIncome(nodes, DEFAULT_ECONOMY);
+    const catRu = {
+      turn_income: "Доход за ход", node_bonus: "Узлы снабжения", purchase: "Покупка", ammo: "Боеприпасы",
+      fuel: "Топливо", evacuate: "Эвакуация", repair: "Ремонт", replacement: "Замена техники",
+    };
+    const rows = (econ.ledger || []).filter((e) => e.side === side).slice().reverse();
+    const enemy = side === "zsu" ? "rf" : "zsu";
+    const enemyEs = econ.sides[enemy] || { supplyPoints: 0 };
+    const rowsHtml = rows.length ? rows.map((e) => `
+            <div class="tvd-econ-row ${e.type}">
+              <span class="t">Ход ${e.turn}</span>
+              <span class="c">${esc(e.label || catRu[e.category] || e.category)}</span>
+              <span class="a">${e.type === "income" ? "+" : "−"}${e.amount}</span>
+              <span class="b">${e.balanceAfter}</span>
+            </div>`).join("") : '<div class="tvd-econ-empty">Записей пока нет</div>';
+    return `
+      <section class="tvd-econ" aria-label="Журнал доходов и расходов (ОС)">
+        <div class="tvd-econ-head"><b>Журнал доходов и расходов (ОС)</b><span class="tvd-econ-tag">допущение</span></div>
+        <div class="tvd-econ-stats">
+          <div class="tvd-econ-stat os"><span>Очки снабжения (ОС)</span><b>${es.supplyPoints}</b></div>
+          <div class="tvd-econ-stat op"><span>Очки победы (ОП)</span><b>${state.vp}</b></div>
+        </div>
+        <div class="tvd-econ-income">Доход за ход: <b>${inc.base}</b> + узлы <b>${nodes}</b> × 20 = <b>+${inc.nodeBonus}</b> (не более +60) → <b>${inc.total} ОС</b></div>
+        <div class="tvd-econ-income muted">Противник (${enemy === "rf" ? "РФ" : "ЗСУ"}): ${enemyEs.supplyPoints} ОС · правила и доход одинаковы для обеих сторон</div>
+        <div class="tvd-econ-ledger" tabindex="0">${rowsHtml}</div>
+      </section>`;
+  }
+
   function renderHqSheetHtml(state) {
     const tier = computeTrustTier(state.trust);
     const co = state.carryOver;
@@ -947,6 +983,8 @@ export function initCampaignScreen({
           <span>Свобода: ${esc(tier.commandFreedomLabel)}</span>
         </div>
       </div>
+
+      ${renderEconomyLedgerHtml(state)}
 
       <div class="tvd-co-grid">
         <div class="tvd-co-cell"><span>Боеприпасы</span><b>${Math.round(co.ammoPct)}%</b></div>

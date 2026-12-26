@@ -692,6 +692,10 @@ function trackCounterBattery(fs, req, turn, rules, logEventFn) {
   if (req.platform && req.platform.startsWith("air_")) {
     return { risk: "none", consecutiveTurns: 0, warning: false };
   }
+  // counterBatteryMode: "off" отключает контрбатарейный огонь для обеих сторон, "both" — для обеих.
+  if (rules && rules.counterBatteryMode === "off") {
+    return { risk: "none", consecutiveTurns: 0, warning: false, disabled: true };
+  }
   if (!fs.batteryStreaks) fs.batteryStreaks = {};
   const cbCfg = (rules && rules.counterBattery) || DEFAULT_COUNTER_BATTERY;
   const key = req.batteryId || `default_${req.side}`;

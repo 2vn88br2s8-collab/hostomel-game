@@ -141,11 +141,27 @@ async function loadData() {
     loadJson(scenario.weapons || "data/weapons.json"),
     loadJson("data/fire_support/jfs_rules.json").catch(() => null),
   ]);
-  return { map, terrain, rules, cells, unitTypes, scenario, weather, weapons, jfsRules };
+  let economy = null;
+  try { economy = await loadJson("data/economy.json"); } catch (_) { economy = null; }
+  return { map, terrain, rules, cells, unitTypes, scenario, weather, weapons, jfsRules, economy };
 }
 
+const VICTORY_MODE_LABELS = {
+  historical: "Исторический (несимметричный)",
+  annihilation: "Уничтожение",
+  capture: "Захват",
+};
+function readVictoryModeFromUrl() {
+  try {
+    const m = new URLSearchParams(window.location.search).get("mode");
+    if (m === "annihilation" || m === "capture" || m === "historical") return m;
+  } catch (_) {}
+  return null;
+}
+ui.victoryMode = readVictoryModeFromUrl() || "historical";
+
 function newGame() {
-  ui.game = createGame(ui.data, { seed: 1 });
+  ui.game = createGame(ui.data, { seed: 1, victoryMode: ui.victoryMode || "historical" });
   ui.orders = createOrders(ui.game, () => V());
 }
 
@@ -1179,6 +1195,7 @@ function setTopoUnderlay(enabled) {
 
 function refresh() {
   if (ui.game) snapshotStandingForPlanning();
+  updateVictoryPill();
   updateHud(); updateExplain(); updateDetection();
   if (ui.viewSide && V().phase === "handover" && !ui.animating) for (const id of ["unitList", "unitCard", "explainBody", "detectBody", "turnLog"]) $(id).innerHTML = "";
   ui.map.draw();
@@ -1598,8 +1615,67 @@ function playTurn(events, before, turnNo, side) {
   next();
 }
 
+function escHtml(x) {
+  return String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function breakdownHtml(res) {
+  const d = res && res.details;
+  if (!d || !d.mode || d.mode === "historical" || !d.losses) return "";
+  const sideRu = (w) => (w === "zsu" ? "ЗСУ" : w === "rf" ? "РФ" : "Ничья");
+  const L = d.losses;
+  let html = '<div class="battle-breakdown"><h3>Разбор боя</h3>';
+  html += '<div class="bb-row"><span>Режим</span><b>' + escHtml(d.modeNameRu) + (d.asymmetric ? ' <i class="asym-badge">несимметричный</i>' : "") + "</b></div>";
+  html += '<div class="bb-row"><span>Победитель</span><b>' + sideRu(d.winner) + "</b></div>";
+  html += '<div class="bb-score"><div><span>ЗСУ</span><b>' + d.score.zsu + '</b></div><div class="bb-limit">лимит ' + d.pointLimit + '</div><div><span>РФ</span><b>' + d.score.rf + "</b></div></div>";
+  html += '<table class="bb-table"><thead><tr><th>Потери</th><th>ЗСУ</th><th>РФ</th></tr></thead><tbody>';
+  html += "<tr><td>Бойцов выбыло</td><td>" + L.zsu.soldiersLost + "</td><td>" + L.rf.soldiersLost + "</td></tr>";
+  html += "<tr><td>ОП за бойцов</td><td>" + L.zsu.soldierPoints + "</td><td>" + L.rf.soldierPoints + "</td></tr>";
+  html += "<tr><td>Техники потеряно</td><td>" + L.zsu.vehiclesLost + "</td><td>" + L.rf.vehiclesLost + "</td></tr>";
+  html += "<tr><td>ОП за технику</td><td>" + L.zsu.vehiclePoints + "</td><td>" + L.rf.vehiclePoints + "</td></tr>";
+  html += "<tr><td>Стоимость сил в начале</td><td>" + d.forceValue.zsu + "</td><td>" + d.forceValue.rf + "</td></tr>";
+  html += "</tbody></table>";
+  html += '<p class="bb-note">Цена бойца и машины — по общей формуле из data/economy.json.</p>';
+  if (d.mode === "capture" && Array.isArray(d.zones)) {
+    html += '<table class="bb-table"><thead><tr><th>Зона</th><th>Ходов ЗСУ</th><th>Ходов РФ</th><th>Итог</th></tr></thead><tbody>';
+    for (const z of d.zones) {
+      const c = z.controller === "zsu" ? "ЗСУ" : z.controller === "rf" ? "РФ" : z.controller === "contested" ? "спорная" : "нейтральная";
+      html += "<tr><td>" + escHtml(z.name) + " (+" + z.pointsPerTurn + "/ход)</td><td>" + z.heldTurns.zsu + "</td><td>" + z.heldTurns.rf + "</td><td>" + c + "</td></tr>";
+    }
+    html += "</tbody></table>";
+  }
+  html += '<div class="bb-row"><span>Контрбатарейный огонь</span><b>' + (d.counterBatteryMode === "both" ? "доступен обеим сторонам" : "отключён для обеих сторон") + "</b></div>";
+  html += '<div class="bb-row"><span>Скриптовые события</span><b>' + (d.scriptedEvents ? "есть" : "нет") + "</b></div>";
+  html += '<p class="bb-note">Подробный журнал — кнопка «Итоги / AAR».</p></div>';
+  return html;
+}
+
+function updateVictoryPill() {
+  const pill = $("victoryScorePill");
+  if (!pill || !ui.game) return;
+  const inBattle = $("menu") && $("menu").style.display === "none";
+  let v = null;
+  try { v = V().victoryScore || null; } catch (_) { v = null; }
+  if (!v || !inBattle) { pill.style.display = "none"; return; }
+  pill.style.display = "flex";
+  let extra = "";
+  if (v.mode === "capture") {
+    const held = { zsu: 0, rf: 0 };
+    for (const z of v.zones || []) if (held[z.controller] !== undefined) held[z.controller]++;
+    extra = '<span class="vsp-extra">зоны ' + held.zsu + ":" + held.rf + "</span>";
+  }
+  pill.innerHTML = '<span class="vsp-mode">' + escHtml(v.modeNameRu) + (v.badge ? ' <i class="asym-badge">' + escHtml(v.badge) + "</i>" : "") + "</span>"
+    + (v.mode === "historical" ? '<span class="vsp-extra">контроль ВПП</span>'
+      : '<span class="vsp-score"><b class="zsu">ЗСУ ' + v.score.zsu + '</b><span>:</span><b class="rf">' + v.score.rf + "</b></span>"
+        + '<span class="vsp-extra">до ' + v.pointLimit + "</span>" + extra);
+}
+
 function resultHtml(res) {
   if (!res) return "";
+  if (res.victoryMode && res.victoryMode !== "historical") {
+    const head = res.winner === "draw" ? "Ничья" : res.winner === "rf" ? "Победа РФ" : "Победа ЗСУ";
+    return "<b>" + head + "</b><br>" + escHtml(res.reason || "") + breakdownHtml(res);
+  }
   const head = res.winner === "rf" ? "Победа РФ (атакующие)" : "Победа ЗСУ (оборона)";
   if (res.code === "landingForceDestroyed") return "<b>" + head + "</b><br>Десант выбыл из боя: у атакующих не осталось отрядов в бою.<br><span class='muted'>" + (res.reason || "") + "</span>";
   return "<b>" + head + "</b><br>" + (res.reason || "");
@@ -2216,6 +2292,19 @@ async function main() {
     onLaunchDirectScenario: (scenId, mode) => startScenarioMatch(scenId, mode || "zsu"),
   }) : null;
 
+  function syncVictoryModeButtons() {
+    document.querySelectorAll("[data-victory-mode]").forEach((b) => {
+      const on = b.getAttribute("data-victory-mode") === ui.victoryMode;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-checked", on ? "true" : "false");
+    });
+  }
+  document.querySelectorAll("[data-victory-mode]").forEach((b) => {
+    b.addEventListener("click", () => { ui.victoryMode = b.getAttribute("data-victory-mode"); syncVictoryModeButtons(); });
+  });
+  syncVictoryModeButtons();
+  if ($("victoryModeStart")) $("victoryModeStart").onclick = () => startScenarioMatch("hostomel_2022_02_24", "hotseat");
+
   function openAarModal() {
     if (ui.tutorialCoach) ui.tutorialCoach.recordEvent("ui_ref_or_aar");
     if (!ui.game || !$("aarModal")) return null;
@@ -2475,7 +2564,9 @@ async function main() {
   try {
     const qp = new URLSearchParams(window.location.search);
     const battle = qp.get("battle");
-    if (qp.get("play") === "1" || battle === "hostomel") {
+    if (qp.get("mode") && !qp.get("play") && !battle) {
+      startMatch("hotseat");
+    } else if (qp.get("play") === "1" || battle === "hostomel") {
       startMatch("zsu");
     } else if (battle === "tutorial") {
       startScenarioMatch("tutorial_full_mechanics", "zsu");

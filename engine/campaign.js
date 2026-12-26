@@ -1,6 +1,8 @@
 // engine/campaign.js — Уровень 1: кампания ЛБЗ, полосы, выступы, доверие (0–100), очки победы и перенос состояния.
 // Чистый headless ES-модуль без зависимости от DOM.
 
+import { initEconomyState, applyCampaignTurnIncome, DEFAULT_ECONOMY } from "./economy.js";
+
 export const CAMPAIGN_STORAGE_KEY = "frago_campaign_v1";
 
 const LANE_ORDER = ["left", "center", "right"];
@@ -81,7 +83,34 @@ export function computeTrustTier(trust) {
   };
 }
 
-export function createCampaignState(campaignData, playerSide = "zsu") {
+/** Узлы снабжения стороны: сектора под её контролем, помеченные supplyNode (если пометок нет — все её сектора). */
+export function countSupplyNodes(state, side) {
+  const secs = (state && state.sectors) || [];
+  const marked = secs.some((s) => s.supplyNode === true);
+  return secs.filter((s) => s.owner === side && (!marked || s.supplyNode === true)).length;
+}
+
+/** Подключить экономику ОС к состоянию кампании (ОС отдельно от ОП state.vp). */
+export function ensureCampaignEconomy(state, economyCfg = null) {
+  if (!state) return state;
+  if (!state.economy || !state.economy.sides) {
+    state.economy = initEconomyState(economyCfg || DEFAULT_ECONOMY, ["zsu", "rf"]);
+  }
+  return state;
+}
+
+/** Доход ОС обеим сторонам по одинаковым правилам в начале хода кампании. */
+export function applyCampaignEconomyIncome(state, economyCfg = null) {
+  ensureCampaignEconomy(state, economyCfg);
+  const cfg = economyCfg || DEFAULT_ECONOMY;
+  const out = {};
+  for (const side of ["zsu", "rf"]) {
+    out[side] = applyCampaignTurnIncome(state.economy, side, countSupplyNodes(state, side), state.turn, cfg);
+  }
+  return out;
+}
+
+export function createCampaignState(campaignData, playerSide = "zsu", economyCfg = null) {
   const sectors = (campaignData.sectors || []).map((s) => ({
     ...s,
     owner: s.owner,
@@ -117,6 +146,7 @@ export function createCampaignState(campaignData, playerSide = "zsu") {
   };
 
   detectSalients(state);
+  ensureCampaignEconomy(state, economyCfg || (campaignData && campaignData.economy) || null);
   return state;
 }
 
@@ -398,6 +428,8 @@ export function applyReportAndOutcome(state, outcome) {
   });
 
   state.turn += 1;
+  ensureCampaignEconomy(state);
+  applyCampaignEconomyIncome(state);
   detectSalients(state);
   saveCampaignState(state);
 
@@ -427,6 +459,7 @@ export function loadCampaignState(campaignData) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.schema === "frago-campaign-state-v1" && parsed.campaignId === campaignData.id) {
           detectSalients(parsed);
+          ensureCampaignEconomy(parsed);
           return parsed;
         }
       }

@@ -1,0 +1,392 @@
+{
+  "schema": "frago-economy-v1",
+  "tag": "допущение",
+  "note": "Экономика кампании FragO. Все коэффициенты — игровые допущения, одинаковые для обеих сторон. ОС (очки снабжения) и ОП (очки победы) учитываются раздельно.",
+  "currencies": {
+    "supplyPoints": {
+      "id": "ОС",
+      "key": "supplyPoints",
+      "name": "Очки снабжения"
+    },
+    "victoryPoints": {
+      "id": "ОП",
+      "key": "victoryPoints",
+      "name": "Очки победы"
+    }
+  },
+  "sides": [
+    "zsu",
+    "rf"
+  ],
+  "startSupplyPoints": 1000,
+  "baseTurnIncome": 100,
+  "nodeBonus": 20,
+  "maxNodeBonus": 60,
+  "aiBonuses": {
+    "hidden": false,
+    "note": "Никаких скрытых бонусов ИИ: одинаковый старт, доход, цены и формула для zsu и rf."
+  },
+  "pricing": {
+    "tag": "допущение",
+    "note": "Цена = люди + огневая мощь + защита + подвижность + обзор. Доверие в формулу не входит.",
+    "personnel": {
+      "perSoldier": 6
+    },
+    "firepower": {
+      "perPoint": 4,
+      "categoryScore": {
+        "small_arms": 1,
+        "hmg": 2.5,
+        "agl": 3,
+        "at_unguided": 3,
+        "thermobaric": 3,
+        "atgm": 8,
+        "manpads": 3,
+        "autocannon": 6,
+        "mortar": 5,
+        "tank_gun": 12,
+        "artillery": 10
+      },
+      "defaultScore": 1
+    },
+    "protection": {
+      "perPoint": 5,
+      "personnelArmor": 0.2,
+      "equipmentArmor": {
+        "bmd": 4,
+        "bmp": 4,
+        "btr": 3,
+        "brm": 3,
+        "tank": 10,
+        "truck": 1,
+        "ural": 1
+      },
+      "defaultEquipmentArmor": 0
+    },
+    "mobility": {
+      "perPoint": 3,
+      "speedDivisorKmh": 10,
+      "transportBonusPerVehicle": 1,
+      "footSpeedKmh": 4
+    },
+    "vision": {
+      "perPoint": 2,
+      "sightDivisor": 10,
+      "reconBonus": 1
+    },
+    "vehicleIds": [
+      "bmd",
+      "bmp",
+      "btr",
+      "brm",
+      "tank",
+      "t64",
+      "t72",
+      "t80",
+      "truck",
+      "ural"
+    ],
+    "roundTo": 1
+  },
+  "operating": {
+    "tag": "допущение",
+    "ammo": {
+      "perLoad": 10,
+      "note": "ОС за пополнение одного боекомплекта отряда"
+    },
+    "fuel": {
+      "perLiter": 0.05,
+      "perRefill": 15,
+      "note": "ОС за литр топлива; perRefill — полная заправка отряда"
+    }
+  },
+  "recovery": {
+    "tag": "допущение",
+    "evacuateFraction": 0.15,
+    "repairFraction": 0.35,
+    "note": "Подбитую технику можно эвакуировать и отремонтировать за (evacuateFraction + repairFraction) × vehiclePrice. Уничтоженную технику ремонтировать нельзя — только купить за полную vehiclePrice."
+  },
+  "trust": {
+    "tag": "допущение",
+    "note": "Доверие (0–100) открывает выбор техники и отрядов, но не меняет цену и не меняет доход ОС.",
+    "affectsPrice": false,
+    "affectsIncome": false,
+    "tiers": [
+      {
+        "id": "standard",
+        "minTrust": 0,
+        "label": "Стандарт: пехота, грузовики, миномёты"
+      },
+      {
+        "id": "medium",
+        "minTrust": 30,
+        "label": "Среднее: БМП/БТР/БМД, ПТРК"
+      },
+      {
+        "id": "high",
+        "minTrust": 55,
+        "label": "Высокое: танки, тяжёлая артиллерия"
+      }
+    ]
+  },
+  "catalog": [
+    {
+      "id": "infantry_platoon",
+      "name": "Пехотный взвод",
+      "role": "infantry",
+      "minTrust": 0,
+      "personnel": 26,
+      "weapons": {
+        "ak74": 26,
+        "pkm": 3,
+        "rpg7_pg7vl": 3
+      },
+      "equipment": {},
+      "speedKmh": 4,
+      "sight": 18
+    },
+    {
+      "id": "truck_section",
+      "name": "Автомобильное отделение подвоза (ВМТО)",
+      "role": "logistics",
+      "minTrust": 0,
+      "personnel": 4,
+      "weapons": {
+        "ak74": 4
+      },
+      "equipment": {
+        "truck": 2
+      },
+      "speedKmh": 60,
+      "sight": 12
+    },
+    {
+      "id": "mortar_platoon",
+      "name": "Миномётный взвод 120 мм",
+      "role": "artillery",
+      "minTrust": 0,
+      "personnel": 23,
+      "weapons": {
+        "mortar120": 3,
+        "ak74": 23
+      },
+      "equipment": {},
+      "speedKmh": 4,
+      "sight": 16
+    },
+    {
+      "id": "atgm_squad",
+      "name": "Отделение ПТРК",
+      "role": "atgm",
+      "minTrust": 30,
+      "personnel": 7,
+      "weapons": {
+        "fagot": 2,
+        "ak74": 7
+      },
+      "equipment": {},
+      "speedKmh": 4,
+      "sight": 20
+    },
+    {
+      "id": "ifv_platoon",
+      "name": "Механизированный взвод на БМП",
+      "role": "mechanized",
+      "minTrust": 30,
+      "personnel": 26,
+      "weapons": {
+        "2a42": 3,
+        "pkm": 3,
+        "ak74": 26
+      },
+      "equipment": {
+        "bmp": 3
+      },
+      "speedKmh": 20,
+      "sight": 20
+    },
+    {
+      "id": "apc_platoon",
+      "name": "Мотострелковый взвод на БТР",
+      "role": "mechanized",
+      "minTrust": 30,
+      "personnel": 26,
+      "weapons": {
+        "pkm": 3,
+        "ak74": 26,
+        "rpg7_pg7vl": 3
+      },
+      "equipment": {
+        "btr": 3
+      },
+      "speedKmh": 20,
+      "sight": 18
+    },
+    {
+      "id": "tank_platoon",
+      "name": "Танковый взвод",
+      "role": "armor",
+      "minTrust": 55,
+      "personnel": 9,
+      "weapons": {
+        "tank125": 3,
+        "pkm": 3
+      },
+      "equipment": {
+        "tank": 3
+      },
+      "speedKmh": 20,
+      "sight": 18
+    },
+    {
+      "id": "artillery_battery",
+      "name": "Гаубичная батарея Д-30",
+      "role": "artillery",
+      "minTrust": 55,
+      "personnel": 30,
+      "weapons": {
+        "d30": 6
+      },
+      "equipment": {
+        "truck": 6
+      },
+      "speedKmh": 20,
+      "sight": 14
+    }
+  ],
+  "logisticsModel": {
+    "tag": "допущение",
+    "status": "проект — ждёт согласия",
+    "note": "Пополнение БК и снабжения выполняется отдельными отрядами логистики, а не автоматически у штаба.",
+    "carriers": [
+      {
+        "id": "vmto_detachment",
+        "name": "Отряд логистики ВМТО",
+        "crew": "водитель и второй член экипажа на машине ВМТО",
+        "use": "снабжение стационарных точек и орудий"
+      },
+      {
+        "id": "company_reserve_armor",
+        "name": "Бронемашина из резерва роты с экипажем",
+        "use": "подвоз снабжения роте и эвакуация раненых"
+      },
+      {
+        "id": "casevac",
+        "name": "CASEVAC медицинской службы",
+        "use": "эвакуация раненых и попутный подвоз снабжения"
+      }
+    ]
+  },
+  "battle": {
+    "tag": "допущение",
+    "annihilation": {
+      "pointLimitFraction": 0.6,
+      "note": "Лимит ОП режима «Уничтожение» = 60% стоимости сил противника, если лимит не задан явно."
+    },
+    "capture": {
+      "pointLimit": 30,
+      "defaultPointsPerTurn": 5
+    }
+  },
+  "campaignSim": {
+    "tag": "допущение",
+    "turns": 10,
+    "battleNoise": 0.35,
+    "rolePower": {
+      "infantry": 1,
+      "logistics": 0.2,
+      "artillery": 1,
+      "atgm": 1,
+      "mechanized": 1,
+      "armor": 1
+    },
+    "counterMatrix": {
+      "note": "Множитель силы строки против столбца. Цикл контрстратегий: пехота с ПТРК держит танки, броня давит артиллерию, артиллерия выбивает пехоту.",
+      "infantry": {
+        "infantry": 1,
+        "mechanized": 0.9,
+        "armor": 1.25,
+        "artillery": 0.75,
+        "atgm": 1,
+        "logistics": 1
+      },
+      "mechanized": {
+        "infantry": 1.15,
+        "mechanized": 1,
+        "armor": 0.85,
+        "artillery": 1.2,
+        "atgm": 0.9,
+        "logistics": 1
+      },
+      "armor": {
+        "infantry": 0.8,
+        "mechanized": 1.15,
+        "armor": 1,
+        "artillery": 1.3,
+        "atgm": 0.9,
+        "logistics": 1
+      },
+      "artillery": {
+        "infantry": 1.3,
+        "mechanized": 0.85,
+        "armor": 0.75,
+        "artillery": 1,
+        "atgm": 1.1,
+        "logistics": 1
+      },
+      "atgm": {
+        "infantry": 0.9,
+        "mechanized": 1.1,
+        "armor": 1.2,
+        "artillery": 0.9,
+        "atgm": 1,
+        "logistics": 1
+      },
+      "logistics": {
+        "infantry": 1,
+        "mechanized": 1,
+        "armor": 1,
+        "artillery": 1,
+        "atgm": 1,
+        "logistics": 1
+      }
+    },
+    "strategies": {
+      "infantry_heavy": {
+        "name": "Пехотная",
+        "buy": [
+          "infantry_platoon",
+          "atgm_squad"
+        ]
+      },
+      "mechanized_ifv": {
+        "name": "Механизированная (БМП)",
+        "buy": [
+          "ifv_platoon",
+          "apc_platoon"
+        ]
+      },
+      "armor_mbt": {
+        "name": "Бронетанковая",
+        "buy": [
+          "tank_platoon",
+          "tank_platoon"
+        ]
+      },
+      "artillery_support": {
+        "name": "Артиллерийская",
+        "buy": [
+          "mortar_platoon",
+          "mortar_platoon"
+        ]
+      },
+      "balanced": {
+        "name": "Сбалансированная",
+        "buy": [
+          "infantry_platoon",
+          "tank_platoon"
+        ]
+      }
+    }
+  }
+}

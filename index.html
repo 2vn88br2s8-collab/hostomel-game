@@ -263,6 +263,8 @@
   <button id="mEndTurn" type="button" disabled>Конец хода</button>
 </div>
 
+<div id="victoryScorePill" class="victory-score-pill" style="display:none" aria-live="polite"></div>
+
 <div id="mobileMapControls" aria-label="Управление картой">
   <button id="mZoomIn" type="button" title="Приблизить">+</button>
   <button id="mZoomOut" type="button" title="Отдалить">−</button>
@@ -461,6 +463,16 @@
           <span class="tvd-btn-sub">Полная карта фронта · глобальная линия соприкосновения</span>
         </button>
       </div>
+    </section>
+
+    <section class="victory-mode-picker" id="victoryModePicker" aria-label="Режим победы">
+      <span class="vmp-label">Режим победы</span>
+      <div class="vmp-options" role="radiogroup">
+        <button type="button" class="vmp-btn active" data-victory-mode="historical" role="radio" aria-checked="true">Исторический <i class="asym-badge">несимметричный</i></button>
+        <button type="button" class="vmp-btn" data-victory-mode="annihilation" role="radio" aria-checked="false">Уничтожение</button>
+        <button type="button" class="vmp-btn" data-victory-mode="capture" role="radio" aria-checked="false">Захват</button>
+      </div>
+      <button type="button" class="vmp-start" id="victoryModeStart">Начать бой в выбранном режиме (за обе стороны)</button>
     </section>
 
     <!-- Вторичные действия -->
