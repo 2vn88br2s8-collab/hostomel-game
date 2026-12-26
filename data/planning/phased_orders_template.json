@@ -1,0 +1,451 @@
+{
+  "schema": "frago-order-queue-v1",
+  "version": "1.0.0",
+  "language": "ru",
+  "titleRu": "Фазовые приказы батальона (OPORD) и очередь приказов отряда наперёд (FRAGO) — шаблон",
+  "titleUk": "Фазові накази батальйону (OPORD) та черга наказів загону наперед (FRAGO) — шаблон",
+  "status": "допущение",
+  "doctrine_status": "допущение",
+  "statusLegend": {
+    "подтверждено": "прямо следует из указанных источников",
+    "спорно": "источники расходятся или факт не подтверждён",
+    "допущение": "игровое упрощение или интерпретация для FragO"
+  },
+  "echelon": "батальон — рота — взвод (тактический уровень)",
+  "purposeRu": "Шаблон для фазовых приказов в модуле планирования: командир делит бой на 1–3 фазы с условиями перехода, задаёт каждому отряду цепочку шагов на фазу, а в бою может уточнить очередь отряда приказом FRAGO. Очередь исполняется автоматически и ставится на паузу с уведомлением командира при неожиданном контакте, тяжёлых потерях или обрыве связи.",
+  "noteRu": "Допущение: игровое упрощение фазовых приказов для FragO. Правила одинаковы для обеих сторон (ЗСУ и противник).",
+  "limits": {
+    "maxPhases": 3,
+    "noteRu": "Допущение первой версии: не более 3 фаз в плане батальона.",
+    "status": "допущение"
+  },
+  "rules": {
+    "symmetry": "Правила одинаковы для обеих сторон (zsu и rf).",
+    "level": "Только тактический уровень батальона, роты и взвода; исполнители — подразделения батальона и приданные силы.",
+    "geometry": "Координаты — смещённые координаты гексов odd-q {x, y}, как во всём движке. Радиусы прибытия и контакта считаются в шагах гекс-сетки.",
+    "phases": "Первая фаза начинается сразу. Следующая фаза начинается, когда выполнен её триггер; за один ход переключается не более одной фазы. При переходе приказы новой фазы загружаются в очереди отрядов, кроме очередей, уточнённых FRAGO или заблокированных.",
+    "queue": "Очередь отряда — цепочка шагов. Выполненный шаг автоматически сменяется следующим, и приказ следующего шага выдаётся в тот же ход.",
+    "interrupts": "Очередь ставится на паузу с уведомлением командира при неожиданном контакте (на шагах движения, челнока и ожидания), при тяжёлых потерях и при обрыве связи. Командир может поставить очередь на паузу вручную и возобновить её.",
+    "statuses": [
+      "idle",
+      "active",
+      "paused",
+      "completed"
+    ],
+    "status": "допущение"
+  },
+  "triggerPresets": [
+    {
+      "type": "turn",
+      "nameRu": "По номеру хода",
+      "descriptionRu": "Фаза начинается, когда текущий ход не меньше trigger.turn.",
+      "fields": [
+        "turn"
+      ],
+      "status": "допущение"
+    },
+    {
+      "type": "reach_hex",
+      "nameRu": "Выход на рубеж",
+      "descriptionRu": "Фаза начинается, когда указанный отряд (trigger.unitId) или любой отряд своей стороны вышел в пределах trigger.radius гексов от рубежа trigger.target.",
+      "fields": [
+        "unitId",
+        "target",
+        "radius"
+      ],
+      "status": "допущение"
+    },
+    {
+      "type": "contact",
+      "nameRu": "Контакт с противником",
+      "descriptionRu": "Фаза начинается при событии контакта с противником или при наличии доставленного стороне контакта противника.",
+      "fields": [],
+      "status": "допущение"
+    },
+    {
+      "type": "manual",
+      "nameRu": "Решение командира",
+      "descriptionRu": "Фаза начинается по кнопке командира «Начать фазу N» (manualAdvance) или принудительно (forcePhaseId).",
+      "fields": [],
+      "status": "допущение"
+    }
+  ],
+  "stepTypes": [
+    {
+      "type": "move",
+      "nameRu": "Движение",
+      "descriptionRu": "Отряд движется к гексу to; шаг выполнен, когда расстояние до to не больше radius (по умолчанию 0).",
+      "fields": [
+        "to",
+        "radius",
+        "mode",
+        "onContact"
+      ],
+      "orderRu": "Приказ движку: move с to [x, y].",
+      "status": "допущение"
+    },
+    {
+      "type": "defend",
+      "nameRu": "Оборона / закрепление",
+      "descriptionRu": "Отряд удерживает позицию durationTurns ходов (или бессрочно, если durationTurns не задан). При dig = true выдаётся приказ на окапывание.",
+      "fields": [
+        "durationTurns",
+        "dig"
+      ],
+      "orderRu": "Приказ движку: hold или dig.",
+      "status": "допущение"
+    },
+    {
+      "type": "observe",
+      "nameRu": "Наблюдение",
+      "descriptionRu": "Отряд ведёт наблюдение durationTurns ходов в секторе azimuth/width или в сторону target. При stopOnContact = true шаг завершается при контакте.",
+      "fields": [
+        "durationTurns",
+        "azimuth",
+        "width",
+        "target",
+        "stopOnContact"
+      ],
+      "orderRu": "Приказ движку: observe (если задан сектор) или hold.",
+      "status": "допущение"
+    },
+    {
+      "type": "fire_support_wait",
+      "nameRu": "Ожидание огневой поддержки",
+      "descriptionRu": "Отряд ждёт до хода untilTurn или до завершения огневой поддержки (событие завершения ОВгП), затем сразу переходит к следующему шагу, например к штурму.",
+      "fields": [
+        "untilTurn",
+        "missionId",
+        "maxWaitTurns"
+      ],
+      "orderRu": "Приказ движку: hold с признаком ожидания ОВгП.",
+      "status": "допущение"
+    },
+    {
+      "type": "shuttle",
+      "nameRu": "Челночный маршрут",
+      "descriptionRu": "Отряд ходит между точкой A и точкой B (ВМТО, CASEVAC или оба). По прибытии в B выполняется доставка и начинается возврат в A; по возвращении в A засчитывается цикл. Завершается после maxCycles циклов, если не задан бесконечный режим.",
+      "fields": [
+        "pointA",
+        "pointB",
+        "role",
+        "cycles",
+        "maxCycles",
+        "infinite",
+        "leg",
+        "radius"
+      ],
+      "orderRu": "Приказ движку: move к текущей точке маршрута.",
+      "status": "допущение"
+    }
+  ],
+  "shuttleRoles": {
+    "supply": "ВМТО — подвоз боеприпасов, топлива и имущества",
+    "casevac": "CASEVAC — эвакуация раненых",
+    "both": "ВМТО и CASEVAC"
+  },
+  "interruptPolicyDefaults": {
+    "unexpectedContact": true,
+    "contactRadiusHex": 2,
+    "heavyCasualties": true,
+    "turnLossShare": 0.25,
+    "remainingShare": 0.5,
+    "commsLoss": true,
+    "noteRu": "Допущение: неожиданный контакт — противник в пределах 2 гексов или событие контакта для отряда; тяжёлые потери — не менее 25 % личного состава за ход или в строю не более 50 % от исходной численности; обрыв связи — признак потери или подавления связи у отряда.",
+    "status": "допущение"
+  },
+  "interruptReasons": [
+    {
+      "reason": "unexpected_contact",
+      "nameRu": "Неожиданный контакт с противником"
+    },
+    {
+      "reason": "heavy_casualties",
+      "nameRu": "Тяжёлые потери"
+    },
+    {
+      "reason": "comms_loss",
+      "nameRu": "Обрыв связи"
+    },
+    {
+      "reason": "manual",
+      "nameRu": "Решение командира"
+    }
+  ],
+  "exampleScenarioId": "hostomel_2022_02_24",
+  "plan": {
+    "schema": "frago-order-queue-v1",
+    "id": "bn_phased_plan_example",
+    "side": "zsu",
+    "nameRu": "Фазовый план батальона: выдвижение — штурм — закрепление",
+    "interruptPolicy": {
+      "unexpectedContact": true,
+      "contactRadiusHex": 2,
+      "heavyCasualties": true,
+      "turnLossShare": 0.25,
+      "remainingShare": 0.5,
+      "commsLoss": true
+    },
+    "phases": [
+      {
+        "id": "phase_1",
+        "nameRu": "Фаза 1. Выдвижение и разведка",
+        "intentRu": "Скрытно выдвинуться на исходный рубеж и организовать наблюдение за подступами противника.",
+        "trigger": {
+          "type": "turn",
+          "turn": 1,
+          "labelRu": "Начало боя"
+        },
+        "unitOrders": {
+          "recon_1": [
+            {
+              "id": "p1_recon_move",
+              "type": "move",
+              "to": {
+                "x": 70,
+                "y": 18
+              },
+              "radius": 1,
+              "mode": "march",
+              "note": "Допущение: выход разведотделения к северной кромке ВПП."
+            },
+            {
+              "id": "p1_recon_observe",
+              "type": "observe",
+              "durationTurns": 3,
+              "target": {
+                "x": 76,
+                "y": 16
+              },
+              "width": 90,
+              "stopOnContact": true,
+              "note": "Наблюдение за подходами; при контакте шаг завершается."
+            }
+          ],
+          "mech_1": [
+            {
+              "id": "p1_mech_move",
+              "type": "move",
+              "to": {
+                "x": 66,
+                "y": 24
+              },
+              "radius": 0,
+              "mode": "march",
+              "note": "Выдвижение механизированного взвода на исходный рубеж."
+            }
+          ],
+          "mech_2": [
+            {
+              "id": "p1_mech_move",
+              "type": "move",
+              "to": {
+                "x": 64,
+                "y": 28
+              },
+              "radius": 0,
+              "mode": "march"
+            }
+          ],
+          "log_1": [
+            {
+              "id": "p1_log_hold",
+              "type": "defend",
+              "durationTurns": null,
+              "note": "Взвод ВМТО остаётся в районе сосредоточения."
+            }
+          ]
+        }
+      },
+      {
+        "id": "phase_2",
+        "nameRu": "Фаза 2. Огневое подавление и штурм",
+        "intentRu": "Подавить противника огнём ОВгП и атаковать рубеж после окончания огневой подготовки.",
+        "trigger": {
+          "type": "contact",
+          "labelRu": "Контакт с противником или решение командира",
+          "noteRu": "Допущение: переход также возможен по решению командира (forcePhaseId)."
+        },
+        "unitOrders": {
+          "recon_1": [
+            {
+              "id": "p2_recon_observe",
+              "type": "observe",
+              "durationTurns": null,
+              "target": {
+                "x": 80,
+                "y": 22
+              },
+              "width": 60,
+              "continueOnContact": true,
+              "note": "Корректировка огня; контакт ожидаем."
+            }
+          ],
+          "mech_1": [
+            {
+              "id": "p2_mech_wait",
+              "type": "fire_support_wait",
+              "untilTurn": 8,
+              "missionId": null,
+              "note": "Ждать окончания огневой подготовки ОВгП."
+            },
+            {
+              "id": "p2_mech_assault",
+              "type": "move",
+              "to": {
+                "x": 78,
+                "y": 24
+              },
+              "radius": 0,
+              "mode": "combat",
+              "continueOnContact": true,
+              "note": "Штурм рубежа."
+            }
+          ],
+          "mech_2": [
+            {
+              "id": "p2_mech2_wait",
+              "type": "fire_support_wait",
+              "untilTurn": 8
+            },
+            {
+              "id": "p2_mech2_assault",
+              "type": "move",
+              "to": {
+                "x": 77,
+                "y": 28
+              },
+              "radius": 0,
+              "mode": "combat",
+              "continueOnContact": true
+            }
+          ],
+          "log_1": [
+            {
+              "id": "p2_log_hold",
+              "type": "defend",
+              "durationTurns": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "phase_3",
+        "nameRu": "Фаза 3. Закрепление и челнок ВМТО",
+        "intentRu": "Закрепиться на захваченном рубеже и организовать челночный подвоз и эвакуацию раненых.",
+        "trigger": {
+          "type": "reach_hex",
+          "unitId": "mech_1",
+          "target": {
+            "x": 78,
+            "y": 24
+          },
+          "radius": 1,
+          "labelRu": "Выход механизированного взвода на рубеж"
+        },
+        "unitOrders": {
+          "recon_1": [
+            {
+              "id": "p3_recon_observe",
+              "type": "observe",
+              "durationTurns": null,
+              "target": {
+                "x": 86,
+                "y": 24
+              },
+              "width": 120,
+              "continueOnContact": true
+            }
+          ],
+          "mech_1": [
+            {
+              "id": "p3_mech_defend",
+              "type": "defend",
+              "durationTurns": null,
+              "dig": true,
+              "note": "Закрепление и окапывание на рубеже."
+            }
+          ],
+          "mech_2": [
+            {
+              "id": "p3_mech2_defend",
+              "type": "defend",
+              "durationTurns": null,
+              "dig": true
+            }
+          ],
+          "log_1": [
+            {
+              "id": "p3_log_shuttle",
+              "type": "shuttle",
+              "pointA": {
+                "x": 58,
+                "y": 26
+              },
+              "pointB": {
+                "x": 76,
+                "y": 25
+              },
+              "role": "both",
+              "cycles": 3,
+              "leg": "to_b",
+              "radius": 0,
+              "note": "Челнок ВМТО и CASEVAC: точка A — район обеспечения, точка B — рубеж."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "fragoExample": {
+    "unitId": "mech_2",
+    "mode": "replace",
+    "steps": [
+      {
+        "id": "frago_mech2_move",
+        "type": "move",
+        "to": {
+          "x": 74,
+          "y": 30
+        },
+        "radius": 0,
+        "mode": "combat"
+      },
+      {
+        "id": "frago_mech2_defend",
+        "type": "defend",
+        "durationTurns": 2
+      }
+    ],
+    "noteRu": "Допущение: уточнение FRAGO в бою заменяет очередь отряда и имеет приоритет над приказами фазы до следующей фазы, если командир не решит иначе."
+  },
+  "notificationExamples": [
+    {
+      "type": "phase_advanced",
+      "severity": "info",
+      "titleRu": "Начата Фаза 2. Огневое подавление и штурм",
+      "messageRu": "Фаза «Фаза 1. Выдвижение и разведка» завершена. Начата фаза «Фаза 2. Огневое подавление и штурм». Приказы фазы загружены в очереди отрядов."
+    },
+    {
+      "type": "order_queue_interrupted",
+      "severity": "high",
+      "reason": "unexpected_contact",
+      "titleRu": "Очередь приказов остановлена: mech_1",
+      "messageRu": "Отряд mech_1: очередь приказов на паузе — неожиданный контакт с противником (шаг «движение»). Требуется решение командира."
+    },
+    {
+      "type": "order_queue_interrupted",
+      "severity": "high",
+      "reason": "heavy_casualties",
+      "titleRu": "Очередь приказов остановлена: mech_2",
+      "messageRu": "Отряд mech_2: очередь приказов на паузе — тяжёлые потери. Требуется решение командира."
+    },
+    {
+      "type": "order_queue_interrupted",
+      "severity": "high",
+      "reason": "comms_loss",
+      "titleRu": "Очередь приказов остановлена: log_1",
+      "messageRu": "Отряд log_1: очередь приказов на паузе — обрыв связи. Требуется решение командира."
+    }
+  ]
+}
