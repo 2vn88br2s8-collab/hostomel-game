@@ -2,7 +2,15 @@
 // военная игра «що, якщо», выбор глубины планирования (время vs бонус) и приказ OPORD.
 // Чистый headless ES-модуль без зависимости от DOM.
 
-import { computeTrustTier } from "./campaign.js";
+import {
+  computeTrustTier, COMBAT_POTENTIALS, SECTOR_ENGINEERING_MULT, CRITICAL_LOSS_THRESHOLDS,
+  calcForceCombatPotential, evaluateForceRatio, evaluateCriticalLossStatus,
+} from "./campaign.js";
+
+export {
+  COMBAT_POTENTIALS, SECTOR_ENGINEERING_MULT, CRITICAL_LOSS_THRESHOLDS,
+  calcForceCombatPotential, evaluateForceRatio, evaluateCriticalLossStatus,
+};
 
 const MISSION_LABELS = {
   attack: "Наступление / овладение сектором",
@@ -135,6 +143,14 @@ export function createMdmpSession(campaignState, sectorId, missionType = "attack
     terrainTag: sector?.terrainTag || "бетонна ВПП · забудова · ліс",
     enemyStrengthEst: sector?.enemyStrengthEst || "десантно-штурмова група",
     intelLevel: sector?.intelLevel ?? 1,
+    engineeringReadiness: sector?.engineeringReadiness || (isDefense ? "hasty" : "prepared"),
+    engineeringMult: SECTOR_ENGINEERING_MULT[sector?.engineeringReadiness || (isDefense ? "hasty" : "prepared")] || 1.0,
+    forceRatio: evaluateForceRatio(
+      sector?.friendlyForces || { tank: 3, ifv: 9, apc: 3, atgm: 6, rpg: 18, infantrySquad: 18, mortar: 4 },
+      sector?.enemyForces || { tank: 2, ifv: 6, apc: 4, atgm: 4, rpg: 12, infantrySquad: 12, mortar: 2 },
+      { defenderFortification: sector?.engineeringReadiness || (isDefense ? "hasty" : "prepared"), missionType }
+    ),
+    currentLossStatus: evaluateCriticalLossStatus(Math.max(0, 100 - (co.personnelPct ?? 90)), missionType),
     enemyCoaHint: sector?.enemyCoaHint || null,
     salientVulnerable: !!sector?.salientVulnerable,
     missionType,
@@ -207,14 +223,27 @@ export function runWargame(session, coaId, enemyLikelyCoa = "defense_in_depth") 
     },
   ];
 
+  const fortLevel = session.engineeringReadiness || "unprepared";
+  const fortMult = SECTOR_ENGINEERING_MULT[fortLevel] || 1.0;
+  const engAdj = session.missionType === "defend"
+    ? Math.round((fortMult - 1) * 10)
+    : -Math.round((fortMult - 1) * 6);
+  const adjWinChancePct = Math.max(20, Math.min(95, winChancePct + engAdj));
+  const cumulativeLossesPct = Math.min(100, Math.max(0, 100 - (co.personnelPct ?? 90)) + expectedLossesPct);
+  const criticalLossStatus = evaluateCriticalLossStatus(cumulativeLossesPct, session.missionType || "attack");
+
   const result = {
     coaId: coa.id,
     coaTitle: coa.title,
     enemyCoaId: enemy.id,
     enemyCoaLabel: enemy.label,
-    winChancePct,
+    winChancePct: adjWinChancePct,
     expectedLossesPct,
     expectedAmmoPct,
+    engineeringReadiness: fortLevel,
+    engineeringMult: fortMult,
+    forceRatio: session.forceRatio || null,
+    criticalLossStatus,
     branchTrigger: "Ветка (Branch): при появлении бронерезерва на фланге — перенести огонь ПТРК/ОВгП и остановить продвижение.",
     sequelNote: "Продолжение (Sequel): при успехе — закрепиться, выровнять фланги с соседними полосами, доложить в штаб.",
     matrix,

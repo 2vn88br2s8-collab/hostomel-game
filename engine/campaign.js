@@ -87,6 +87,8 @@ export function createCampaignState(campaignData, playerSide = "zsu") {
     owner: s.owner,
     vpClaimed: s.owner === playerSide ? true : !!s.vpClaimed,
     intelLevel: clamp(Number(s.intelLevel ?? 0), 0, 2),
+    engineeringReadiness: s.engineeringReadiness || (s.owner === playerSide ? "hasty" : "prepared"),
+    engineeringMult: SECTOR_ENGINEERING_MULT[s.engineeringReadiness || (s.owner === playerSide ? "hasty" : "prepared")] || 1.0,
     salientVulnerable: false,
     enemyCoaHint: s.intelLevel >= 2 ? "Удержание ключевых перекрёстков и фланговое прикрытие" : null,
   }));
@@ -437,4 +439,111 @@ export function resetCampaignState(campaignData) {
   const fresh = createCampaignState(campaignData);
   saveCampaignState(fresh);
   return fresh;
+}
+
+
+// ---------- Боевые потенциалы, инженерная готовность и пороги критических потерь ----------
+export const COMBAT_POTENTIALS = {
+  tank: 3.1,
+  ifv: 0.92,
+  apc: 0.55,
+  atgm: 0.35,
+  rpg: 0.06,
+  infantrySquad: 0.25,
+  artillery: 1.8,
+  mortar: 0.45,
+  manpads: 0.20,
+};
+
+export const SECTOR_ENGINEERING_MULT = {
+  unprepared: 1.0,
+  hasty: 1.3,
+  prepared: 1.7,
+  fortified: 2.5,
+};
+
+export const CRITICAL_LOSS_THRESHOLDS = {
+  attackerMinPct: 30,
+  attackerMaxPct: 40,
+  defenderMinPct: 50,
+  defenderMaxPct: 60,
+};
+
+export function calcForceCombatPotential(forces = {}) {
+  if (!forces || typeof forces !== "object") return 0;
+  let sum = 0;
+  for (const [k, count] of Object.entries(forces)) {
+    const w = COMBAT_POTENTIALS[k];
+    if (typeof w === "number" && typeof count === "number" && count > 0) {
+      sum += w * count;
+    }
+  }
+  return Math.round(sum * 100) / 100;
+}
+
+export function evaluateForceRatio(friendlyForces, enemyForces, opts = {}) {
+  const friendlyBase = typeof friendlyForces === "number" ? friendlyForces : calcForceCombatPotential(friendlyForces);
+  const enemyBase = typeof enemyForces === "number" ? enemyForces : calcForceCombatPotential(enemyForces);
+  const fortLevel = opts.defenderFortification || "unprepared";
+  const defenderMult = SECTOR_ENGINEERING_MULT[fortLevel] || 1.0;
+  const missionType = opts.missionType || "attack";
+
+  const friendlyEff = missionType === "defend" ? friendlyBase * defenderMult : friendlyBase;
+  const enemyEff = missionType === "defend" ? enemyBase : enemyBase * defenderMult;
+  const ratio = enemyEff > 0 ? Math.round((friendlyEff / enemyEff) * 100) / 100 : (friendlyEff > 0 ? 99 : 1);
+
+  let assessmentRu = "Соотношение сил недостаточное для решительного прорыва";
+  if (missionType === "defend") {
+    assessmentRu = ratio >= 0.5 ? "Оборона устойчива с учётом инженерного оборудования" : "Высокий риск прорыва противника — требуется усиление";
+  } else if (ratio >= 5.0) {
+    assessmentRu = "Решающее превосходство на участке прорыва (≥ 5:1)";
+  } else if (ratio >= 3.0) {
+    assessmentRu = "Достаточное превосходство в полосе наступления (≥ 3:1)";
+  } else if (ratio >= 1.5) {
+    assessmentRu = "Ограниченное превосходство: требуется огневое подавление до сближения";
+  }
+
+  return {
+    friendlyPotential: Math.round(friendlyEff * 100) / 100,
+    enemyPotential: Math.round(enemyEff * 100) / 100,
+    defenderFortification: fortLevel,
+    defenderMult,
+    ratio,
+    meetsBreakthroughRatio: ratio >= 3.0,
+    meetsMainEffortRatio: ratio >= 5.0,
+    assessmentRu,
+  };
+}
+
+export function evaluateCriticalLossStatus(lossesPct, role = "attack") {
+  const pct = Math.max(0, Math.min(100, Number(lossesPct) || 0));
+  const isDef = role === "defend";
+  const warn = isDef ? CRITICAL_LOSS_THRESHOLDS.defenderMinPct : CRITICAL_LOSS_THRESHOLDS.attackerMinPct;
+  const crit = isDef ? CRITICAL_LOSS_THRESHOLDS.defenderMaxPct : CRITICAL_LOSS_THRESHOLDS.attackerMaxPct;
+
+  let status = "operational";
+  let labelRu = "Боеспособен";
+  if (pct >= crit) {
+    status = "combat_ineffective";
+    labelRu = isDef ? "Утрата устойчивости обороны (≥60%)" : "Утрата наступательной боеспособности (≥40%)";
+  } else if (pct >= warn) {
+    status = "critical_warning";
+    labelRu = isDef ? "Критический порог потерь в обороне (50–60%)" : "Критический порог потерь в наступлении (30–40%)";
+  }
+  return { lossesPct: Math.round(pct * 10) / 10, role: isDef ? "defend" : "attack", warnThresholdPct: warn, criticalThresholdPct: crit, status, labelRu };
+}
+
+export function getSectorReadinessSummary(sector, carryOver = null) {
+  const fort = (sector && sector.engineeringReadiness) || "unprepared";
+  const mult = SECTOR_ENGINEERING_MULT[fort] || 1.0;
+  const lossesPct = carryOver && typeof carryOver.personnelPct === "number" ? Math.max(0, 100 - carryOver.personnelPct) : 0;
+  const attackLoss = evaluateCriticalLossStatus(lossesPct, "attack");
+  const defendLoss = evaluateCriticalLossStatus(lossesPct, "defend");
+  return {
+    sectorId: sector ? sector.id : null,
+    engineeringReadiness: fort,
+    engineeringMult: mult,
+    attackLossStatus: attackLoss,
+    defendLossStatus: defendLoss,
+  };
 }

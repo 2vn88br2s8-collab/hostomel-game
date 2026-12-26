@@ -318,3 +318,71 @@ export function createMap(canvas, opts = {}) {
     tileStats: () => window.__tiles || {},
   };
 }
+
+
+/**
+ * Отрисовка инженерного слоя (минные поля, уровни фортификации, разрушение зданий) на 2D-карте.
+ */
+export function drawEngineeringOverlay(ctx, map, v) {
+  const eng = v && v.engineering;
+  if (!eng || !map) return;
+
+  // 1. Минные поля (свои и обнаруженные)
+  for (const mf of (eng.minefields || [])) {
+    const [px, py] = map.center(mf.q, mf.r);
+    const sz = Math.max(8, map.cellSize() * 0.42);
+    ctx.save();
+    if (mf.breached) {
+      ctx.fillStyle = "rgba(34, 197, 94, 0.16)";
+      ctx.strokeStyle = "rgba(22, 163, 74, 0.85)";
+      ctx.setLineDash([4, 3]);
+    } else if (!mf.armed) {
+      ctx.fillStyle = "rgba(59, 130, 246, 0.14)";
+      ctx.strokeStyle = "rgba(37, 99, 235, 0.85)";
+      ctx.setLineDash([3, 3]);
+    } else {
+      ctx.fillStyle = mf.type === "at" ? "rgba(217, 119, 6, 0.22)" : "rgba(220, 38, 38, 0.20)";
+      ctx.strokeStyle = mf.type === "at" ? "rgba(180, 83, 9, 0.90)" : "rgba(185, 28, 28, 0.90)";
+    }
+    ctx.lineWidth = 1.6;
+    map.fillHex(ctx, mf.q, mf.r, 0.92);
+    map.strokeHex(ctx, mf.q, mf.r, 0.88);
+    ctx.setLineDash([]);
+
+    // Тонкая диагональная штриховка для боевого неразминированного поля
+    if (!mf.breached && mf.armed) {
+      ctx.beginPath();
+      ctx.moveTo(px - sz * 0.6, py - sz * 0.4);
+      ctx.lineTo(px + sz * 0.6, py + sz * 0.4);
+      ctx.moveTo(px + sz * 0.6, py - sz * 0.4);
+      ctx.lineTo(px - sz * 0.6, py + sz * 0.4);
+      ctx.strokeStyle = "rgba(185, 28, 28, 0.45)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    const label = mf.breached ? "ПРОХ" : (!mf.armed ? "БЕЗП" : (mf.type === "controllable" ? "УМП" : mf.type === "at" ? "ПТМ" : mf.type === "ap" ? "ППМ" : "МИН"));
+    ctx.font = "700 9px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = mf.breached ? "#14532d" : (!mf.armed ? "#1e3a8a" : "#7f1d1d");
+    ctx.fillText(label, px, py + sz * 0.55);
+    ctx.restore();
+  }
+
+  // 2. Уровни инженерной подготовки обороны (ОК1 / ОК2 / ОК3)
+  for (const f of (eng.fortifications || [])) {
+    if (!f.shortRu) continue;
+    const [px, py] = map.center(f.q, f.r);
+    const sz = Math.max(8, map.cellSize() * 0.42);
+    ctx.save();
+    ctx.fillStyle = "rgba(63, 98, 18, 0.85)";
+    ctx.fillRect(px - 13, py - sz - 6, 26, 11);
+    ctx.font = "700 8px system-ui, sans-serif";
+    ctx.fillStyle = "#ecfccb";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(f.shortRu, px, py - sz - 0.5);
+    ctx.restore();
+  }
+}

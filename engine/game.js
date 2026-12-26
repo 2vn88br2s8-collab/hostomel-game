@@ -6,12 +6,20 @@ import { normalizeData } from "./data.js";
 import { createMovement } from "./movement.js";
 import { createRng } from "./rng.js";
 import { buildVisibilityParams, createVisibility, fogFactor, azimuth, angleDiff } from "./visibility.js";
-import { hexCenterM, hexDistTiles, hexDistM, hexAzimuthToMeters, hexNeighbors, squareToHex, hexSupercover } from "./hex.js";
+import { hexCenterM, hexDistTiles, hexDistM, hexAzimuthToMeters, hexNeighbors, hexGridDist, squareToHex, hexSupercover } from "./hex.js";
 import {
   DEFAULT_JFS_RULES, getJfsEffects, initFireSupport, setSideFireSupportQuota,
   requestFireSupport as requestJfsInternal, resolveFireSupportTurn,
   isHexSmoked, isHexIlluminated, isHexInterdicted, getFireSupportView,
+  checkFriendlySafety as checkJfsSafety, displaceArtillery as displaceJfsArtillery,
 } from "./fire_support.js";
+import {
+  initEngineering, getFortification, setFortification as setHexFortification,
+  getHexDefenseMultiplier, advanceDigging, degradeHexCover as degradeHexCoverInternal,
+  placeMinefield as placeMinefieldInternal, advanceMineLaying, toggleControllableMinefield,
+  detectMinefield, advanceBreaching, commandDetonateMinefield, triggerMinefieldOnEntry,
+  processEngineeringTurnEnd, autoReconAdjacentMinefields, getEngineeringView,
+} from "./engineering.js";
 import {
   buildWeaponsIndex, isWeaponAvailable, hasSupportWeapon, coverByCell,
   computeFireBreakdown, selectWeaponForFire, getTargetComponents,
@@ -184,6 +192,9 @@ export function createGame(data, opts = {}) {
     seq: 0,
     contacts: { rf: {}, zsu: {} },
     runwayControl: null,
+    fortifications: {},
+    minefields: {},
+    buildingDamage: {},
   };
 
   const maxTurns = nd.turns || nd.rules.turns || 8;
@@ -270,6 +281,10 @@ export function createGame(data, opts = {}) {
     S.handoverNext = null;
     S.contacts = { rf: {}, zsu: {} };
     S.runwayControl = freshRunwayControl(runwayControlRule());
+    S.fortifications = {};
+    S.minefields = {};
+    S.buildingDamage = {};
+    initEngineering(S);
     initFireSupport(S, {
       rules: (data && data.jfsRules) || DEFAULT_JFS_RULES,
       quota: opts.jfsQuota,
@@ -423,6 +438,74 @@ export function createGame(data, opts = {}) {
     }
     if (o.type === "dropCargo") {
       return { ok: true, order: Object.assign({}, o, { unitId: u.id, side, type: "dropCargo", path: [], issuedTurn: S.turn }) };
+    }
+    if (o.type === "dig") {
+      return { ok: true, order: { unitId: u.id, side, type: "dig", path: [], issuedTurn: S.turn } };
+    }
+    if (o.type === "layMines") {
+      const tx = o.target && typeof o.target.x === "number" ? o.target.x : (Array.isArray(o.target) ? o.target[0] : u.x);
+      const ty = o.target && typeof o.target.y === "number" ? o.target.y : (Array.isArray(o.target) ? o.target[1] : u.y);
+      if (!M.inBounds(tx, ty)) return { ok: false, reason: "layMines: гекс вне карты" };
+      if (hexGridDist(u.x, u.y, tx, ty) > 1) return { ok: false, reason: "layMines: установка возможна на текущем или смежном гексе" };
+      return {
+        ok: true,
+        order: {
+          unitId: u.id, side, type: "layMines",
+          target: [tx, ty],
+          mineType: o.mineType || "mixed",
+          depthHexes: o.depthHexes === 3 ? 3 : 1,
+          selfDestructTurn: typeof o.selfDestructTurn === "number" ? o.selfDestructTurn : null,
+          path: [], issuedTurn: S.turn,
+        },
+      };
+    }
+    if (o.type === "toggleMines") {
+      const tx = o.target && typeof o.target.x === "number" ? o.target.x : (Array.isArray(o.target) ? o.target[0] : u.x);
+      const ty = o.target && typeof o.target.y === "number" ? o.target.y : (Array.isArray(o.target) ? o.target[1] : u.y);
+      if (!M.inBounds(tx, ty)) return { ok: false, reason: "toggleMines: гекс вне карты" };
+      return {
+        ok: true,
+        order: {
+          unitId: u.id, side, type: "toggleMines",
+          target: [tx, ty],
+          armed: o.armed,
+          path: [], issuedTurn: S.turn,
+        },
+      };
+    }
+    if (o.type === "breach") {
+      const tx = o.target && typeof o.target.x === "number" ? o.target.x : (Array.isArray(o.target) ? o.target[0] : u.x);
+      const ty = o.target && typeof o.target.y === "number" ? o.target.y : (Array.isArray(o.target) ? o.target[1] : u.y);
+      if (!M.inBounds(tx, ty)) return { ok: false, reason: "breach: гекс вне карты" };
+      if (hexGridDist(u.x, u.y, tx, ty) > 1) return { ok: false, reason: "breach: разминирование возможно на текущем или смежном гексе" };
+      return {
+        ok: true,
+        order: {
+          unitId: u.id, side, type: "breach",
+          target: [tx, ty],
+          method: o.method || "manual",
+          prepped: !!o.prepped,
+          path: [], issuedTurn: S.turn,
+        },
+      };
+    }
+    if (o.type === "detonateMines") {
+      const tx = o.target && typeof o.target.x === "number" ? o.target.x : (Array.isArray(o.target) ? o.target[0] : null);
+      const ty = o.target && typeof o.target.y === "number" ? o.target.y : (Array.isArray(o.target) ? o.target[1] : null);
+      if (typeof tx !== "number" || typeof ty !== "number" || !M.inBounds(tx, ty)) return { ok: false, reason: "detonateMines: нужен target [q, r]" };
+      return {
+        ok: true,
+        order: { unitId: u.id, side, type: "detonateMines", target: [tx, ty], path: [], issuedTurn: S.turn },
+      };
+    }
+    if (o.type === "reconMines") {
+      const tx = o.target && typeof o.target.x === "number" ? o.target.x : (Array.isArray(o.target) ? o.target[0] : u.x);
+      const ty = o.target && typeof o.target.y === "number" ? o.target.y : (Array.isArray(o.target) ? o.target[1] : u.y);
+      if (!M.inBounds(tx, ty)) return { ok: false, reason: "reconMines: гекс вне карты" };
+      return {
+        ok: true,
+        order: { unitId: u.id, side, type: "reconMines", target: [tx, ty], path: [], issuedTurn: S.turn },
+      };
     }
     if (o.type === "breakContact") {
       const allowed = breakContactRules.allowedStates || ["steady", "suppressed"];
@@ -836,6 +919,18 @@ export function createGame(data, opts = {}) {
         movedKind[m.u.id] = m.kind;
         m.u.facing = azimuth(from[0], from[1], tx, ty);
         events.push(logEvent(turn, step, "moveStep", m.u, { from, to: [tx, ty] }));
+        const mfHit = triggerMinefieldOnEntry(S, m.u, tx, ty, rng, nd.rules, { onMarch: m.mode === "march" });
+        if (mfHit && mfHit.triggered) {
+          events.push(logEvent(turn, step, "minefieldTriggered", m.u, mfHit, SIDES.slice()));
+          if (mfHit.haltMovement) {
+            m.path = [];
+            m.halted = true;
+          }
+        }
+        const reconFound = autoReconAdjacentMinefields(S, m.u);
+        for (const f of reconFound) {
+          events.push(logEvent(turn, step, "minefieldDetected", m.u, f, [m.u.side]));
+        }
       }
       for (const m of intents) {
         if (m.blocked && !m.logged) {
@@ -1000,6 +1095,7 @@ export function createGame(data, opts = {}) {
         kCondition: conditionPenalties(shooter.condition, nd.rules).hitMult,
         targetBreakingContact: !!(targetUnit && targetUnit.breakingContactThisTurn),
         breakContactRules,
+        kEngineering: getHexDefenseMultiplier(S, targetPos[0], targetPos[1]).effectiveHitMult,
       }),
     });
 
@@ -1865,11 +1961,20 @@ export function createGame(data, opts = {}) {
 
     // Шаг 0: события сценария (напр., обстрел полосы Д-30 на 9-м ходу) и удары ОВгП
     resolveScenarioEvents(turn, events);
+    // Переключение управляемых минных полей (в пределах хода до движения, чтобы свои прошли свободно)
+    for (const side of SIDES) for (const id of Object.keys(S.orders[side])) {
+      const o = S.orders[side][id];
+      const u = unitById(id);
+      if (u && u.alive && o.type === "toggleMines" && Array.isArray(o.target)) {
+        const tr = toggleControllableMinefield(S, o.target[0], o.target[1], side, o.armed);
+        if (tr.ok) events.push(logEvent(turn, 0, "minefieldToggled", u, { q: tr.q, r: tr.r, armed: tr.armed }, [side]));
+      }
+    }
     resolveFireSupportTurn(S, turn, (t, st, type, u, d, vis) => {
       const ev = logEvent(t, st, type, u, d, vis);
       events.push(ev);
       return ev;
-    }, rng, { rules: (data && data.jfsRules) || DEFAULT_JFS_RULES, W, H });
+    }, rng, { rules: (data && data.jfsRules) || DEFAULT_JFS_RULES, W, H, weather: weatherForTurn(turn), gameRules: nd.rules });
     // Шаг 0б и 1: проверка морали на движение + одновременное движение и onContact
     const mvres = resolveMovement(turn, events);
     for (const u of S.units) u.movedThisTurn = mvres.movedKind[u.id] || null;
@@ -1883,6 +1988,34 @@ export function createGame(data, opts = {}) {
     markMovementVisibility(turn, events, mvres.snapshots);
     // Шаг 3 и 4: одновременный огонь, потери, подавление, мораль
     resolveCombatAndMorale(turn, events);
+    // Инженерные приказы (окапывание, постановка мин, разминирование, подрыв по команде, инженерная разведка)
+    for (const side of SIDES) for (const id of Object.keys(ordersSnapshot[side] || {})) {
+      const o = ordersSnapshot[side][id];
+      const u = unitById(id);
+      if (!u || !u.alive || u.moraleState === "withdrawing" || u.moraleState === "incapable") continue;
+      if (o.type === "dig") {
+        const dr = advanceDigging(S, u, turn);
+        if (dr.ok) events.push(logEvent(turn, 0, "fortifyProgress", u, dr, [side]));
+      } else if (o.type === "layMines" && Array.isArray(o.target)) {
+        const lr = advanceMineLaying(S, u, { q: o.target[0], r: o.target[1], type: o.mineType, depthHexes: o.depthHexes, selfDestructTurn: o.selfDestructTurn }, turn);
+        if (lr.ok) events.push(logEvent(turn, 0, "minefieldLaying", u, lr, [side]));
+      } else if (o.type === "breach" && Array.isArray(o.target)) {
+        const br = advanceBreaching(S, u, o.target[0], o.target[1], o.method, turn, undefined, { prepped: !!o.prepped });
+        if (br.ok) events.push(logEvent(turn, 0, "minefieldBreaching", u, br, br.completed ? SIDES.slice() : [side]));
+      } else if (o.type === "detonateMines" && Array.isArray(o.target)) {
+        const det = commandDetonateMinefield(S, o.target[0], o.target[1], side, u, rng, {
+          hasLos: (obs, q, r) => !V.losBlocked(obs.x, obs.y, q, r),
+        });
+        if (det.ok) events.push(logEvent(turn, 0, "minefieldCommandDetonated", u, det, SIDES.slice()));
+      } else if (o.type === "reconMines" && Array.isArray(o.target)) {
+        const rf = detectMinefield(S, o.target[0], o.target[1], side);
+        if (rf.detected) events.push(logEvent(turn, 0, "minefieldDetected", u, { q: o.target[0], r: o.target[1], type: rf.minefield.type, side: rf.minefield.side }, [side]));
+      }
+    }
+    const expiredMines = processEngineeringTurnEnd(S, turn);
+    for (const ex of expiredMines) {
+      events.push(logEvent(turn, 0, "minefieldSelfDestructed", null, ex, [ex.side]));
+    }
     // Шаг 5: восстановление у отрядов, по которым не было огня
     resolveRecovery(turn, events);
     // Шаг 6: выбывание, логистика (вода/еда) и состояние бойцов (formats.md 12)
@@ -2210,6 +2343,9 @@ export function createGame(data, opts = {}) {
       lastSteps: S.lastSteps || [], lastHalted: S.lastHalted || [],
       contacts: S.contacts,
       runwayControl: S.runwayControl || null,
+      fortifications: S.fortifications || {},
+      minefields: S.minefields || {},
+      buildingDamage: S.buildingDamage || {},
       log: S.log,
     });
   }
@@ -2282,6 +2418,7 @@ export function createGame(data, opts = {}) {
       ground: nd.ground,
       fogOfWar: fogEnabled,
       fireSupport: getFireSupportView(S, side),
+      engineering: getEngineeringView(S, side, fogEnabled),
     };
   }
 
@@ -2481,6 +2618,9 @@ export function createGame(data, opts = {}) {
       S.phase = saveObj.state.phase;
       S.planningSide = saveObj.state.planningSide;
       S.handoverNext = saveObj.state.handoverNext;
+      if (saveObj.state.fortifications && typeof saveObj.state.fortifications === "object") S.fortifications = clone(saveObj.state.fortifications);
+      if (saveObj.state.minefields && typeof saveObj.state.minefields === "object") S.minefields = clone(saveObj.state.minefields);
+      if (saveObj.state.buildingDamage && typeof saveObj.state.buildingDamage === "object") S.buildingDamage = clone(saveObj.state.buildingDamage);
       const mismatch = saveObj.state.units.filter((su) => {
         const u = unitById(su.id);
         if (!u || u.x !== su.x || u.y !== su.y || u.alive !== su.alive) return true;
@@ -2504,6 +2644,8 @@ export function createGame(data, opts = {}) {
     return requestJfsInternal(S, side, req, {
       rules: (data && data.jfsRules) || DEFAULT_JFS_RULES,
       W, H,
+      gameRules: nd.rules,
+      weather: weatherForTurn(S.turn),
       logEvent,
     });
   }
@@ -2516,6 +2658,17 @@ export function createGame(data, opts = {}) {
   const game = {
     startMatch, issueOrders, planOrder, cancelOrder, cancelFirePrep,
     requestFireSupport, setFireSupportQuota,
+    checkFriendlySafety: (side, x, y, effectId, o = {}) => {
+      const effs = getJfsEffects((data && data.jfsRules) || DEFAULT_JFS_RULES);
+      const eff = effs.find((e) => e.id === effectId);
+      return checkJfsSafety(S, side, x, y, eff, Object.assign({ rules: (data && data.jfsRules) || DEFAULT_JFS_RULES, gameRules: nd.rules }, o));
+    },
+    displaceArtillery: (side, batteryId, posKey) => displaceJfsArtillery(S, side, batteryId, posKey),
+    placeMinefield: (spec) => placeMinefieldInternal(S, spec),
+    setFortification: (q, r, level, side) => setHexFortification(S, q, r, level, side),
+    toggleMinefield: (q, r, side, armed) => toggleControllableMinefield(S, q, r, side, armed),
+    degradeHexCover: (q, r, caliberMm, hits) => degradeHexCoverInternal(S, q, r, caliberMm, hits),
+    getEngineeringView: (side) => getEngineeringView(S, side, fogEnabled),
     getJfsEffects: () => getJfsEffects((data && data.jfsRules) || DEFAULT_JFS_RULES),
     reachable, previewPath, pathVia, explainMove,
     endPlanning, continueHandover, resolveTurn, checkVictory, getState, viewFor, save, load,

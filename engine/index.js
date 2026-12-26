@@ -34,7 +34,24 @@ export {
 } from "./hex.js";
 
 export {
-  DEFAULT_JFS_RULES, getJfsEffects, initFireSupport, setSideFireSupportQuota,
-  checkFscmAt, checkFriendlyFire, requestFireSupport, resolveFireSupportTurn,
+  DEFAULT_JFS_RULES, DEFAULT_FIRE_MODES, DEFAULT_SAFETY_DISTANCES, DEFAULT_SMOKE_WIND, DEFAULT_COUNTER_BATTERY,
+  getJfsEffects, getFireModeDef, initFireSupport, setSideFireSupportQuota, displaceArtillery,
+  checkFscmAt, checkFriendlyFire, checkFriendlySafety, buildSmokeScreenHexes,
+  requestFireSupport, resolveFireSupportTurn,
   isHexSmoked, isHexIlluminated, isHexInterdicted, getFireSupportView,
 } from "./fire_support.js";
+
+export {
+  FORTIFICATION_ORDER, FORTIFICATION_LEVELS, MINEFIELD_TYPES, DEFAULT_ENGINEERING_RULES,
+  hexKey, initEngineering, isEngineeringVehicle, isMinelayerUnit,
+  getFortification, setFortification, getHexDefenseMultiplier,
+  advanceDigging, degradeHexCover, placeMinefield, advanceMineLaying,
+  toggleControllableMinefield, detectMinefield, advanceBreaching,
+  commandDetonateMinefield, triggerMinefieldOnEntry,
+  processEngineeringTurnEnd, autoReconAdjacentMinefields, getEngineeringView,
+} from "./engineering.js";
+
+export {
+  COMBAT_POTENTIALS, SECTOR_ENGINEERING_MULT, CRITICAL_LOSS_THRESHOLDS,
+  calcForceCombatPotential, evaluateForceRatio, evaluateCriticalLossStatus, getSectorReadinessSummary,
+} from "./campaign.js";

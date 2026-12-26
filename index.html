@@ -307,6 +307,10 @@
         <button id="btnSleep" disabled title="Сон на месте (−6 усталости, −10/ч нехватки сна)">Сон</button>
         <button id="btnSplit" disabled title="Разделить отряд на подгруппы или отдельных бойцов (0 ходов)">Разделить</button>
         <button id="btnMerge" disabled title="Объединить части одного отряда в этом гексе (0 ходов)">Объединить</button>
+        <button id="btnDig" disabled title="Окопаться / инженерно оборудовать позицию (пехота 3 хода, техника 1 ход)">Окопаться</button>
+        <button id="btnLayMines" disabled title="Установить минное поле в текущем гексе">Минное поле</button>
+        <button id="btnToggleMines" disabled title="Переключить своё управляемое минное поле (боевой / безопасный режим)">Управл. мины: вкл/выкл</button>
+        <button id="btnBreach" disabled title="Проделать проход в минном поле (разминировать)">Разминировать</button>
       </div>
     </details>
     <div id="contactRow" style="display:none;grid-column:1 / -1">При контакте:
@@ -598,18 +602,3 @@
 <div class="stage-overlay" id="campaignScreen" aria-hidden="true"></div>
 
 <!-- Уровень 2: Батальонный MDMP -->
-<div class="stage-overlay" id="mdmpScreen" aria-hidden="true"></div>
-
-<!-- Справочник планирования (MDMP / TLP / METT-TC) -->
-<div class="modal-backdrop" id="planningRefModal" aria-hidden="true" role="dialog" aria-label="Справочник планирования"></div>
-
-<!-- Доклад в штаб после боя -->
-<div class="modal-backdrop" id="campaignReportModal" aria-hidden="true" role="dialog" aria-label="Доклад в старший штаб"></div>
-
-<!-- Статистика после боя (AAR) -->
-<div class="modal-backdrop" id="aarModal" aria-hidden="true" role="dialog" aria-label="Разбор боя (AAR)"></div>
-
-<script src="ui/symbols.js"></script>
-<script type="module" src="ui/app.js"></script>
-</body>
-</html>

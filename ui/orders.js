@@ -153,6 +153,38 @@ export function createOrders(game, getView) {
     return r;
   }
 
+  function dig() {
+    const u = unit(selectedId);
+    if (!canCommand(u)) return { ok: false, reason: "нельзя отдать приказ" };
+    discardPending();
+    const r = game.planOrder({ unitId: u.id, type: "dig" });
+    if (r.ok) orderType = "dig";
+    return r;
+  }
+  function layMines(mineType = "controllable") {
+    const u = unit(selectedId);
+    if (!canCommand(u)) return { ok: false, reason: "нельзя отдать приказ" };
+    discardPending();
+    const r = game.planOrder({ unitId: u.id, type: "layMines", mineType, target: [u.x, u.y] });
+    if (r.ok) orderType = "layMines";
+    return r;
+  }
+  function toggleMines() {
+    const u = unit(selectedId);
+    if (!canCommand(u)) return { ok: false, reason: "нельзя отдать приказ" };
+    discardPending();
+    const r = game.planOrder({ unitId: u.id, type: "toggleMines", target: [u.x, u.y] });
+    if (r.ok) orderType = "toggleMines";
+    return r;
+  }
+  function breach(method = "manual") {
+    const u = unit(selectedId);
+    if (!canCommand(u)) return { ok: false, reason: "нельзя отдать приказ" };
+    discardPending();
+    const r = game.planOrder({ unitId: u.id, type: "breach", method, target: [u.x, u.y] });
+    if (r.ok) orderType = "breach";
+    return r;
+  }
   function sleep() {
     const u = unit(selectedId);
     if (!canCommand(u)) return { ok: false, reason: "нельзя отдать приказ" };
@@ -318,7 +350,7 @@ export function createOrders(game, getView) {
     get combatOnRoad() { return combatOnRoad; },
     get pending() { return pending; },
     engineType, select, setOrderType, setCombatOnRoad, canCommand, preview, propose, confirm, discardPending,
-    hold, rest, sleep, breakContact, cancel, reset, currentOrder, observe, setObserveWidth,
+    hold, rest, sleep, dig, layMines, toggleMines, breach, breakContact, cancel, reset, currentOrder, observe, setObserveWidth,
     get observeWidth() { return observeWidth; }, reachableForSelection, unit,
     isHold,
     standingOf, onContactOf, setOnContact, setWithdrawPoint,

@@ -537,7 +537,8 @@ export function computeFireBreakdown(opts) {
 
   const kCond = typeof kCondition === "number" ? kCondition : 1;
   const kBreakContact = targetBreakingContact ? ((breakContactRules && breakContactRules.incomingHitMult) || 0.7) : 1;
-  const pHitUnscaled = reason ? 0 : clamp(pBase * kMoveTarget * kPosture * kShooterSuppressed * kShooterMoved * kVisibility * kCoverExposure * kSupport * kCond * kBreakContact, 0, 1);
+  const kEngineering = typeof opts.kEngineering === "number" && Number.isFinite(opts.kEngineering) ? opts.kEngineering : 1;
+  const pHitUnscaled = reason ? 0 : clamp(pBase * kMoveTarget * kPosture * kShooterSuppressed * kShooterMoved * kVisibility * kCoverExposure * kSupport * kCond * kBreakContact * kEngineering, 0, 1);
   // Шаг 3: сила огня зависит от численности стрелка (пехота) или числа живых машин/стволов (бортовое/расчётное оружие).
   const strengthBasis = shooterStrengthBasis(shooter, unitWeapon, weaponsIdx);
   const strengthFactor = calcShooterStrengthFactor(shooter, unitWeapon, rulesForCrew, weaponsIdx);
@@ -585,6 +586,7 @@ export function computeFireBreakdown(opts) {
       kSupport: r3(kSupport),
       kCondition: r3(kCond),
       kBreakContact: r3(kBreakContact),
+      kEngineering: r3(kEngineering),
     },
     strengthFactor: r3(strengthFactor),
     strengthBasis,

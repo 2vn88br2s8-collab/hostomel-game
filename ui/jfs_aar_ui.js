@@ -40,6 +40,7 @@ const COND_RU = {
  * Отрисовать панель выбора эффекта ОВгП.
  */
 export function renderJfsPanel(panelEl, view, activeEffectId, effects, handlers = {}) {
+  const activeFireMode = handlers.fireMode || "planned";
   if (!panelEl) return;
   const fs = view && view.fireSupport;
   if (!fs) {
@@ -67,19 +68,30 @@ export function renderJfsPanel(panelEl, view, activeEffectId, effects, handlers 
     `;
   }).join("");
 
+  const cb = fs.counterBattery || null;
+  const cbHtml = (cb && cb.consecutiveTurns > 2)
+    ? `<div class="jfs-warn-badge" style="display:block;margin:4px 0">⚠ Риск контрбатарейки: позиция ${cb.consecutiveTurns} ход(а) подряд (${esc(cb.risk)})</div>`
+    : "";
+
+  const modeBar = `<div class="jfs-mode-bar" style="display:flex;gap:4px;margin:4px 0">
+    <button type="button" class="jfs-mini-btn ${activeFireMode === "planned" ? "active" : ""}" data-jfs-mode="planned" title="Плановый огонь в текущем ходе (0 ходов задержки)">Плановый (0)</button>
+    <button type="button" class="jfs-mini-btn ${activeFireMode === "adjusted" ? "active" : ""}" data-jfs-mode="adjusted" title="С пристрелкой (+1 ход, вилка 4→2, точность ×1.35)">Пристрелка (+1, ×1.35)</button>
+  </div>`;
+
   const pendingHtml = (fs.pendingRequests && fs.pendingRequests.length)
     ? `<div class="jfs-pending"><b>В очереди старшего штаба:</b>${fs.pendingRequests.map((r) =>
-        `<div class="jfs-pending-row">• «${esc(r.effectName)}» по (${r.x}, ${r.y}) · удар на ходу <b>${r.executeTurn}</b>${r.friendlyFireWarning ? " <span class='jfs-warn-badge'>⚠ свои рядом</span>" : ""}</div>`
+        `<div class="jfs-pending-row">• «${esc(r.effectName)}» (${r.fireMode === "adjusted" ? "пристрелка" : "плановый"}) по (${r.x}, ${r.y}) · ход <b>${r.executeTurn}</b>${r.friendlyFireWarning ? ` <span class='jfs-warn-badge'>⚠ опасное удаление (${r.safeDistDugIn || 3}–${r.safeDistOpen || 5} гекс.)</span>` : ""}</div>`
       ).join("")}</div>`
     : "";
 
+  const delayTxt = activeFireMode === "adjusted" ? "+1 ход (пристрелка, ×1.35)" : "в этом ходе (плановый)";
   const activeTip = activeEff
     ? `<div class="jfs-targeting-tip">
-         <b>Цель для «${esc(activeEff.nameRu)}»:</b> щёлкните гекс на карте (задержка 1 ход, стоимость ${activeEff.cost}).
+         <b>Цель для «${esc(activeEff.nameRu)}»:</b> щёлкните гекс на карте (${delayTxt}, стоимость ${activeEff.cost}). Безопасное удаление: 3 гекса (окоп/броня) / 5 гексов (открыто).
          <button type="button" id="jfsCancelTarget" class="jfs-mini-btn">Отмена</button>
        </div>`
     : `<div class="muted" style="font-size:11px;margin-top:4px">
-         Запрашивайте <b>эффект</b>. ЗНВ (красный контур) — только дым/освещение; ЗОВ (жёлтый) — без «Уничтожить».
+         Безопасное удаление артиллерии: <b>3 гекса</b> (окоп/броня) / <b>5 гексов</b> (открыто). ЗНВ — только дым/свет; ЗОВ — без «Уничтожить».
        </div>`;
 
   panelEl.innerHTML = `
@@ -87,11 +99,19 @@ export function renderJfsPanel(panelEl, view, activeEffectId, effects, handlers 
       <span><b>ОВгП · Поддержка штаба</b> (${rem}/${quota})</span>
       <button type="button" id="jfsCloseBtn" class="jfs-mini-btn" title="Скрыть панель ОВгП">✕</button>
     </div>
+    ${modeBar}
+    ${cbHtml}
     <div class="jfs-grid">${effBtns}</div>
     ${activeTip}
     ${pendingHtml}
   `;
 
+  panelEl.querySelectorAll("[data-jfs-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const m = btn.getAttribute("data-jfs-mode");
+      if (handlers.onSelectFireMode) handlers.onSelectFireMode(m);
+    });
+  });
   panelEl.querySelectorAll("[data-jfs-eff]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const id = btn.getAttribute("data-jfs-eff");

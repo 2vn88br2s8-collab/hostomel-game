@@ -30,6 +30,7 @@ const ui = {
   causalLogTag: "all",
   jfsOpen: false,
   jfsEffectId: null,
+  jfsFireMode: "planned",
   initialBattleSnapshot: null,
   viewSide: null,
   pausedViewSide: null,
@@ -492,6 +493,7 @@ function drawOverlay(ctx) {
     }
   }
 
+  drawEngineeringOverlay(ctx, ui.map, v);
   drawFireSupportOverlay(ctx, ui.map, v, ui.hover, ui.jfsEffectId);
   drawUnits(ctx, v.units, sel);
   drawMarkers(ctx, v.contacts || []);
@@ -589,7 +591,7 @@ function updateHud() {
     $("turnLabel").textContent = "Ход " + Math.min(s.turn, s.maxTurns) + " / " + s.maxTurns + " · " + clock(Math.min(s.turn, s.maxTurns));
     $("phaseLabel").textContent = "Передача хода";
     $("endTurn").disabled = true;
-    for (const id of ["btnMove", "btnCovert", "btnHold", "btnObserve", "btnCancel", "btnFire", "btnFirePrep", "btnBreakContact", "btnRest", "btnSleep", "btnSplit", "btnMerge"]) $(id).disabled = true;
+    for (const id of ["btnMove", "btnCovert", "btnHold", "btnObserve", "btnCancel", "btnFire", "btnFirePrep", "btnBreakContact", "btnRest", "btnSleep", "btnSplit", "btnMerge", "btnDig", "btnLayMines", "btnToggleMines", "btnBreach"]) if ($(id)) $(id).disabled = true;
     for (const id of ["observeRow", "combatRow", "contactRow", "fireRow", "prepRow", "breakContactRow", "splitRow"]) $(id).style.display = "none";
     $("fireBreakdown").innerHTML = "";
     return;
@@ -631,7 +633,7 @@ function updateHud() {
     $("sheetUnitTitle").textContent = sel ? sel.name + (sel.side ? " (" + SIDE_RU[sel.side] + ")" : "") : "Отряд не выбран · коснитесь знака";
   }
   const own = sel && ui.orders.canCommand(sel) && !ui.animating;
-  for (const id of ["btnMove", "btnCovert", "btnHold", "btnObserve", "btnFire", "btnFirePrep", "btnBreakContact", "btnRest", "btnSleep"]) $(id).disabled = !own;
+  for (const id of ["btnMove", "btnCovert", "btnHold", "btnObserve", "btnFire", "btnFirePrep", "btnBreakContact", "btnRest", "btnSleep", "btnDig", "btnLayMines", "btnToggleMines", "btnBreach"]) if ($(id)) $(id).disabled = !own;
   const curPers = sel && sel.composition && sel.composition.personnel ? sel.composition.personnel.current : 0;
   $("btnSplit").disabled = !own || curPers < 2;
   const sameHexParts = sel && isOwn(s, sel) ? s.units.filter((u) => u.alive && u.side === sel.side && u.x === sel.x && u.y === sel.y && (u.rootUnitId || u.id) === (sel.rootUnitId || sel.id)) : [];
@@ -716,6 +718,11 @@ function updateHud() {
       jfsPanel.style.display = "block";
       const effects = ui.game.getJfsEffects ? ui.game.getJfsEffects() : [];
       renderJfsPanel(jfsPanel, s, ui.jfsEffectId, effects, {
+        fireMode: ui.jfsFireMode,
+        onSelectFireMode: (m) => {
+          ui.jfsFireMode = m || "planned";
+          refresh();
+        },
         onSelectEffect: (effId) => {
           ui.jfsEffectId = effId;
           refresh();
@@ -1236,6 +1243,7 @@ function handleClick(cell, button, shift) {
     const side = s.planningSide || ui.viewSide;
     const res = ui.game.requestFireSupport(side, {
       effectId: ui.jfsEffectId,
+      fireMode: ui.jfsFireMode || "planned",
       x, y,
       spotterUnitId: ui.orders.selectedId || null,
     });
@@ -1243,7 +1251,7 @@ function handleClick(cell, button, shift) {
       flash(res.reason || "Запрос ОВгП отклонён.", 4500);
     } else {
       const ffNote = res.friendlyFire && res.friendlyFire.warning
-        ? " ⚠ Внимание: свои отряды в радиусе 1 гекса!"
+        ? ` ⚠ Опасное удаление: свои ближе ${res.request.safeDistDugIn || 3}–${res.request.safeDistOpen || 5} гексов!`
         : "";
       flash(`ОВгП «${res.request.effectName}» запрошено по (${x}, ${y}) — удар на ходу ${res.request.executeTurn}.${ffNote}`, 4500);
       ui.jfsEffectId = null;
@@ -1545,6 +1553,10 @@ function bindInput() {
   $("btnBreakContact").onclick = () => { ui.orders.setOrderType("breakContact"); refresh(); };
   $("btnRest").onclick = () => { const r = ui.orders.rest(); if (!r.ok) flash(r.reason); refresh(); };
   $("btnSleep").onclick = () => { const r = ui.orders.sleep(); if (!r.ok) flash(r.reason); refresh(); };
+  if ($("btnDig")) $("btnDig").onclick = () => { const r = ui.orders.dig(); if (!r.ok) flash(r.reason); else flash("Приказ: окапывание позиции"); refresh(); };
+  if ($("btnLayMines")) $("btnLayMines").onclick = () => { const r = ui.orders.layMines("controllable"); if (!r.ok) flash(r.reason); else flash("Приказ: установка управляемого минного поля"); refresh(); };
+  if ($("btnToggleMines")) $("btnToggleMines").onclick = () => { const r = ui.orders.toggleMines(); if (!r.ok) flash(r.reason); else flash("Приказ: переключение управляемого минного поля"); refresh(); };
+  if ($("btnBreach")) $("btnBreach").onclick = () => { const r = ui.orders.breach("manual"); if (!r.ok) flash(r.reason); else flash("Приказ: проделывание прохода в минном поле"); refresh(); };
   $("btnSplit").onclick = () => {
     const row = $("splitRow");
     row.style.display = row.style.display === "block" ? "none" : "block";

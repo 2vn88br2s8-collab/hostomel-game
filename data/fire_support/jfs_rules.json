@@ -34,7 +34,8 @@
       "durationTurns": 1,
       "description": "Временное лишение противника возможности вести прицельный огонь и маневрировать (+55 подавления в центре, +25 по смежным гексам).",
       "tag": "подтверждено",
-      "tuningTag": "допущение"
+      "tuningTag": "допущение",
+      "caliberMm": 122
     },
     {
       "id": "destroy",
@@ -55,7 +56,8 @@
       "durationTurns": 1,
       "description": "Массированный удар (целевой ущерб 50–60% групповой цели / высокий урон технике). Расходует 2 очка ОВгП; запрещён в ЗОВ и ЗНВ.",
       "tag": "подтверждено",
-      "tuningTag": "допущение"
+      "tuningTag": "допущение",
+      "caliberMm": 152
     },
     {
       "id": "neutralize",
@@ -77,7 +79,8 @@
       "durationTurns": 4,
       "description": "Разрушение укрытий и фортификаций на целевом гексе (−50% защиты укрытия на 4 хода) плюс подавление и потери.",
       "tag": "подтверждено",
-      "tuningTag": "допущение"
+      "tuningTag": "допущение",
+      "caliberMm": 152
     },
     {
       "id": "smoke",
@@ -93,7 +96,8 @@
       "durationTurns": 2,
       "description": "Постановка дымовой завесы на целевом и 2 смежных гексах на 2 хода — перекрывает/резко ухудшает линию видимости (LOS). Разрешено в ЗНВ.",
       "tag": "подтверждено",
-      "tuningTag": "допущение"
+      "tuningTag": "допущение",
+      "caliberMm": 122
     },
     {
       "id": "interdict",
@@ -115,7 +119,8 @@
       "durationTurns": 2,
       "description": "Заградительный огонь и дистанционное сдерживание: замедляет движение через зону (×0,55) и подавляет отряды на 2 хода.",
       "tag": "подтверждено",
-      "tuningTag": "допущение"
+      "tuningTag": "допущение",
+      "caliberMm": 122
     },
     {
       "id": "illuminate",
@@ -131,7 +136,8 @@
       "durationTurns": 2,
       "description": "Освещение целевого района на 2 хода — усиливает обнаружение и снижает штраф плохой видимости/скрытности. Разрешено в ЗНВ.",
       "tag": "подтверждено",
-      "tuningTag": "допущение"
+      "tuningTag": "допущение",
+      "caliberMm": 122
     }
   ],
   "fscmTypes": {
@@ -171,5 +177,71 @@
       "tag": "допущение",
       "note": "Учебная зона ограничения огня (RFA): запрет тяжёлого удара на уничтожение."
     }
-  ]
+  ],
+  "fireModes": {
+    "planned": {
+      "id": "planned",
+      "nameRu": "Плановый огонь",
+      "delayTurns": 0,
+      "accuracyMult": 1,
+      "suppressionMult": 1,
+      "note": "Плановый огонь выполняется в текущем ходе (1–2,5 мин).",
+      "tag": "допущение"
+    },
+    "unplanned": {
+      "id": "unplanned",
+      "nameRu": "Неплановый без пристрелки",
+      "delayTurns": 0,
+      "accuracyMult": 0.72,
+      "suppressionMult": 0.85,
+      "note": "Быстрый перенос без пристрелки в текущем ходе (2–4,5 мин) с повышенным рассеиванием.",
+      "tag": "допущение"
+    },
+    "adjusted": {
+      "id": "adjusted",
+      "nameRu": "С пристрелкой и корректировкой",
+      "delayTurns": 1,
+      "accuracyMult": 1.35,
+      "suppressionMult": 1.35,
+      "bracketingHexes": [
+        4,
+        2
+      ],
+      "laserRangefinderThresholdHexes": 1,
+      "note": "Пристрелка требует +1 ход задержки (вилка 4→2 гекса, с дальномером — переход при разрыве ≤1 гекса), но даёт высокую точность и подавление (×1.35).",
+      "tag": "допущение"
+    }
+  },
+  "friendlySafetyDistances": {
+    "artillery": {
+      "standardMaxRangeKm": 10,
+      "dugInOrArmoredHexes": 3,
+      "openHexes": 5,
+      "longRangeDugInOrArmoredHexes": 5,
+      "longRangeOpenHexes": 7
+    },
+    "air_bomb": {
+      "heliHexes": 15,
+      "planeHexes": 20
+    },
+    "air_rocket": {
+      "dugInOrArmoredHexes": 5,
+      "openHexes": 6
+    },
+    "air_cannon": {
+      "dugInOrArmoredHexes": 3,
+      "openHexes": 5
+    }
+  },
+  "smokeWind": {
+    "alongLineHexes": 2,
+    "crosswindHexes": 5,
+    "strongCrosswindHexes": 7,
+    "strongWindThresholdMs": 5
+  },
+  "counterBattery": {
+    "safeTurnsOnPosition": 2,
+    "warningTurn": 3,
+    "criticalTurn": 4
+  }
 }
