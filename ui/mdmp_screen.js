@@ -130,6 +130,7 @@ const STEP_LABELS = [
   "4. Сравнение и глубина",
   "5. Приказ (OPORD) → Бой",
 ];
+const STEP_SHORT = ["Задача", "COA", "Военная игра", "Сравнение", "OPORD"];
 
 export function initMdmpScreen({
   container,
@@ -665,7 +666,7 @@ export function initMdmpScreen({
     if (!session) return;
     container.innerHTML = `
       <header class="stage-topbar">
-        <button id="mdmpBackCamp" class="stage-btn dark" type="button">← Вернуться на ТВД</button>
+        <button id="mdmpBackCamp" class="stage-btn dark" type="button" aria-label="Вернуться на ТВД"><span class="lbl-full">← Вернуться на ТВД</span><span class="lbl-short" aria-hidden="true">← ТВД</span></button>
         <div class="title-block">
           <h2>Планирование (MDMP) · ТВД</h2>
           <small>${esc(planInfo.mission?.shortTitle || planInfo.scenario?.shortName || session.sectorName)} · ${esc(session.sectorName)} · ${esc(session.missionLabel)}</small>
@@ -679,7 +680,7 @@ export function initMdmpScreen({
       <div class="mdmp-shell">
         <nav class="mdmp-steps" aria-label="Этапы MDMP">
           ${STEP_LABELS.map(
-            (lbl, idx) => `<button class="mdmp-step-btn ${idx === step ? "active" : ""}" data-step="${idx}" type="button">${esc(lbl)}</button>`
+            (lbl, idx) => `<button class="mdmp-step-btn ${idx === step ? "active" : ""}" data-step="${idx}" type="button" title="${esc(lbl)}" aria-label="${esc(lbl)}"><span class="mdmp-step-num" aria-hidden="true">${idx + 1}</span><span class="mdmp-step-short" aria-hidden="true">${esc(STEP_SHORT[idx])}</span><span class="mdmp-step-full">${esc(lbl)}</span></button>`
           ).join("")}
         </nav>
 
@@ -694,7 +695,7 @@ export function initMdmpScreen({
           <button id="mdmpPrev" class="stage-btn" type="button" ${step === 0 ? "disabled" : ""}>← Назад</button>
           <button id="mdmpNext" class="stage-btn" type="button" ${step === STEP_LABELS.length - 1 ? "style='display:none'" : ""}>Далее →</button>
           <button id="mdmpBackTvdFooter" class="stage-btn" type="button">← Вернуться на ТВД</button>
-          <button id="mdmpLaunchBattle" class="stage-btn primary mdmp-launch" type="button">▶ Перейти к бою</button>
+          <button id="mdmpLaunchBattle" class="stage-btn primary mdmp-launch" type="button" aria-label="Перейти к бою"><span class="lbl-full">▶ Перейти к бою</span><span class="lbl-short" aria-hidden="true">▶ В бой</span></button>
         </footer>
       </div>
     `;
@@ -815,22 +816,22 @@ export function initMdmpScreen({
 
     let bodyHtml = "";
     if (activeRefTab === "mdmp") {
-      bodyHtml = `<p style="margin-top:0;color:rgba(203,213,225,0.78)"><b>Упрощённый MDMP батальона (7 этапов).</b> Правило 1/3–2/3: штаб тратит не более трети времени, 2/3 отдаётся подчинённым (TLP).</p>` +
+      bodyHtml = `<p class="ref-intro"><b>Упрощённый MDMP батальона (7 этапов).</b> Правило 1/3–2/3: штаб тратит не более трети времени, 2/3 отдаётся подчинённым (TLP).</p>` +
         mdmpStages
           .map(
             (st) => `<div class="mett-box" style="margin-bottom:7px;">
               <b>${st.order}. ${esc(st.nameRu)} (${esc(st.nameEn || "")})</b>
-              <div style="font-size:11.5px;color:rgba(226,232,240,0.84)">${(st.steps || st.keyActions || []).slice(0, 4).map((x) => "• " + esc(x)).join("<br>")}</div>
+              <div class="ref-lines">${(st.steps || st.keyActions || []).slice(0, 4).map((x) => "• " + esc(x)).join("<br>")}</div>
             </div>`
           )
           .join("");
     } else if (activeRefTab === "tlp") {
-      bodyHtml = `<p style="margin-top:0;color:rgba(203,213,225,0.78)"><b>TLP (8 этапов управления войсками)</b> для ротной тактической группы, взвода и отделения (Уровень 3).</p>` +
+      bodyHtml = `<p class="ref-intro"><b>TLP (8 этапов управления войсками)</b> для ротной тактической группы, взвода и отделения (Уровень 3).</p>` +
         tlpSteps
           .map(
             (st) => `<div class="mett-box" style="margin-bottom:7px;">
               <b>${st.order}. ${esc(st.nameRu)} (${st.recommendedTimeSharePct ?? "—"}% времени)</b>
-              <div style="font-size:11.5px;color:rgba(226,232,240,0.84)">${(st.keyActions || []).slice(0, 3).map((x) => "• " + esc(x)).join("<br>")}</div>
+              <div class="ref-lines">${(st.keyActions || []).slice(0, 3).map((x) => "• " + esc(x)).join("<br>")}</div>
             </div>`
           )
           .join("");
@@ -839,8 +840,8 @@ export function initMdmpScreen({
         .map(
           (card) => `<div class="mett-box" style="margin-bottom:8px;">
             <b>${esc(card.titleRu || card.id)}</b>
-            <div style="font-size:11.5px;color:rgba(203,213,225,0.78);margin-bottom:4px">${esc(card.summary || "")}</div>
-            <div style="font-size:11.5px;color:#e2e8f0">
+            <div class="ref-summary">${esc(card.summary || "")}</div>
+            <div class="ref-lines">
               ${(card.items || card.elements || [])
                 .slice(0, 6)
                 .map((it) => `• <b>${esc(it.code || it.letter || it.nameRu || "")}</b> ${esc(it.titleRu || it.meaningRu || it.description || "")}`)
@@ -852,18 +853,29 @@ export function initMdmpScreen({
     }
 
     refModal.innerHTML = `
-      <div class="modal-sheet">
-        <div class="modal-sheet-head">
-          <h3>Справочник планирования FragO (MDMP / TLP / METT-TC)</h3>
-          <button id="refCloseBtn" class="stage-btn dark" type="button">Закрыть ✕</button>
+      <div class="modal-sheet ref-sheet">
+        <div class="modal-sheet-head ref-head">
+          <h3>Справочник <small>планирования FragO</small></h3>
+          <button id="refCloseBtn" class="ref-close" type="button" aria-label="Закрыть справочник">✕</button>
         </div>
-        <div class="modal-sheet-body">
-          <div class="ref-tabs">
-            <button class="ref-tab ${activeRefTab === "mdmp" ? "active" : ""}" data-rtab="mdmp" type="button">MDMP батальона (7 этапов)</button>
-            <button class="ref-tab ${activeRefTab === "tlp" ? "active" : ""}" data-rtab="tlp" type="button">TLP рота/взвод (8 этапов)</button>
-            <button class="ref-tab ${activeRefTab === "checklists" ? "active" : ""}" data-rtab="checklists" type="button">Чек-листы (METT-TC, OAKOC, SALUTE, «що, якщо»)</button>
+        <div class="ref-layout">
+          <nav class="ref-tabs" aria-label="Разделы справочника">
+            <button class="ref-tab ${activeRefTab === "mdmp" ? "active" : ""}" data-rtab="mdmp" type="button" aria-pressed="${activeRefTab === "mdmp"}">
+              <span class="ref-tab-ico" aria-hidden="true">7</span>
+              <span class="ref-tab-txt"><b>MDMP</b><small>7 этапов</small></span>
+            </button>
+            <button class="ref-tab ${activeRefTab === "tlp" ? "active" : ""}" data-rtab="tlp" type="button" aria-pressed="${activeRefTab === "tlp"}">
+              <span class="ref-tab-ico" aria-hidden="true">8</span>
+              <span class="ref-tab-txt"><b>TLP</b><small>8 этапов</small></span>
+            </button>
+            <button class="ref-tab ${activeRefTab === "checklists" ? "active" : ""}" data-rtab="checklists" type="button" aria-pressed="${activeRefTab === "checklists"}">
+              <span class="ref-tab-ico" aria-hidden="true">☑</span>
+              <span class="ref-tab-txt"><b>Чек-листы</b><small>METT-TC / OAKOC</small></span>
+            </button>
+          </nav>
+          <div class="modal-sheet-body ref-read">
+            ${bodyHtml}
           </div>
-          ${bodyHtml}
         </div>
       </div>
     `;

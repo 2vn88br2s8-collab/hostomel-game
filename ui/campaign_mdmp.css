@@ -1602,3 +1602,420 @@
   .modal-sheet-head { padding: max(10px, env(safe-area-inset-top)) 12px 10px; }
   .lbs-body { padding: 14px 10px; }
 }
+
+/* ========================================================================= */
+/* 6. СПРАВОЧНИК ПЛАНИРОВАНИЯ: полноэкранный + левая тактическая рейка        */
+/* ========================================================================= */
+
+#planningRefModal.modal-backdrop {
+  padding: 0;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+#planningRefModal .ref-sheet {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  border-width: 0;
+  background: #121612;
+}
+
+.ref-head {
+  min-height: 52px;
+  padding: max(6px, env(safe-area-inset-top)) 8px 6px 16px;
+  background: rgba(22, 26, 21, 0.96);
+}
+
+.ref-head h3 {
+  font-size: 16px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ref-head h3 small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tvd-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ref-close {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 1px solid var(--tvd-border-strong);
+  background: rgba(32, 37, 30, 0.92);
+  color: #f8fafc;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ref-layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+}
+
+#planningRefModal .ref-tabs {
+  flex: 0 0 76px;
+  width: 76px;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 6px max(8px, env(safe-area-inset-bottom));
+  background: rgba(32, 37, 30, 0.92);
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+#planningRefModal .ref-tab {
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 2px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(226, 232, 240, 0.86);
+  text-align: center;
+  touch-action: manipulation;
+  box-sizing: border-box;
+}
+
+#planningRefModal .ref-tab:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ref-tab-ico {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  font-weight: 800;
+  color: #cbd5e1;
+}
+
+.ref-tab-txt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.ref-tab-txt b {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.ref-tab-txt small {
+  display: none;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--tvd-muted);
+}
+
+#planningRefModal .ref-tab.active {
+  background: #3b82f6;
+  border-color: rgba(147, 197, 253, 0.55);
+  color: #ffffff;
+}
+
+#planningRefModal .ref-tab.active .ref-tab-ico {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+#planningRefModal .ref-tab.active .ref-tab-txt small {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+#planningRefModal .ref-read {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px 14px max(16px, env(safe-area-inset-bottom));
+  font-size: 14px;
+  line-height: 1.5;
+  color: #f1f5f9;
+  box-sizing: border-box;
+}
+
+.ref-intro {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.ref-intro b { color: #f1f5f9; }
+
+#planningRefModal .ref-read .mett-box {
+  margin-bottom: 10px !important;
+  padding: 11px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  background: rgba(32, 37, 30, 0.72);
+}
+
+#planningRefModal .ref-read .mett-box b {
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: #93c5fd;
+}
+
+.ref-lines {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #e2e8f0;
+}
+
+.ref-summary {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #cbd5e1;
+  margin-bottom: 5px;
+}
+
+.mdmp-step-num,
+.mdmp-step-short {
+  display: none;
+}
+
+@media (min-width: 760px) {
+  #planningRefModal .ref-tabs {
+    flex-basis: 180px;
+    width: 180px;
+    padding: 10px 8px;
+  }
+  #planningRefModal .ref-tab {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 56px;
+    padding: 8px 10px;
+    text-align: left;
+  }
+  .ref-tab-txt { align-items: flex-start; }
+  .ref-tab-txt b { font-size: 14px; }
+  .ref-tab-txt small { display: block; }
+  #planningRefModal .ref-read { padding: 18px 22px; }
+}
+
+@media (min-width: 901px) {
+  #planningRefModal.modal-backdrop {
+    padding: 24px;
+    align-items: center;
+    justify-content: center;
+  }
+  #planningRefModal .ref-sheet {
+    width: min(960px, 94vw);
+    height: min(860px, 92dvh);
+    max-height: 92dvh;
+    border-radius: 18px;
+    border: 1px solid var(--tvd-border-strong);
+  }
+}
+
+/* ========================================================================= */
+/* 7. ПЛАНИРОВАНИЕ (MDMP) НА ТЕЛЕФОНЕ: этапы — левая рейка, контент во всю     */
+/*    оставшуюся высоту (раньше контент сжимался в узкую полоску)            */
+/* ========================================================================= */
+
+@media (max-width: 900px) {
+  #mdmpScreen .stage-topbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 8px;
+    padding: max(6px, env(safe-area-inset-top)) 8px 6px;
+  }
+  #mdmpScreen .stage-topbar #mdmpBackCamp {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  #mdmpScreen .stage-topbar .title-block {
+    grid-column: 2;
+    grid-row: 1;
+    flex: none;
+  }
+  #mdmpScreen .stage-topbar .title-block h2 {
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #mdmpScreen .stage-topbar .title-block small {
+    display: block;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #mdmpScreen .stage-stat-strip {
+    grid-column: 3;
+    grid-row: 1;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  #mdmpScreen .stage-stat-strip .stat-pill {
+    display: none;
+  }
+  #mdmpScreen .mdmp-ref-btn {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  #mdmpScreen .mdmp-shell {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0;
+    padding: 0;
+    max-width: none;
+  }
+  #mdmpScreen .mdmp-steps {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 8px 5px;
+    background: rgba(32, 37, 30, 0.92);
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    overflow-y: auto;
+  }
+  #mdmpScreen .mdmp-step-btn {
+    width: 100%;
+    min-height: 58px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 5px 2px;
+    border-radius: 12px;
+    border-color: transparent;
+    background: transparent;
+    text-align: center;
+    box-sizing: border-box;
+  }
+  #mdmpScreen .mdmp-step-btn.active {
+    background: #3b82f6;
+    border-color: rgba(147, 197, 253, 0.55);
+  }
+  #mdmpScreen .mdmp-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  #mdmpScreen .mdmp-step-btn.active .mdmp-step-num {
+    background: rgba(255, 255, 255, 0.22);
+  }
+  #mdmpScreen .mdmp-step-short {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.1;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  #mdmpScreen .mdmp-step-full {
+    display: none;
+  }
+  #mdmpScreen .mdmp-content {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 10px 10px 12px;
+  }
+  #mdmpScreen .mdmp-content h3 {
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  #mdmpScreen .mett-grid,
+  #mdmpScreen .coa-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #mdmpScreen .mdmp-footer {
+    grid-column: 2;
+    grid-row: 2;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 6px 8px max(6px, env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(22, 26, 21, 0.96);
+  }
+  #mdmpScreen .mdmp-footer .stage-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 6px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  #mdmpScreen .mdmp-footer #mdmpBackTvdFooter {
+    display: none;
+  }
+  #mdmpScreen .mdmp-footer .mdmp-launch {
+    margin-left: 0;
+    order: 0;
+    flex-basis: 0;
+  }
+}
+
+.lbl-short { display: none; }
+
+@media (max-width: 900px) {
+  #mdmpScreen .lbl-full { display: none; }
+  #mdmpScreen .lbl-short { display: inline; }
+  #mdmpScreen .stage-topbar #mdmpBackCamp { padding: 0 12px; }
+  #mdmpScreen .mdmp-footer .mdmp-launch { flex: 1.15 1 0; }
+}
+
+#planningRefModal .ref-tabs,
+#mdmpScreen .mdmp-steps {
+  overflow-x: hidden;
+}
+
+@media (max-width: 900px) {
+  #mdmpScreen .stepper-btn { width: 44px; min-width: 44px; flex: 0 0 44px; }
+}
