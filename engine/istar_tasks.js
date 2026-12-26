@@ -399,7 +399,14 @@ function normalizeContact(raw, i, matrixSide) {
   if (raw.delivered === false || raw.alive === false) return null;
   const forSide = normSide(raw.forSide ?? raw.observerSide ?? raw.viewerSide);
   if (matrixSide && forSide && forSide !== matrixSide) return null;
-  const targetSide = normSide(raw.targetSide ?? raw.enemySide ?? raw.side);
+  // Доставленный контакт из engine/istar.js (есть contactId/deliveryTurn) несёт в side сторону-получателя
+  // донесения (наблюдателя), а не сторону цели. Для таких контактов side трактуется как forSide.
+  const deliveredFromIstar = raw.forSide == null && raw.observerSide == null && raw.viewerSide == null
+    && raw.targetSide == null && raw.enemySide == null
+    && (raw.deliveryTurn != null || (raw.contactId != null && Array.isArray(raw.observers)));
+  const recipientSide = deliveredFromIstar ? normSide(raw.side) : forSide;
+  if (deliveredFromIstar && matrixSide && recipientSide && recipientSide !== matrixSide) return null;
+  const targetSide = deliveredFromIstar ? null : normSide(raw.targetSide ?? raw.enemySide ?? raw.side);
   // Контакт о собственном подразделении не является признаком противника.
   if (matrixSide && targetSide && targetSide === matrixSide) return null;
   const point = contactPoint(raw);

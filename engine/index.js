@@ -78,3 +78,6 @@ export {
   createIstarMatrix, addZone, addTask, removeZone, removeTask, completeTask,
   evaluateIstarTasks, validateIstarMatrix, isPointInZone,
 } from "./istar_tasks.js";
+
+export * from "./order_queue.js";
+export * from "./supply_casevac.js";

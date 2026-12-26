@@ -12,6 +12,8 @@ import { hexDistM } from "../engine/hex.js";
 
 import { createGame } from "../engine/index.js";
 import { createIstarLayer } from "./istar_layer.js";
+import { createIstarEditor } from "./istar_editor.js";
+import * as istarTasks from "../engine/istar_tasks.js";
 import { createIstarMatrix, addZone, addTask } from "../engine/istar_tasks.js";
 import { createMap, drawEngineeringOverlay, COLS, ROWS } from "./map.js";
 import { createGeo25dView } from "./geo25d_view.js";
@@ -1213,6 +1215,7 @@ function refresh() {
   updateVictoryPill();
   updateHud(); updateExplain(); updateDetection();
   if (ui.viewSide && V().phase === "handover" && !ui.animating) for (const id of ["unitList", "unitCard", "explainBody", "detectBody", "turnLog"]) $(id).innerHTML = "";
+  try { syncIstarEditor(); } catch (e) { console.warn("ISTAR editor sync", e); }
   ui.map.draw();
   if (ui.viewMode === "25d" && ui.geo25d) syncGeo25d();
 }
@@ -1778,6 +1781,11 @@ function handleClick(cell, button, shift) {
   const s = V();
   if (ui.animating) return;
   const [x, y] = cell;
+  // Этап 2 ISTAR: в режиме постановки/переноса зоны NAI/TAI тап забирает редактор.
+  if (ui.istarEditor && button !== 2 && ui.istarEditor.isPlacing()) {
+    const r = ui.istarEditor.handleMapTap(cell);
+    if (r && r.handled) return;
+  }
   // Тап по значку доставленного контакта ISTAR открывает карточку контакта.
   if (ui.istarLayer && ui.istarVisible !== false && button !== 2 && !ui.jfsEffectId) {
     const own = s.units.find((u) => u.x === x && u.y === y && u.side === s.side && !u.contact);
@@ -2227,6 +2235,9 @@ function bindInput() {
 ui.istarVisible = true;
 const istarMatrixCache = {};
 function istarMatrixForSide(side) {
+  if (ui.game && typeof ui.game.viewFor === "function") {
+    try { const ev = ui.game.viewFor(side); if (ev && ev.istarMatrix && Array.isArray(ev.istarMatrix.zones)) { istarMatrixCache[side] = ev.istarMatrix; return ev.istarMatrix; } } catch (_) {}
+  }
   if (istarMatrixCache[side]) return istarMatrixCache[side];
   const tpl = ui.data && ui.data.istarTemplate;
   let m = createIstarMatrix({ side });
@@ -2245,6 +2256,54 @@ function istarZonesForSide(side, view) {
 }
 function initIstarUi(canvas) {
   ui.istarLayer = createIstarLayer({ canvas, view: { map: ui.map }, container: document.body, bindPointer: false });
+  // Этап 2 ISTAR: мобильный редактор зон NAI/TAI и матрицы задач.
+  try {
+    ui.istarEditor = createIstarEditor({
+      engine: istarTasks,
+      layer: ui.istarLayer,
+      map: ui.map,
+      canvas,
+      container: document.body,
+      bindPointer: false,
+      showLauncher: false,
+      side: ui.viewSide || "zsu",
+      getMatrix: () => { const v = ui.game ? V() : null; const side = (v && v.side) || ui.viewSide || "zsu"; return istarMatrixForSide(side); },
+      getUnits: () => { try { const v = V(); return (v.units || []).filter((u) => u.side === v.side && !u.contact); } catch (_) { return []; } },
+      getTurn: () => { try { return V().turn; } catch (_) { return 0; } },
+      onChange: (matrix) => {
+        if (!matrix) return;
+        const side = matrix.side || ui.viewSide || "zsu";
+        istarMatrixCache[side] = matrix;
+        if (ui.game && typeof ui.game.setIstarMatrix === "function") ui.game.setIstarMatrix(side, matrix);
+        if (ui.istarLayer) ui.istarLayer.setZones(matrix.zones || []);
+        refresh();
+      },
+      onRequestRedraw: () => { if (ui.map) ui.map.draw(); },
+    });
+  } catch (e) { console.warn("ISTAR editor", e); ui.istarEditor = null; }
+}
+
+// Синхронизация редактора с состоянием игры: матрица стороны и уведомления командиру.
+const istarNotifiedSeen = new Set();
+function syncIstarEditor() {
+  if (!ui.istarEditor || !ui.game) return;
+  let v;
+  try { v = V(); } catch (_) { return; }
+  if (!v) return;
+  const side = v.side || ui.viewSide || "zsu";
+  if (v.istarMatrix && Array.isArray(v.istarMatrix.zones)) {
+    istarMatrixCache[side] = v.istarMatrix;
+    if (!ui.istarEditor.isPlacing()) {
+      const cur = ui.istarEditor.matrix;
+      if (JSON.stringify(cur && { z: cur.zones, t: cur.tasks, s: cur.side }) !== JSON.stringify({ z: v.istarMatrix.zones, t: v.istarMatrix.tasks, s: v.istarMatrix.side })) {
+        ui.istarEditor.setState(v.istarMatrix);
+      }
+    }
+  }
+  ui.istarEditor.setTurn(v.turn);
+  const notes = Array.isArray(v.istarNotifications) ? v.istarNotifications.filter((n) => n && (!n.side || n.side === side)) : [];
+  const fresh = notes.filter((n) => { const k = side + "|" + (n.id || [n.type, n.taskId, n.turn].join("|")); if (istarNotifiedSeen.has(k)) return false; istarNotifiedSeen.add(k); return true; });
+  if (fresh.length) ui.istarEditor.notify(fresh);
 }
 
 // ---------------- старт ----------------
@@ -2520,6 +2579,13 @@ async function main() {
           btn.classList.toggle("active", ui.istarVisible);
           btn.setAttribute("aria-pressed", String(ui.istarVisible));
           if (ui.istarLayer) ui.istarLayer.setVisible(ui.istarVisible);
+        } else if (layer === "istarEditor") {
+          if (ui.istarEditor) {
+            const v = ui.game ? V() : null;
+            const side = (v && v.side) || ui.viewSide || "zsu";
+            ui.istarEditor.setState(istarMatrixForSide(side));
+            ui.istarEditor.open("zones");
+          }
         } else if (layer === "istarMatrix") {
           if (ui.istarLayer && ui.game) {
             const v = V();

@@ -199,6 +199,7 @@ export function createGame(data, opts = {}) {
     contacts: { rf: {}, zsu: {} },
     istar: null,                 // Этап 1 ISTAR: донесения, уровни контактов, очередь (см. engine/istar.js)
     istarMatrices: { rf: null, zsu: null },
+    istarNotifications: { rf: [], zsu: [] },
     runwayControl: null,
     fortifications: {},
     minefields: {},
@@ -463,6 +464,7 @@ export function createGame(data, opts = {}) {
     rng = createRng(seed);
     S.istar = initIstarState((data && data.istar) || null, seed);
     S.istarMatrices = { rf: null, zsu: null };
+    S.istarNotifications = { rf: [], zsu: [] };
     S.victory = {
       mode: victoryMode, score: { zsu: 0, rf: 0 }, zoneControl: {}, zoneHoldTurns: { zsu: {}, rf: {} }, lastScoredTurn: 0, history: [],
     };
@@ -2453,7 +2455,15 @@ export function createGame(data, opts = {}) {
     for (const side of SIDES) {
       const m = S.istarMatrices && S.istarMatrices[side];
       if (m) {
-        try { evaluateIstarTasks(m, getDeliveredContacts(S.istar, side), S.istar.turn); } catch (_) { /* матрица необязательна */ }
+        try {
+          // evaluateIstarTasks — чистая функция: сохраняем возвращённую матрицу и новые уведомления.
+          const res = evaluateIstarTasks(m, getDeliveredContacts(S.istar, side), S.istar.turn);
+          if (res && res.matrix) S.istarMatrices[side] = res.matrix;
+          if (!S.istarNotifications) S.istarNotifications = { rf: [], zsu: [] };
+          if (res && Array.isArray(res.newNotifications) && res.newNotifications.length) {
+            S.istarNotifications[side] = (S.istarNotifications[side] || []).concat(clone(res.newNotifications));
+          }
+        } catch (_) { /* матрица необязательна */ }
       }
     }
   }
@@ -2727,6 +2737,8 @@ export function createGame(data, opts = {}) {
       // Этап 1 ISTAR: только доставленные контакты своей стороны.
       deliveredContacts: S.istar ? getDeliveredContacts(S.istar, side) : [],
       istarMatrix: S.istarMatrices && S.istarMatrices[side] ? clone(S.istarMatrices[side]) : null,
+      // Этап 2 ISTAR: уведомления командиру (признак обнаружен / задача просрочена).
+      istarNotifications: S.istarNotifications && Array.isArray(S.istarNotifications[side]) ? clone(S.istarNotifications[side]) : [],
     };
   }
 
