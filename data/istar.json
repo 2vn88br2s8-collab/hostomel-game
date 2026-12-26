@@ -1,0 +1,1188 @@
+{
+  "schema": "frago-istar-v1",
+  "stage": 1,
+  "note": "Параметры ISTAR этапа 1: уровни контакта, повышение и устаревание контактов, средства наблюдения, ошибочные и ложные контакты. Правила одинаковы для обеих сторон (ЗСУ и РФ). Все игровые числа — допущение (выбор дизайна), подлежат балансировке.",
+  "tag": "assumption",
+  "symmetry": {
+    "appliesToSides": [
+      "zsu",
+      "rf"
+    ],
+    "identicalRules": true,
+    "note": "Один набор правил для обеих сторон; отдельных значений по сторонам нет."
+  },
+  "conventions": {
+    "turnMinutes": {
+      "value": 12,
+      "tag": "assumption",
+      "note": "допущение: длительность хода 12 минут, как в погоде сценария"
+    },
+    "metersBetweenHexCenters": {
+      "value": 100,
+      "tag": "assumption",
+      "note": "допущение: расстояние между центрами соседних гексов 100 м, как на гексовой карте"
+    },
+    "distanceMetric": "hex",
+    "distanceMetricNote": "Дальности и ошибки положения задаются в гексах (кратчайшее число шагов между гексами).",
+    "conditionKeys": {
+      "light": [
+        "day",
+        "twilight",
+        "night"
+      ],
+      "fog": [
+        "none",
+        "haze",
+        "mist",
+        "fog"
+      ],
+      "wind": [
+        "calm",
+        "moderate",
+        "strong"
+      ],
+      "ew": [
+        "none",
+        "light",
+        "strong"
+      ],
+      "note": "Ключи света и тумана совпадают с погодой сценария; уровни ветра и РЭБ — игровые категории этапа 1."
+    }
+  },
+  "contactLevels": {
+    "detected": {
+      "order": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: порядковый номер уровня для сортировки и сравнения"
+      },
+      "label": "обнаружен",
+      "description": "обнаружен — что-то есть",
+      "reveals": [
+        "presence"
+      ],
+      "hides": [
+        "type",
+        "affiliation",
+        "strength",
+        "echelon"
+      ],
+      "symbol": {
+        "shape": "dashed_circle_question",
+        "stroke": "dashed",
+        "marker": "?",
+        "showsType": false,
+        "showsEchelon": false
+      },
+      "initialErrorRadiusHex": {
+        "value": 2,
+        "tag": "assumption",
+        "note": "допущение: грубое положение: начальная ошибка 2 гекса"
+      }
+    },
+    "identified": {
+      "order": {
+        "value": 2,
+        "tag": "assumption",
+        "note": "допущение: порядковый номер уровня для сортировки и сравнения"
+      },
+      "label": "опознан",
+      "description": "опознан — тип",
+      "reveals": [
+        "presence",
+        "type",
+        "affiliation"
+      ],
+      "hides": [
+        "strength",
+        "echelon"
+      ],
+      "symbol": {
+        "shape": "dashed_tactical_frame_type",
+        "stroke": "dashed",
+        "marker": "type_icon",
+        "showsType": true,
+        "showsEchelon": false
+      },
+      "initialErrorRadiusHex": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: тип известен: начальная ошибка 1 гекс"
+      }
+    },
+    "confirmed": {
+      "order": {
+        "value": 3,
+        "tag": "assumption",
+        "note": "допущение: порядковый номер уровня для сортировки и сравнения"
+      },
+      "label": "подтверждён",
+      "description": "подтверждён — тип и состав",
+      "reveals": [
+        "presence",
+        "type",
+        "affiliation",
+        "strength",
+        "echelon"
+      ],
+      "hides": [],
+      "symbol": {
+        "shape": "solid_double_tactical_frame_type_echelon",
+        "stroke": "solid",
+        "marker": "type_icon_and_echelon",
+        "showsType": true,
+        "showsEchelon": true
+      },
+      "initialErrorRadiusHex": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: подтверждённый контакт показан в гексе наблюдения, ошибка 0"
+      }
+    },
+    "last_known": {
+      "order": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: порядковый номер уровня для сортировки и сравнения"
+      },
+      "label": "последнее известное положение",
+      "description": "последнее известное положение — контакт устарел без новых наблюдений",
+      "reveals": [
+        "lastKnownPosition"
+      ],
+      "keepsPreviousLevelInfo": true,
+      "symbol": {
+        "shape": "dotted_ghost_frame_clock",
+        "stroke": "dotted",
+        "marker": "clock",
+        "showsType": "ifPreviouslyKnown",
+        "showsEchelon": false
+      },
+      "initialErrorRadiusHex": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: при переходе в последнее известное положение ошибка не меньше 1 гекса"
+      }
+    }
+  },
+  "promotion": {
+    "note": "Повышение уровня: повторные наблюдения и второй независимый источник. Уровень не выше maxDetectionLevel средства наблюдения.",
+    "observationsToIdentified": {
+      "value": 2,
+      "tag": "assumption",
+      "note": "допущение: второе наблюдение того же контакта повышает «обнаружен» до «опознан»"
+    },
+    "observationsToConfirmed": {
+      "value": 3,
+      "tag": "assumption",
+      "note": "допущение: третье наблюдение повышает «опознан» до «подтверждён»"
+    },
+    "observationWindowTurns": {
+      "value": 3,
+      "tag": "assumption",
+      "note": "допущение: повторные наблюдения засчитываются, если между ними не больше 3 ходов"
+    },
+    "secondSourceUpgradeSteps": {
+      "value": 1,
+      "tag": "assumption",
+      "note": "допущение: второй независимый источник (другое средство или другой отряд) повышает уровень на одну ступень сразу"
+    },
+    "secondSourceWindowTurns": {
+      "value": 2,
+      "tag": "assumption",
+      "note": "допущение: наблюдения считаются от разных источников, если пришли в пределах 2 ходов"
+    },
+    "distinctSourcesForConfirmed": {
+      "value": 2,
+      "tag": "assumption",
+      "note": "допущение: для подтверждения состава достаточно двух разных источников при выполнении порога наблюдений"
+    },
+    "closeRangeHex": {
+      "op": {
+        "value": 3,
+        "tag": "assumption",
+        "note": "допущение: ближняя дистанция поста наблюдения — до 3 гексов"
+      },
+      "recon_patrol": {
+        "value": 2,
+        "tag": "assumption",
+        "note": "допущение: ближняя дистанция разведдозора — до 2 гексов"
+      },
+      "uav": {
+        "value": 4,
+        "tag": "assumption",
+        "note": "допущение: ближняя дистанция БПЛА — до 4 гексов"
+      },
+      "combat_unit": {
+        "value": 2,
+        "tag": "assumption",
+        "note": "допущение: ближняя дистанция боевого подразделения — до 2 гексов"
+      },
+      "higher_hq": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: донесения старшего штаба не получают бонуса ближней дистанции"
+      }
+    },
+    "closeRangeUpgradeSteps": {
+      "value": 1,
+      "tag": "assumption",
+      "note": "допущение: наблюдение на ближней дистанции даёт дополнительную ступень уровня"
+    },
+    "qualityThreshold": {
+      "value": 0.6,
+      "tag": "assumption",
+      "note": "допущение: наблюдение с итоговым качеством ниже 0,6 не повышает уровень выше «обнаружен»"
+    },
+    "maxLevelPerTurn": {
+      "value": 1,
+      "tag": "assumption",
+      "note": "допущение: за один ход контакт повышается не более чем на одну ступень, кроме бонуса второго источника"
+    }
+  },
+  "staleness": {
+    "note": "Без новых наблюдений контакт устаревает: растёт ошибка положения, затем контакт переходит в последнее известное положение и снимается с карты.",
+    "freshTurns": {
+      "value": 1,
+      "tag": "assumption",
+      "note": "допущение: контакт считается свежим 1 ход после наблюдения"
+    },
+    "errorGrowthStartsAfterTurns": {
+      "value": 2,
+      "tag": "assumption",
+      "note": "допущение: ошибка положения начинает расти после 2 ходов без наблюдения"
+    },
+    "errorGrowthPerTurnHex": {
+      "value": 1,
+      "tag": "assumption",
+      "note": "допущение: каждый ход без наблюдения после порога добавляет 1 гекс ошибки"
+    },
+    "maxErrorRadiusHex": {
+      "value": 5,
+      "tag": "assumption",
+      "note": "допущение: ошибка положения не превышает 5 гексов"
+    },
+    "toLastKnownAfterTurns": {
+      "value": 4,
+      "tag": "assumption",
+      "note": "допущение: после 4 ходов без наблюдения контакт переходит в «последнее известное положение»"
+    },
+    "lastKnownDowngradeLevel": {
+      "value": 1,
+      "tag": "assumption",
+      "note": "допущение: при переходе в последнее известное положение уровень сведений понижается на одну ступень"
+    },
+    "dropAfterTurns": {
+      "value": 8,
+      "tag": "assumption",
+      "note": "допущение: после 8 ходов без наблюдения контакт снимается с карты"
+    },
+    "resetOnObservation": true
+  },
+  "observationAssets": {
+    "op": {
+      "label": "пост наблюдения",
+      "baseReportDelayTurns": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: пост наблюдения докладывает в тот же ход"
+      },
+      "baseAccuracyHex": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: ошибка положения донесения поста — 1 гекс"
+      },
+      "maxDetectionLevel": "confirmed",
+      "baseRangeM": {
+        "value": 3000,
+        "tag": "assumption",
+        "note": "допущение: базовая дальность наблюдения поста — 3000 м"
+      },
+      "rangeMultiplier": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: множитель дальности поста — 1,0"
+      },
+      "baseQuality": {
+        "value": 0.8,
+        "tag": "assumption",
+        "note": "допущение: базовое качество наблюдения поста — 0,8"
+      },
+      "relayedByRadio": true,
+      "modifiers": {
+        "night": {
+          "rangeMultiplier": {
+            "value": 0.4,
+            "tag": "assumption",
+            "note": "допущение: ночью дальность поста снижается до 0,4"
+          },
+          "qualityMultiplier": {
+            "value": 0.6,
+            "tag": "assumption",
+            "note": "допущение: ночью качество поста снижается до 0,6"
+          },
+          "delayAddTurns": {
+            "value": 0,
+            "tag": "assumption",
+            "note": "допущение: ночь не задерживает доклад поста"
+          }
+        },
+        "twilight": {
+          "rangeMultiplier": {
+            "value": 0.7,
+            "tag": "assumption",
+            "note": "допущение: в сумерках дальность поста — 0,7"
+          },
+          "qualityMultiplier": {
+            "value": 0.8,
+            "tag": "assumption",
+            "note": "допущение: в сумерках качество поста — 0,8"
+          },
+          "delayAddTurns": {
+            "value": 0,
+            "tag": "assumption",
+            "note": "допущение: сумерки не задерживают доклад поста"
+          }
+        },
+        "fog": {
+          "haze": {
+            "rangeMultiplier": {
+              "value": 0.8,
+              "tag": "assumption",
+              "note": "допущение: дымка: дальность поста — 0,8"
+            }
+          },
+          "mist": {
+            "rangeMultiplier": {
+              "value": 0.7,
+              "tag": "assumption",
+              "note": "допущение: лёгкий туман: дальность поста — 0,7"
+            }
+          },
+          "fog": {
+            "rangeMultiplier": {
+              "value": 0.3,
+              "tag": "assumption",
+              "note": "допущение: туман: дальность поста — 0,3"
+            }
+          }
+        },
+        "wind": {
+          "moderate": {
+            "qualityMultiplier": {
+              "value": 0.95,
+              "tag": "assumption",
+              "note": "допущение: умеренный ветер почти не мешает посту — 0,95"
+            }
+          },
+          "strong": {
+            "qualityMultiplier": {
+              "value": 0.85,
+              "tag": "assumption",
+              "note": "допущение: сильный ветер мешает слуховому наблюдению поста — 0,85"
+            }
+          }
+        },
+        "ew": {
+          "light": {
+            "delayAddTurns": {
+              "value": 0,
+              "tag": "assumption",
+              "note": "допущение: слабая РЭБ не задерживает доклад поста"
+            },
+            "qualityMultiplier": {
+              "value": 1,
+              "tag": "assumption",
+              "note": "допущение: слабая РЭБ не влияет на оптику поста"
+            }
+          },
+          "strong": {
+            "delayAddTurns": {
+              "value": 1,
+              "tag": "assumption",
+              "note": "допущение: сильная РЭБ задерживает радиодоклад поста на 1 ход"
+            },
+            "qualityMultiplier": {
+              "value": 0.95,
+              "tag": "assumption",
+              "note": "допущение: сильная РЭБ почти не влияет на само наблюдение поста — 0,95"
+            }
+          }
+        }
+      }
+    },
+    "recon_patrol": {
+      "label": "разведдозор",
+      "baseReportDelayTurns": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: разведдозор докладывает с задержкой 1 ход"
+      },
+      "baseAccuracyHex": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: ошибка положения донесения дозора — 1 гекс"
+      },
+      "maxDetectionLevel": "confirmed",
+      "baseRangeM": {
+        "value": 1500,
+        "tag": "assumption",
+        "note": "допущение: базовая дальность наблюдения дозора — 1500 м"
+      },
+      "rangeMultiplier": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: множитель дальности дозора — 1,0"
+      },
+      "baseQuality": {
+        "value": 0.85,
+        "tag": "assumption",
+        "note": "допущение: базовое качество наблюдения дозора — 0,85"
+      },
+      "relayedByRadio": true,
+      "modifiers": {
+        "night": {
+          "rangeMultiplier": {
+            "value": 0.5,
+            "tag": "assumption",
+            "note": "допущение: ночью дальность дозора — 0,5"
+          },
+          "qualityMultiplier": {
+            "value": 0.7,
+            "tag": "assumption",
+            "note": "допущение: ночью качество дозора — 0,7"
+          },
+          "delayAddTurns": {
+            "value": 1,
+            "tag": "assumption",
+            "note": "допущение: ночью доклад дозора задерживается на 1 ход"
+          }
+        },
+        "twilight": {
+          "rangeMultiplier": {
+            "value": 0.75,
+            "tag": "assumption",
+            "note": "допущение: в сумерках дальность дозора — 0,75"
+          },
+          "qualityMultiplier": {
+            "value": 0.85,
+            "tag": "assumption",
+            "note": "допущение: в сумерках качество дозора — 0,85"
+          },
+          "delayAddTurns": {
+            "value": 0,
+            "tag": "assumption",
+            "note": "допущение: сумерки не задерживают доклад дозора"
+          }
+        },
+        "fog": {
+          "haze": {
+            "rangeMultiplier": {
+              "value": 0.8,
+              "tag": "assumption",
+              "note": "допущение: дымка: дальность дозора — 0,8"
+            }
+          },
+          "mist": {
+            "rangeMultiplier": {
+              "value": 0.7,
+              "tag": "assumption",
+              "note": "допущение: лёгкий туман: дальность дозора — 0,7"
+            }
+          },
+          "fog": {
+            "rangeMultiplier": {
+              "value": 0.35,
+              "tag": "assumption",
+              "note": "допущение: туман: дальность дозора — 0,35"
+            }
+          }
+        },
+        "wind": {
+          "moderate": {
+            "qualityMultiplier": {
+              "value": 0.95,
+              "tag": "assumption",
+              "note": "допущение: умеренный ветер почти не мешает дозору — 0,95"
+            }
+          },
+          "strong": {
+            "qualityMultiplier": {
+              "value": 0.85,
+              "tag": "assumption",
+              "note": "допущение: сильный ветер мешает дозору — 0,85"
+            }
+          }
+        },
+        "ew": {
+          "light": {
+            "delayAddTurns": {
+              "value": 0,
+              "tag": "assumption",
+              "note": "допущение: слабая РЭБ не задерживает доклад дозора"
+            },
+            "qualityMultiplier": {
+              "value": 1,
+              "tag": "assumption",
+              "note": "допущение: слабая РЭБ не влияет на наблюдение дозора"
+            }
+          },
+          "strong": {
+            "delayAddTurns": {
+              "value": 1,
+              "tag": "assumption",
+              "note": "допущение: сильная РЭБ задерживает радиодоклад дозора на 1 ход"
+            },
+            "qualityMultiplier": {
+              "value": 0.95,
+              "tag": "assumption",
+              "note": "допущение: сильная РЭБ почти не влияет на наблюдение дозора — 0,95"
+            }
+          }
+        }
+      }
+    },
+    "uav": {
+      "label": "БПЛА",
+      "baseReportDelayTurns": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: БПЛА передаёт картинку в тот же ход"
+      },
+      "baseAccuracyHex": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: ошибка положения БПЛА — 0 гексов при устойчивой связи"
+      },
+      "maxDetectionLevel": "confirmed",
+      "baseRangeM": {
+        "value": 5000,
+        "tag": "assumption",
+        "note": "допущение: базовая дальность наблюдения БПЛА — 5000 м"
+      },
+      "rangeMultiplier": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: множитель дальности БПЛА — 1,0"
+      },
+      "baseQuality": {
+        "value": 0.9,
+        "tag": "assumption",
+        "note": "допущение: базовое качество наблюдения БПЛА — 0,9"
+      },
+      "relayedByRadio": true,
+      "modifiers": {
+        "night": {
+          "rangeMultiplier": {
+            "value": 0.5,
+            "tag": "assumption",
+            "note": "допущение: ночью дальность БПЛА без тепловизора — 0,5"
+          },
+          "qualityMultiplier": {
+            "value": 0.6,
+            "tag": "assumption",
+            "note": "допущение: ночью качество БПЛА — 0,6"
+          },
+          "delayAddTurns": {
+            "value": 0,
+            "tag": "assumption",
+            "note": "допущение: ночь не задерживает передачу БПЛА"
+          }
+        },
+        "twilight": {
+          "rangeMultiplier": {
+            "value": 0.75,
+            "tag": "assumption",
+            "note": "допущение: в сумерках дальность БПЛА — 0,75"
+          },
+          "qualityMultiplier": {
+            "value": 0.8,
+            "tag": "assumption",
+            "note": "допущение: в сумерках качество БПЛА — 0,8"
+          },
+          "delayAddTurns": {
+            "value": 0,
+            "tag": "assumption",
+            "note": "допущение: сумерки не задерживают передачу БПЛА"
+          }
+        },
+        "fog": {
+          "haze": {
+            "rangeMultiplier": {
+              "value": 0.75,
+              "tag": "assumption",
+              "note": "допущение: дымка: дальность БПЛА — 0,75"
+            }
+          },
+          "mist": {
+            "rangeMultiplier": {
+              "value": 0.6,
+              "tag": "assumption",
+              "note": "допущение: лёгкий туман: дальность БПЛА — 0,6"
+            }
+          },
+          "fog": {
+            "rangeMultiplier": {
+              "value": 0.2,
+              "tag": "assumption",
+              "note": "допущение: туман: дальность БПЛА — 0,2"
+            }
+          }
+        },
+        "wind": {
+          "moderate": {
+            "qualityMultiplier": {
+              "value": 0.85,
+              "tag": "assumption",
+              "note": "допущение: умеренный ветер снижает устойчивость БПЛА — 0,85"
+            }
+          },
+          "strong": {
+            "qualityMultiplier": {
+              "value": 0.5,
+              "tag": "assumption",
+              "note": "допущение: сильный ветер сильно мешает БПЛА — 0,5"
+            },
+            "rangeMultiplier": {
+              "value": 0.6,
+              "tag": "assumption",
+              "note": "допущение: сильный ветер сокращает дальность БПЛА до 0,6"
+            }
+          }
+        },
+        "ew": {
+          "light": {
+            "delayAddTurns": {
+              "value": 1,
+              "tag": "assumption",
+              "note": "допущение: слабая РЭБ задерживает данные БПЛА на 1 ход"
+            },
+            "qualityMultiplier": {
+              "value": 0.7,
+              "tag": "assumption",
+              "note": "допущение: слабая РЭБ снижает качество БПЛА до 0,7"
+            }
+          },
+          "strong": {
+            "delayAddTurns": {
+              "value": 2,
+              "tag": "assumption",
+              "note": "допущение: сильная РЭБ задерживает данные БПЛА на 2 хода"
+            },
+            "qualityMultiplier": {
+              "value": 0.3,
+              "tag": "assumption",
+              "note": "допущение: сильная РЭБ снижает качество БПЛА до 0,3"
+            },
+            "rangeMultiplier": {
+              "value": 0.4,
+              "tag": "assumption",
+              "note": "допущение: сильная РЭБ сокращает эффективную дальность БПЛА до 0,4"
+            },
+            "accuracyAddHex": {
+              "value": 2,
+              "tag": "assumption",
+              "note": "допущение: сильная РЭБ добавляет 2 гекса ошибки положения БПЛА"
+            }
+          }
+        }
+      }
+    },
+    "combat_unit": {
+      "label": "боевые подразделения",
+      "baseReportDelayTurns": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: боевое подразделение сообщает о контакте в тот же ход"
+      },
+      "baseAccuracyHex": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: ошибка положения донесения боевого подразделения — 1 гекс"
+      },
+      "maxDetectionLevel": "identified",
+      "baseRangeM": {
+        "value": 1800,
+        "tag": "assumption",
+        "note": "допущение: базовая дальность наблюдения боевого подразделения — 1800 м"
+      },
+      "rangeMultiplier": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: множитель дальности боевого подразделения — 1,0"
+      },
+      "baseQuality": {
+        "value": 0.6,
+        "tag": "assumption",
+        "note": "допущение: базовое качество наблюдения боевого подразделения — 0,6"
+      },
+      "relayedByRadio": true,
+      "modifiers": {
+        "night": {
+          "rangeMultiplier": {
+            "value": 0.4,
+            "tag": "assumption",
+            "note": "допущение: ночью дальность боевого подразделения — 0,4"
+          },
+          "qualityMultiplier": {
+            "value": 0.6,
+            "tag": "assumption",
+            "note": "допущение: ночью качество боевого подразделения — 0,6"
+          },
+          "delayAddTurns": {
+            "value": 0,
+            "tag": "assumption",
+            "note": "допущение: ночь не задерживает доклад боевого подразделения"
+          }
+        },
+        "twilight": {
+          "rangeMultiplier": {
+            "value": 0.7,
+            "tag": "assumption",
+            "note": "допущение: в сумерках дальность боевого подразделения — 0,7"
+          },
+          "qualityMultiplier": {
+            "value": 0.8,
+            "tag": "assumption",
+            "note": "допущение: в сумерках качество боевого подразделения — 0,8"
+          },
+          "delayAddTurns": {
+            "value": 0,
+            "tag": "assumption",
+            "note": "допущение: сумерки не задерживают доклад"
+          }
+        },
+        "fog": {
+          "haze": {
+            "rangeMultiplier": {
+              "value": 0.8,
+              "tag": "assumption",
+              "note": "допущение: дымка: дальность боевого подразделения — 0,8"
+            }
+          },
+          "mist": {
+            "rangeMultiplier": {
+              "value": 0.7,
+              "tag": "assumption",
+              "note": "допущение: лёгкий туман: дальность боевого подразделения — 0,7"
+            }
+          },
+          "fog": {
+            "rangeMultiplier": {
+              "value": 0.3,
+              "tag": "assumption",
+              "note": "допущение: туман: дальность боевого подразделения — 0,3"
+            }
+          }
+        },
+        "wind": {
+          "moderate": {
+            "qualityMultiplier": {
+              "value": 1,
+              "tag": "assumption",
+              "note": "допущение: умеренный ветер не влияет на боевое подразделение"
+            }
+          },
+          "strong": {
+            "qualityMultiplier": {
+              "value": 0.9,
+              "tag": "assumption",
+              "note": "допущение: сильный ветер слабо мешает боевому подразделению — 0,9"
+            }
+          }
+        },
+        "ew": {
+          "light": {
+            "delayAddTurns": {
+              "value": 0,
+              "tag": "assumption",
+              "note": "допущение: слабая РЭБ не задерживает доклад боевого подразделения"
+            },
+            "qualityMultiplier": {
+              "value": 1,
+              "tag": "assumption",
+              "note": "допущение: слабая РЭБ не влияет на наблюдение боевого подразделения"
+            }
+          },
+          "strong": {
+            "delayAddTurns": {
+              "value": 1,
+              "tag": "assumption",
+              "note": "допущение: сильная РЭБ задерживает радиодоклад боевого подразделения на 1 ход"
+            },
+            "qualityMultiplier": {
+              "value": 1,
+              "tag": "assumption",
+              "note": "допущение: сильная РЭБ не влияет на само наблюдение боевого подразделения"
+            }
+          }
+        }
+      }
+    },
+    "higher_hq": {
+      "label": "донесения старшего штаба",
+      "baseReportDelayTurns": {
+        "value": 2,
+        "tag": "assumption",
+        "note": "допущение: донесение старшего штаба приходит с задержкой 2 хода"
+      },
+      "baseAccuracyHex": {
+        "value": 2,
+        "tag": "assumption",
+        "note": "допущение: ошибка положения донесения старшего штаба — 2 гекса"
+      },
+      "maxDetectionLevel": "identified",
+      "baseRangeM": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: донесения старшего штаба не имеют собственной дальности наблюдения; дальность задаётся источником донесения"
+      },
+      "rangeMultiplier": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: множитель дальности для донесений старшего штаба — 1,0"
+      },
+      "baseQuality": {
+        "value": 0.55,
+        "tag": "assumption",
+        "note": "допущение: базовое качество донесения старшего штаба — 0,55"
+      },
+      "relayedByRadio": true,
+      "modifiers": {
+        "night": {
+          "rangeMultiplier": {
+            "value": 1,
+            "tag": "assumption",
+            "note": "допущение: ночь не меняет дальность уже сформированного донесения штаба"
+          },
+          "qualityMultiplier": {
+            "value": 0.85,
+            "tag": "assumption",
+            "note": "допущение: ночью качество донесений штаба — 0,85"
+          },
+          "delayAddTurns": {
+            "value": 1,
+            "tag": "assumption",
+            "note": "допущение: ночью донесение штаба задерживается ещё на 1 ход"
+          }
+        },
+        "twilight": {
+          "rangeMultiplier": {
+            "value": 1,
+            "tag": "assumption",
+            "note": "допущение: сумерки не меняют дальность донесения штаба"
+          },
+          "qualityMultiplier": {
+            "value": 0.95,
+            "tag": "assumption",
+            "note": "допущение: в сумерках качество донесений штаба — 0,95"
+          },
+          "delayAddTurns": {
+            "value": 0,
+            "tag": "assumption",
+            "note": "допущение: сумерки не задерживают донесение штаба"
+          }
+        },
+        "fog": {
+          "haze": {
+            "rangeMultiplier": {
+              "value": 1,
+              "tag": "assumption",
+              "note": "допущение: дымка не меняет дальность донесения штаба"
+            },
+            "qualityMultiplier": {
+              "value": 0.95,
+              "tag": "assumption",
+              "note": "допущение: дымка: качество донесения штаба — 0,95"
+            }
+          },
+          "mist": {
+            "rangeMultiplier": {
+              "value": 1,
+              "tag": "assumption",
+              "note": "допущение: лёгкий туман не меняет дальность донесения штаба"
+            },
+            "qualityMultiplier": {
+              "value": 0.9,
+              "tag": "assumption",
+              "note": "допущение: лёгкий туман: качество донесения штаба — 0,9"
+            }
+          },
+          "fog": {
+            "rangeMultiplier": {
+              "value": 1,
+              "tag": "assumption",
+              "note": "допущение: туман не меняет дальность донесения штаба"
+            },
+            "qualityMultiplier": {
+              "value": 0.8,
+              "tag": "assumption",
+              "note": "допущение: туман: качество донесения штаба — 0,8"
+            }
+          }
+        },
+        "wind": {
+          "moderate": {
+            "qualityMultiplier": {
+              "value": 1,
+              "tag": "assumption",
+              "note": "допущение: умеренный ветер не влияет на донесения штаба"
+            }
+          },
+          "strong": {
+            "qualityMultiplier": {
+              "value": 0.95,
+              "tag": "assumption",
+              "note": "допущение: сильный ветер слабо влияет на донесения штаба — 0,95"
+            }
+          }
+        },
+        "ew": {
+          "light": {
+            "delayAddTurns": {
+              "value": 1,
+              "tag": "assumption",
+              "note": "допущение: слабая РЭБ задерживает донесение старшего штаба на 1 ход"
+            },
+            "qualityMultiplier": {
+              "value": 0.9,
+              "tag": "assumption",
+              "note": "допущение: слабая РЭБ снижает качество донесения штаба до 0,9"
+            }
+          },
+          "strong": {
+            "delayAddTurns": {
+              "value": 2,
+              "tag": "assumption",
+              "note": "допущение: сильная РЭБ задерживает донесение старшего штаба на 2 хода"
+            },
+            "qualityMultiplier": {
+              "value": 0.7,
+              "tag": "assumption",
+              "note": "допущение: сильная РЭБ снижает качество донесения штаба до 0,7"
+            },
+            "accuracyAddHex": {
+              "value": 1,
+              "tag": "assumption",
+              "note": "допущение: сильная РЭБ добавляет 1 гекс ошибки донесению штаба"
+            }
+          }
+        }
+      }
+    }
+  },
+  "falseContacts": {
+    "note": "Ошибочные и ложные контакты определяются детерминированно по seed партии, ходу, наблюдателю и гексу: повтор партии даёт тот же результат.",
+    "prng": {
+      "algorithm": "mulberry32",
+      "key": "seed + turn + observerId + hex",
+      "hash": "fnv1a32",
+      "note": "Ключ собирается как строка seed|turn|observerId|col|row и сворачивается 32-битным хешем FNV-1a; результат — начальное состояние mulberry32, как в генераторе партии."
+    },
+    "baseFalsePositiveProbability": {
+      "op": {
+        "value": 0.04,
+        "tag": "assumption",
+        "note": "допущение: базовая вероятность ложного контакта поста наблюдения — 0,04"
+      },
+      "recon_patrol": {
+        "value": 0.05,
+        "tag": "assumption",
+        "note": "допущение: базовая вероятность ложного контакта разведдозора — 0,05"
+      },
+      "uav": {
+        "value": 0.03,
+        "tag": "assumption",
+        "note": "допущение: базовая вероятность ложного контакта БПЛА — 0,03"
+      },
+      "combat_unit": {
+        "value": 0.08,
+        "tag": "assumption",
+        "note": "допущение: базовая вероятность ложного контакта боевого подразделения — 0,08"
+      },
+      "higher_hq": {
+        "value": 0.06,
+        "tag": "assumption",
+        "note": "допущение: базовая вероятность ложного контакта в донесении старшего штаба — 0,06"
+      }
+    },
+    "conditionMultipliers": {
+      "night": {
+        "value": 2,
+        "tag": "assumption",
+        "note": "допущение: ночью вероятность ложного контакта умножается на 2"
+      },
+      "twilight": {
+        "value": 1.4,
+        "tag": "assumption",
+        "note": "допущение: в сумерках вероятность ложного контакта умножается на 1,4"
+      },
+      "fog": {
+        "haze": {
+          "value": 1.2,
+          "tag": "assumption",
+          "note": "допущение: дымка: множитель ложных контактов 1,2"
+        },
+        "mist": {
+          "value": 1.4,
+          "tag": "assumption",
+          "note": "допущение: лёгкий туман: множитель ложных контактов 1,4"
+        },
+        "fog": {
+          "value": 2,
+          "tag": "assumption",
+          "note": "допущение: туман: множитель ложных контактов 2"
+        }
+      },
+      "wind": {
+        "moderate": {
+          "value": 1.1,
+          "tag": "assumption",
+          "note": "допущение: умеренный ветер: множитель ложных контактов 1,1"
+        },
+        "strong": {
+          "value": 1.3,
+          "tag": "assumption",
+          "note": "допущение: сильный ветер: множитель ложных контактов 1,3"
+        }
+      },
+      "ew": {
+        "light": {
+          "op": {
+            "value": 1,
+            "tag": "assumption",
+            "note": "допущение: слабая РЭБ не добавляет ложных контактов посту"
+          },
+          "recon_patrol": {
+            "value": 1.1,
+            "tag": "assumption",
+            "note": "допущение: слабая РЭБ: множитель ложных контактов дозора 1,1"
+          },
+          "uav": {
+            "value": 1.5,
+            "tag": "assumption",
+            "note": "допущение: слабая РЭБ: множитель ложных контактов БПЛА 1,5"
+          },
+          "combat_unit": {
+            "value": 1,
+            "tag": "assumption",
+            "note": "допущение: слабая РЭБ не добавляет ложных контактов боевому подразделению"
+          },
+          "higher_hq": {
+            "value": 1.2,
+            "tag": "assumption",
+            "note": "допущение: слабая РЭБ: множитель ложных контактов донесений штаба 1,2"
+          }
+        },
+        "strong": {
+          "op": {
+            "value": 1.1,
+            "tag": "assumption",
+            "note": "допущение: сильная РЭБ: множитель ложных контактов поста 1,1"
+          },
+          "recon_patrol": {
+            "value": 1.3,
+            "tag": "assumption",
+            "note": "допущение: сильная РЭБ: множитель ложных контактов дозора 1,3"
+          },
+          "uav": {
+            "value": 2.5,
+            "tag": "assumption",
+            "note": "допущение: сильная РЭБ: множитель ложных контактов БПЛА 2,5"
+          },
+          "combat_unit": {
+            "value": 1.1,
+            "tag": "assumption",
+            "note": "допущение: сильная РЭБ: множитель ложных контактов боевого подразделения 1,1"
+          },
+          "higher_hq": {
+            "value": 1.6,
+            "tag": "assumption",
+            "note": "допущение: сильная РЭБ: множитель ложных контактов донесений штаба 1,6"
+          }
+        }
+      }
+    },
+    "maxFalsePositiveProbability": {
+      "value": 0.35,
+      "tag": "assumption",
+      "note": "допущение: итоговая вероятность ложного контакта не выше 0,35"
+    },
+    "misidentificationProbability": {
+      "op": {
+        "value": 0.15,
+        "tag": "assumption",
+        "note": "допущение: вероятность ошибки типа у поста наблюдения — 0,15"
+      },
+      "recon_patrol": {
+        "value": 0.1,
+        "tag": "assumption",
+        "note": "допущение: вероятность ошибки типа у разведдозора — 0,1"
+      },
+      "uav": {
+        "value": 0.08,
+        "tag": "assumption",
+        "note": "допущение: вероятность ошибки типа у БПЛА — 0,08"
+      },
+      "combat_unit": {
+        "value": 0.25,
+        "tag": "assumption",
+        "note": "допущение: вероятность ошибки типа у боевого подразделения — 0,25"
+      },
+      "higher_hq": {
+        "value": 0.2,
+        "tag": "assumption",
+        "note": "допущение: вероятность ошибки типа в донесении старшего штаба — 0,2"
+      }
+    },
+    "misidentificationGroups": [
+      {
+        "id": "armor_family",
+        "types": [
+          "armour",
+          "mech",
+          "apc"
+        ],
+        "note": "допущение: танк, БМП/БМД и БТР могут быть спутаны между собой"
+      },
+      {
+        "id": "fire_support_family",
+        "types": [
+          "truck",
+          "mlrs",
+          "artillery"
+        ],
+        "note": "допущение: грузовик, РСЗО и артиллерия могут быть спутаны между собой"
+      },
+      {
+        "id": "infantry_family",
+        "types": [
+          "infantry",
+          "recon",
+          "airassault"
+        ],
+        "note": "допущение: пехота, разведка и десантно-штурмовые подразделения могут быть спутаны между собой"
+      }
+    ],
+    "ghostContact": {
+      "lifetimeTurns": {
+        "value": 3,
+        "tag": "assumption",
+        "note": "допущение: ложный контакт держится на карте 3 хода, если не опровергнут"
+      },
+      "maxLevel": "identified",
+      "disappearsOnReobservation": true,
+      "note": "Ложный контакт не поднимается выше «опознан» и исчезает при повторном наблюдении того же гекса другим средством или по истечении срока."
+    }
+  },
+  "scope": {
+    "includedSensors": [
+      "op",
+      "recon_patrol",
+      "uav",
+      "combat_unit",
+      "higher_hq"
+    ],
+    "note": "Этап 1 охватывает только перечисленные средства наблюдения обеих сторон."
+  }
+}
