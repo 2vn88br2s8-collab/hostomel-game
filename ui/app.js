@@ -11,6 +11,8 @@ import { hexDistM } from "../engine/hex.js";
 // Интерфейс не содержит игровых правил: приказы, достижимость, выполнение хода, столкновения и победа — в движке.
 
 import { createGame } from "../engine/index.js";
+import { createIstarLayer } from "./istar_layer.js";
+import { createIstarMatrix, addZone, addTask } from "../engine/istar_tasks.js";
 import { createMap, drawEngineeringOverlay, COLS, ROWS } from "./map.js";
 import { createGeo25dView } from "./geo25d_view.js";
 import { hexAzimuth, hexDistTiles, squareToHex } from "../engine/hex.js";
@@ -143,7 +145,11 @@ async function loadData() {
   ]);
   let economy = null;
   try { economy = await loadJson("data/economy.json"); } catch (_) { economy = null; }
-  return { map, terrain, rules, cells, unitTypes, scenario, weather, weapons, jfsRules, economy };
+  let istar = null;
+  try { istar = await loadJson("data/istar.json"); } catch (_) { istar = null; }
+  let istarTemplate = null;
+  try { istarTemplate = await loadJson("data/planning/istar_tasks_template.json"); } catch (_) { istarTemplate = null; }
+  return { map, terrain, rules, cells, unitTypes, scenario, weather, weapons, jfsRules, economy, istar, istarTemplate };
 }
 
 const VICTORY_MODE_LABELS = {
@@ -538,6 +544,15 @@ function drawOverlay(ctx) {
   }
   // этап 3: неподтверждённая цель огня
   if (plan && own && ui.orders.pendingFire && ui.orders.pendingFire.unitId === sel.id) drawFireLine(ctx, sel, ui.orders.pendingFire.target, v, true);
+
+  // Этап 1 ISTAR: доставленные контакты своей стороны (форма значка = уровень), круги ошибки, зоны NAI/TAI.
+  if (ui.istarLayer && ui.istarVisible !== false) {
+    const dc = Array.isArray(s.deliveredContacts) ? s.deliveredContacts : [];
+    const side = s.side || ui.viewSide;
+    ui.istarLayer.setContacts(dc);
+    ui.istarLayer.setZones(istarZonesForSide(side, s));
+    ui.istarLayer.render(ctx, { map: ui.map });
+  }
 
   // курсор
   if (ui.hover) {
@@ -1763,6 +1778,12 @@ function handleClick(cell, button, shift) {
   const s = V();
   if (ui.animating) return;
   const [x, y] = cell;
+  // Тап по значку доставленного контакта ISTAR открывает карточку контакта.
+  if (ui.istarLayer && ui.istarVisible !== false && button !== 2 && !ui.jfsEffectId) {
+    const own = s.units.find((u) => u.x === x && u.y === y && u.side === s.side && !u.contact);
+    const hit = !own && (s.deliveredContacts || []).find((c) => Array.isArray(c.hex) && c.hex[0] === x && c.hex[1] === y);
+    if (hit) { ui.istarLayer.openContactCard(hit); return; }
+  }
   if (s.phase !== "plan") { showCellInfo(x, y); return; }
   // Режим выбора цели ОВгП (JFS)
   if (ui.jfsEffectId) {
@@ -2202,10 +2223,35 @@ function bindInput() {
   $("importFile").onchange = (e) => { if (e.target.files[0]) importFile(e.target.files[0]); e.target.value = ""; };
 }
 
+// ---------------- Этап 1 ISTAR (слой карты, карточка контакта, матрица задач) ----------------
+ui.istarVisible = true;
+const istarMatrixCache = {};
+function istarMatrixForSide(side) {
+  if (istarMatrixCache[side]) return istarMatrixCache[side];
+  const tpl = ui.data && ui.data.istarTemplate;
+  let m = createIstarMatrix({ side });
+  const zones = (tpl && Array.isArray(tpl.zones)) ? tpl.zones.slice(0, 3) : [];
+  for (const z of zones) { try { const r = addZone(m, z); if (r && r.matrix) m = r.matrix; else if (r && r.zones) m = r; } catch (_) {} }
+  const tasks = (tpl && Array.isArray(tpl.tasks)) ? tpl.tasks.slice(0, 3) : [];
+  for (const t of tasks) { try { const r = addTask(m, t); if (r && r.matrix) m = r.matrix; else if (r && r.tasks) m = r; } catch (_) {} }
+  istarMatrixCache[side] = m;
+  if (ui.game && typeof ui.game.setIstarMatrix === "function") ui.game.setIstarMatrix(side, m);
+  return m;
+}
+function istarZonesForSide(side, view) {
+  if (view && view.istarMatrix && Array.isArray(view.istarMatrix.zones) && view.istarMatrix.zones.length) return view.istarMatrix.zones;
+  const m = istarMatrixCache[side];
+  return m && Array.isArray(m.zones) ? m.zones : [];
+}
+function initIstarUi(canvas) {
+  ui.istarLayer = createIstarLayer({ canvas, view: { map: ui.map }, container: document.body, bindPointer: false });
+}
+
 // ---------------- старт ----------------
 async function main() {
   const canvas = $("map");
   ui.map = createMap(canvas, { drawOverlay, onStatus: updateStatus });
+  try { initIstarUi(canvas); } catch (e) { console.warn("ISTAR layer", e); }
   ui.map.resize();
   try {
     ui.data = await loadData();
@@ -2469,6 +2515,18 @@ async function main() {
           setViewMode(ui.viewMode === "25d" ? "2d" : "25d");
         } else if (layer === "weather" && $("weather")) {
           $("weather").classList.toggle("mobile-open");
+        } else if (layer === "istar") {
+          ui.istarVisible = ui.istarVisible === false;
+          btn.classList.toggle("active", ui.istarVisible);
+          btn.setAttribute("aria-pressed", String(ui.istarVisible));
+          if (ui.istarLayer) ui.istarLayer.setVisible(ui.istarVisible);
+        } else if (layer === "istarMatrix") {
+          if (ui.istarLayer && ui.game) {
+            const v = V();
+            const side = v.side || ui.viewSide || "zsu";
+            ui.istarLayer.setMatrix(istarMatrixForSide(side));
+            ui.istarLayer.openTaskMatrix();
+          }
         }
         refresh();
       });

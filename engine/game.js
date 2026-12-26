@@ -3,6 +3,10 @@
 // Без DOM и canvas; работает в браузере и в Node.
 
 import { normalizeData } from "./data.js";
+import {
+  initIstarState, recordObservation, advanceIstarTurn, getDeliveredContacts, canRequestFireSupportOnContact,
+} from "./istar.js";
+import { evaluateIstarTasks } from "./istar_tasks.js";
 import { calculateUnitPrice, DEFAULT_ECONOMY } from "./economy.js";
 import { VICTORY_MODES, normalizeVictoryMode, isSymmetricVictoryMode, unitPersonnel, unitVehicles, computeForceValue } from "./victory.js";
 import { createMovement } from "./movement.js";
@@ -193,6 +197,8 @@ export function createGame(data, opts = {}) {
     turns: [],
     seq: 0,
     contacts: { rf: {}, zsu: {} },
+    istar: null,                 // Этап 1 ISTAR: донесения, уровни контактов, очередь (см. engine/istar.js)
+    istarMatrices: { rf: null, zsu: null },
     runwayControl: null,
     fortifications: {},
     minefields: {},
@@ -455,6 +461,8 @@ export function createGame(data, opts = {}) {
   // ---------- запуск ----------
   function startMatch(mode = "hotseat") {
     rng = createRng(seed);
+    S.istar = initIstarState((data && data.istar) || null, seed);
+    S.istarMatrices = { rf: null, zsu: null };
     S.victory = {
       mode: victoryMode, score: { zsu: 0, rf: 0 }, zoneControl: {}, zoneHoldTurns: { zsu: {}, rf: {} }, lastScoredTurn: 0, history: [],
     };
@@ -541,6 +549,7 @@ export function createGame(data, opts = {}) {
       u.observe = null;
     }
     updateContacts(1, [], { initial: true });
+    feedIstar(1, { initial: true });
     return getState();
   }
 
@@ -2238,6 +2247,7 @@ export function createGame(data, opts = {}) {
     }
     // Шаг 2: обнаружение по позициям после движения
     updateContacts(turn, events, { snapshots: mvres.snapshots });
+    feedIstar(turn);
     markMovementVisibility(turn, events, mvres.snapshots);
     // Шаг 3 и 4: одновременный огонь, потери, подавление, мораль
     resolveCombatAndMorale(turn, events);
@@ -2408,6 +2418,44 @@ export function createGame(data, opts = {}) {
       c.movedThisTurn = snap.moved[u.id] || null;
     }
     return c;
+  }
+
+  // ---------- Этап 1 ISTAR ----------
+  function istarObserverKind(u) {
+    const t = String((u && (u.type || u.symbol)) || "").toLowerCase();
+    if (t.includes("uav") || t.includes("drone") || t.includes("bpla")) return "uav";
+    if (t.includes("recon")) return "recon_patrol";
+    return "combat_unit";
+  }
+
+  // Передаёт реальные обнаружения хода в ISTAR и продвигает очередь донесений.
+  function feedIstar(turn, opt = {}) {
+    if (!S.istar) S.istar = initIstarState((data && data.istar) || null, seed);
+    const weather = weatherForTurn(turn);
+    for (const side of SIDES) {
+      const contacts = S.contacts[side] || {};
+      for (const c of Object.values(contacts)) {
+        if (!c || c.lastSeenTurn !== turn) continue;
+        const t = unitById(c.targetId);
+        if (!t) continue;
+        const by = (c.by && c.by.length) ? c.by : [side + "-observer"];
+        for (const oid of by) {
+          const o = unitById(oid);
+          recordObservation(S.istar, {
+            side, targetId: t.id, targetType: t.type || null, hex: [c.x, c.y],
+            observerId: oid, observerKind: istarObserverKind(o), turn,
+            weather, c2Status: "good", ewActive: false,
+          });
+        }
+      }
+    }
+    S.istar = advanceIstarTurn(S.istar, { turn: opt.initial ? turn : turn + 1, c2ByUnit: {}, ewBySide: {} });
+    for (const side of SIDES) {
+      const m = S.istarMatrices && S.istarMatrices[side];
+      if (m) {
+        try { evaluateIstarTasks(m, getDeliveredContacts(S.istar, side), S.istar.turn); } catch (_) { /* матрица необязательна */ }
+      }
+    }
   }
 
   function updateContacts(turn, events, opt = {}) {
@@ -2595,6 +2643,7 @@ export function createGame(data, opts = {}) {
       seed, rngState: rng.getState(), ground: nd.ground,
       lastSteps: S.lastSteps || [], lastHalted: S.lastHalted || [],
       contacts: S.contacts,
+      istar: clone(S.istar),
       runwayControl: S.runwayControl || null,
       victory: clone(S.victory),
       victoryScore: getVictoryScore(),
@@ -2675,6 +2724,9 @@ export function createGame(data, opts = {}) {
       fireSupport: getFireSupportView(S, side),
       engineering: getEngineeringView(S, side, fogEnabled),
       victoryScore: getVictoryScore(),
+      // Этап 1 ISTAR: только доставленные контакты своей стороны.
+      deliveredContacts: S.istar ? getDeliveredContacts(S.istar, side) : [],
+      istarMatrix: S.istarMatrices && S.istarMatrices[side] ? clone(S.istarMatrices[side]) : null,
     };
   }
 
@@ -2820,6 +2872,7 @@ export function createGame(data, opts = {}) {
     S.seq = 0;
     S.contacts = { rf: {}, zsu: {} };
     updateContacts(S.turn, [], { initial: true });
+    feedIstar(S.turn, { initial: true });
 
     migratedBase = {
       startTurn: S.turn,
@@ -2853,6 +2906,7 @@ export function createGame(data, opts = {}) {
       S.turn = migratedBase.startTurn;
       S.contacts = { rf: {}, zsu: {} };
       updateContacts(S.turn, [], { initial: true });
+    feedIstar(S.turn, { initial: true });
     }
 
     for (const t of saveObj.turns || []) {
@@ -2929,6 +2983,8 @@ export function createGame(data, opts = {}) {
     reachable, previewPath, pathVia, explainMove,
     endPlanning, continueHandover, resolveTurn, checkVictory, getState, viewFor, save, load,
     getVictoryScore,
+    canRequestFireSupportOnContact: (side, contactId) => (S.istar ? canRequestFireSupportOnContact(S.istar, side, contactId) : false),
+    setIstarMatrix: (side, matrix) => { if (SIDES.includes(side)) { S.istarMatrices[side] = matrix ? clone(matrix) : null; } return true; },
     explainDetection, previewFire: previewFireMethod,
     splitUnit, mergeUnits, dropUnitCargo, exportCarryOver,
     visibleCellsFor, visibleCellsMaskFor,

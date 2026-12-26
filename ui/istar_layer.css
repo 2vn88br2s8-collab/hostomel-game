@@ -594,3 +594,6 @@
     transition: none;
   }
 }
+
+/* Этап 1 ISTAR: пункты слоя в рейке «Слои» — удобная зона касания на телефоне */
+#tacLayersRail .tac-layer-item[data-layer^="istar"] { min-height: 44px; }

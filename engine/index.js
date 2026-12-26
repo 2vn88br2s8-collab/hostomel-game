@@ -68,3 +68,13 @@ export {
 export {
   VICTORY_MODES, normalizeVictoryMode, isSymmetricVictoryMode, validateSymmetricBudget, computeForceValue,
 } from "./victory.js";
+
+export {
+  initIstarState, recordObservation, advanceIstarTurn, getDeliveredContacts,
+  canRequestFireSupportOnContact, getObserverLocalContacts, getQueuedReportCount, DEFAULT_ISTAR_CONFIG,
+} from "./istar.js";
+export {
+  ISTAR_SCHEMA, MAX_ISTAR_ZONES, MAX_ISTAR_TASKS, ZONE_TYPES, TASK_STATUSES,
+  createIstarMatrix, addZone, addTask, removeZone, removeTask, completeTask,
+  evaluateIstarTasks, validateIstarMatrix, isPointInZone,
+} from "./istar_tasks.js";
