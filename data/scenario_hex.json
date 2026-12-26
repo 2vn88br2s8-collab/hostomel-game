@@ -26377,8 +26377,16 @@
       "holdTurnsRequired": 3,
       "maxSuppression": 80,
       "minPersonnel": 3,
-      "combatCapableStates": ["steady", "shaken"],
-      "combatVehicleIds": ["bmd", "bmp", "btr", "brm"],
+      "combatCapableStates": [
+        "steady",
+        "shaken"
+      ],
+      "combatVehicleIds": [
+        "bmd",
+        "bmp",
+        "btr",
+        "brm"
+      ],
       "rfZone": "runway",
       "zsuZone": "runwayAndAdjacent",
       "adjacency": 6,
@@ -26573,5 +26581,9 @@
         ]
       }
     ]
-  }
+  },
+  "title": "Гостомель, 24.02.2022",
+  "shortTitle": "Гостомель",
+  "objectiveLabel": "контроль ВПП",
+  "objectiveZoneName": "зона ВПП"
 }

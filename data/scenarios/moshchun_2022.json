@@ -34,7 +34,7 @@
     "y": 24,
     "zoom": 14
   },
-  "objectiveLabel": "Село Мощун (плацдарм р. Ирпень)",
+  "objectiveLabel": "контроль Мощуна",
   "objectiveCells": [
     [
       166,
@@ -660,5 +660,8 @@
     },
     "otherwise": "При удержании Мощуна побеждает оборона (ЗСУ)."
   },
-  "events": []
+  "events": [],
+  "title": "Битва за Мощун (11–14.03.2022)",
+  "shortTitle": "Мощун",
+  "objectiveZoneName": "зона Мощуна"
 }

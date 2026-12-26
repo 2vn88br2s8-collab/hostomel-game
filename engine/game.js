@@ -3,6 +3,7 @@
 // Без DOM и canvas; работает в браузере и в Node.
 
 import { normalizeData } from "./data.js";
+import { planAiTurn } from "./ai.js";
 import {
   initIstarState, recordObservation, advanceIstarTurn, getDeliveredContacts, canRequestFireSupportOnContact,
 } from "./istar.js";
@@ -116,7 +117,7 @@ export function isUnitCombatCapable(u, cfg = {}) {
   const state = u.moraleState || "steady";
   if (!RUNWAY_CAPABLE_STATES.includes(state)) return false;
   const maxSup = cfg && typeof cfg.maxSuppression === "number" ? cfg.maxSuppression : DEFAULT_RUNWAY_CONTROL_RULES.maxSuppression;
-  const sup = typeof u.suppression === "number" ? u.suppression : 0;
+  const sup = (typeof u.suppression === "number" && Number.isFinite(u.suppression)) ? u.suppression : 0;
   if (!(sup < maxSup)) return false;
   const minP = cfg && typeof cfg.minPersonnel === "number" ? cfg.minPersonnel : DEFAULT_RUNWAY_CONTROL_RULES.minPersonnel;
   return livePersonnelOf(u) >= minP || hasAliveCombatVehicle(u);
@@ -146,6 +147,7 @@ function freshRunwayControl(rule) {
   return {
     holder: "contested", streak: 0, rfHoldTurns: 0, zsuHoldTurns: 0,
     rfCapable: 0, zsuCapable: 0, holdTurnsRequired: rule.holdTurnsRequired, lastEvaluatedTurn: null,
+    holdActivated: false, activatedTurn: null, activatedReason: null, defenderStartedOnObjective: false,
   };
 }
 
@@ -176,6 +178,7 @@ export function createGame(data, opts = {}) {
   const fogEnabled = opts.fogOfWar !== false;
   const W = nd.map.width, H = nd.map.height;
 
+  const aiEnabled = opts.ai !== false;
   const seed = opts.seed === undefined ? 1 : opts.seed >>> 0;
   let rng = createRng(seed);
 
@@ -385,7 +388,7 @@ export function createGame(data, opts = {}) {
     const z = VS.score.zsu, r = VS.score.rf;
     const sideName = (s) => (s === "zsu" ? "ЗСУ" : "РФ");
     const modeName = VICTORY_MODES[victoryMode].nameRu;
-    const mk = (winner, code, reason) => ({ winner, code, reason, victoryMode, details: buildBreakdown(winner, code) });
+    const mk = (winner, code, reason) => ({ winner, code, reason, victoryMode, seed, details: Object.assign(buildBreakdown(winner, code), { seed }) });
     if (z >= limit || r >= limit) {
       if (z > r) return mk("zsu", victoryMode + "Limit", modeName + ": ЗСУ набрали " + z + " ОП (лимит " + limit + "), РФ — " + r + ".");
       if (r > z) return mk("rf", victoryMode + "Limit", modeName + ": РФ набрали " + r + " ОП (лимит " + limit + "), ЗСУ — " + z + ".");
@@ -400,6 +403,23 @@ export function createGame(data, opts = {}) {
     return mk("draw", victoryMode + "Draw", modeName + ": " + tail + "Равный счёт " + z + " : " + r + ". Ничья.");
   }
 
+  function scenarioTitle() {
+    const sc = data && data.scenario;
+    return (sc && (sc.title || sc.name || sc.shortTitle)) || "Сценарий";
+  }
+  function scenarioShortTitle() {
+    const sc = data && data.scenario;
+    return (sc && (sc.shortTitle || sc.title || sc.name)) || "Сценарий";
+  }
+  function objectiveLabel() {
+    const sc = data && data.scenario;
+    return (sc && (sc.objectiveLabel || (sc.victory && sc.victory.objectiveLabel))) || "контроль цели";
+  }
+  function objectiveZoneName() {
+    const sc = data && data.scenario;
+    return (sc && (sc.objectiveZoneName || (sc.victory && sc.victory.objectiveZoneName))) || "зона цели";
+  }
+
   function getVictoryScore() {
     if (!initialForce) snapshotInitialForce();
     const zones = captureZones.map((z) => ({ id: z.id, name: z.name, pointsPerTurn: z.pointsPerTurn, hexes: z.hexes.map((h) => h.slice()), controller: S.victory.zoneControl[z.id] || null }));
@@ -408,6 +428,11 @@ export function createGame(data, opts = {}) {
       modeNameRu: VICTORY_MODES[victoryMode].nameRu,
       asymmetric: !symmetricMode,
       badge: symmetricMode ? null : "несимметричный",
+      scenarioTitle: scenarioTitle(),
+      scenarioShortTitle: scenarioShortTitle(),
+      objectiveLabel: objectiveLabel(),
+      objectiveZoneName: objectiveZoneName(),
+      seed,
       score: { zsu: S.victory.score.zsu, rf: S.victory.score.rf },
       pointLimit: symmetricMode ? symmetricPointLimit() : null,
       zones,
@@ -510,6 +535,13 @@ export function createGame(data, opts = {}) {
     S.handoverNext = null;
     S.contacts = { rf: {}, zsu: {} };
     S.runwayControl = freshRunwayControl(runwayControlRule());
+    {
+      const rwSet0 = new Set(runwayCells().map(([x, y]) => M.key(x, y)));
+      const rule0 = runwayControlRule();
+      const zsu0 = S.units.filter((u) => u.side === "zsu" && u.alive && isOnOrAdjacentToRunway(u, rwSet0) && isUnitCombatCapable(u, rule0)).length;
+      const rf0 = S.units.filter((u) => u.side === "rf" && u.alive && isOnRunway(u, rwSet0) && isUnitCombatCapable(u, rule0)).length;
+      S.runwayControl.defenderStartedOnObjective = (zsu0 >= rule0.minUnits && rf0 === 0);
+    }
     S.fortifications = {};
     S.minefields = {};
     S.buildingDamage = {};
@@ -946,6 +978,10 @@ export function createGame(data, opts = {}) {
       S.handoverNext = S.humanSides[1];
       S.planningSide = null;
       return { ok: true, phase: S.phase };
+    }
+    if (aiEnabled && (S.mode === "rf" || S.mode === "zsu")) {
+      const aiSide = otherSide(S.mode);
+      planAiTurn(game, aiSide, { mapW: W, mapH: H });
     }
     const events = resolveTurn();
     return { ok: true, phase: S.phase, events };
@@ -1815,6 +1851,14 @@ export function createGame(data, opts = {}) {
     return false;
   }
 
+  function hasCombatOccurred() {
+    for (let i = S.log.length - 1; i >= 0; i--) {
+      const t = S.log[i] && S.log[i].type;
+      if (t === "fire" || t === "hit" || t === "jfsImpact" || t === "mineTriggered" || t === "destroyed") return true;
+    }
+    return false;
+  }
+
   /** Обновить S.runwayControl по итогам разрешённого хода (один раз за ход). */
   function updateRunwayControl(turn) {
     const rule = runwayControlRule();
@@ -1828,11 +1872,31 @@ export function createGame(data, opts = {}) {
     const holder = evaluateRunwayControl(rfCapable, zsuCapable, rule);
     rc.rfCapable = rfCapable;
     rc.zsuCapable = zsuCapable;
+    // Счётчик удержания стартует только после первого боевого контакта или захода атакующего в зону цели.
+    if (!rc.holdActivated) {
+      const attackerEntered = sideUnits("rf").some((u) => isOnRunway(u, rwSet));
+      if (attackerEntered) {
+        rc.holdActivated = true;
+        rc.activatedTurn = turn;
+        rc.activatedReason = "attackerEntry";
+      } else if (!rc.defenderStartedOnObjective && hasCombatOccurred()) {
+        rc.holdActivated = true;
+        rc.activatedTurn = turn;
+        rc.activatedReason = "combat";
+      }
+    }
+    if (!rc.holdActivated) {
+      rc.holder = holder;
+      rc.streak = 0;
+      rc.lastEvaluatedTurn = turn;
+      return rc;
+    }
     if (holder === "contested") {
       rc.holder = "contested";
       rc.streak = 0;
     } else {
-      rc.streak = rc.holder === holder ? rc.streak + 1 : 1;
+      const blockedByAttackerInZone = (holder === "zsu" && rc.defenderStartedOnObjective && rfCapable > 0);
+      rc.streak = blockedByAttackerInZone ? 0 : (rc.holder === holder ? rc.streak + 1 : 1);
       rc.holder = holder;
       if (holder === "rf") rc.rfHoldTurns++;
       else rc.zsuHoldTurns++;
@@ -1845,6 +1909,9 @@ export function createGame(data, opts = {}) {
     return {
       holder: rc.holder, streak: rc.streak, rfHoldTurns: rc.rfHoldTurns, zsuHoldTurns: rc.zsuHoldTurns,
       rfCapable: rc.rfCapable, zsuCapable: rc.zsuCapable, holdTurnsRequired: rc.holdTurnsRequired,
+      holdActivated: !!rc.holdActivated, activatedTurn: rc.activatedTurn || null, activatedReason: rc.activatedReason || null,
+      objectiveLabel: objectiveLabel(), objectiveZoneName: objectiveZoneName(), scenarioTitle: scenarioTitle(),
+      seed,
       runwayControl: clone(rc),
     };
   }
@@ -1855,39 +1922,40 @@ export function createGame(data, opts = {}) {
       return checkSymmetricVictory();
     }
     const atk = sideUnits("rf");
+    const zone = objectiveZoneName();
     // Счётчики контроля обновляются только по итогам разрешённого хода (resolveTurn ставит фазу execute).
     const rc = S.phase === "execute" ? updateRunwayControl(S.turn)
       : (S.runwayControl || freshRunwayControl(runwayControlRule()));
     if (atk.length === 0) {
-      return { winner: "zsu", code: "landingForceDestroyed", reason: "Атакующая группировка выбыла из боя.", details: runwayDetails(rc) };
+      return { winner: "zsu", code: "landingForceDestroyed", seed, reason: "Атакующая группировка выбыла из боя.", details: runwayDetails(rc) };
     }
     if (sideUnits("zsu").length === 0 && initialUnits.some((u) => u.side === "zsu")) {
-      return { winner: "rf", code: "defenseDestroyed", reason: "Силы обороны выбыли из боя.", details: runwayDetails(rc) };
+      return { winner: "rf", code: "defenseDestroyed", seed, reason: "Силы обороны выбыли из боя.", details: runwayDetails(rc) };
     }
-    if (rc.holder === "zsu" && rc.streak >= rc.holdTurnsRequired) {
+    if (rc.holdActivated && rc.holder === "zsu" && rc.streak >= rc.holdTurnsRequired && (!rc.defenderStartedOnObjective || rc.rfCapable === 0)) {
       return {
-        winner: "zsu", code: "runwayHeldByDefense",
-        reason: "Оборона удерживает зону ВПП " + rc.streak + " хода подряд (нужно " + rc.holdTurnsRequired + "): боеспособных отрядов ЗСУ в зоне — " + rc.zsuCapable + ", РФ на ВПП — " + rc.rfCapable + ".",
+        winner: "zsu", code: "runwayHeldByDefense", seed,
+        reason: "Оборона удерживает цель (" + zone + ") " + rc.streak + " хода подряд (нужно " + rc.holdTurnsRequired + "): боеспособных отрядов ЗСУ в зоне — " + rc.zsuCapable + ", РФ в зоне — " + rc.rfCapable + ".",
         details: runwayDetails(rc),
       };
     }
     if (S.turn < maxTurns) return null;
     const n = S.turn;
-    const counts = "боеспособных отрядов РФ на ВПП — " + rc.rfCapable + ", ЗСУ в зоне ВПП — " + rc.zsuCapable;
+    const counts = "боеспособных отрядов РФ в зоне («" + zone + "») — " + rc.rfCapable + ", ЗСУ — " + rc.zsuCapable;
     if (rc.holder === "rf") {
-      return { winner: "rf", code: "runwayControlledByAttacker", reason: "К концу " + n + "-го хода полосу контролирует РФ (" + counts + ").", details: runwayDetails(rc) };
+      return { winner: "rf", code: "runwayControlledByAttacker", seed, reason: "К концу " + n + "-го хода цель («" + zone + "») контролирует РФ (" + counts + ").", details: runwayDetails(rc) };
     }
     if (rc.holder === "zsu") {
-      return { winner: "zsu", code: "runwayControlledByDefense", reason: "К концу " + n + "-го хода полосу контролирует оборона (" + counts + ").", details: runwayDetails(rc) };
+      return { winner: "zsu", code: "runwayControlledByDefense", seed, reason: "К концу " + n + "-го хода цель («" + zone + "») контролирует оборона (" + counts + ").", details: runwayDetails(rc) };
     }
-    const tie = "К концу " + n + "-го хода зона ВПП спорная (" + counts + "); ходов контроля: РФ — " + rc.rfHoldTurns + ", ЗСУ — " + rc.zsuHoldTurns;
+    const tie = "К концу " + n + "-го хода цель («" + zone + "») спорная (" + counts + "); ходов контроля: РФ — " + rc.rfHoldTurns + ", ЗСУ — " + rc.zsuHoldTurns;
     if (rc.rfHoldTurns > rc.zsuHoldTurns) {
-      return { winner: "rf", code: "contestedRunwayByHoldTurns", reason: tie + ". Побеждает РФ.", details: runwayDetails(rc) };
+      return { winner: "rf", code: "contestedRunwayByHoldTurns", seed, reason: tie + ". Побеждает РФ.", details: runwayDetails(rc) };
     }
     if (rc.zsuHoldTurns > rc.rfHoldTurns) {
-      return { winner: "zsu", code: "contestedRunwayByHoldTurns", reason: tie + ". Побеждает оборона.", details: runwayDetails(rc) };
+      return { winner: "zsu", code: "contestedRunwayByHoldTurns", seed, reason: tie + ". Побеждает оборона.", details: runwayDetails(rc) };
     }
-    return { winner: "draw", code: "contestedRunwayDraw", reason: tie + ". Ничья.", details: runwayDetails(rc) };
+    return { winner: "draw", code: "contestedRunwayDraw", seed, reason: tie + ". Ничья.", details: runwayDetails(rc) };
   }
 
   function resolveLogisticsAndCondition(turn, events, mvres, ordersSnapshot) {
@@ -2720,7 +2788,9 @@ export function createGame(data, opts = {}) {
     }
     return {
       schema: "hostomel-view-v1",
-      side, turn, maxTurns, phase: S.phase, mode: S.mode,
+      side, turn, maxTurns, phase: S.phase, mode: S.mode, seed,
+      scenarioTitle: scenarioTitle(), scenarioShortTitle: scenarioShortTitle(),
+      objectiveLabel: objectiveLabel(), objectiveZoneName: objectiveZoneName(),
       planningSide: S.planningSide, handoverNext: S.handoverNext,
       units, contacts: markers,
       visibleCells: fogEnabled ? visibleCellsFor(side) : null,
@@ -3002,7 +3072,7 @@ export function createGame(data, opts = {}) {
     visibleCellsFor, visibleCellsMaskFor,
     getVisibilityParams() { return clone(VP); },
     getDataInfo() {
-      return { turns: maxTurns, ground: nd.ground, turnMinutes: nd.turnMinutes, metersPerTile: nd.metersPerTile, movement: clone(nd.movement), warnings: nd.warnings.slice(), versions: clone(nd.versions), hasCells: !!nd.cells, hasWeapons: !!nd.weapons, scenarioId: (data && data.scenario && data.scenario.id) || null, objectiveLabel: (data && data.scenario && data.scenario.objectiveLabel) || null, objectiveCells: clone(runwayCells()) };
+      return { turns: maxTurns, ground: nd.ground, turnMinutes: nd.turnMinutes, metersPerTile: nd.metersPerTile, movement: clone(nd.movement), warnings: nd.warnings.slice(), versions: clone(nd.versions), hasCells: !!nd.cells, hasWeapons: !!nd.weapons, scenarioId: (data && data.scenario && data.scenario.id) || null, scenarioTitle: scenarioTitle(), scenarioShortTitle: scenarioShortTitle(), objectiveLabel: objectiveLabel(), objectiveZoneName: objectiveZoneName(), objectiveCells: clone(runwayCells()) };
     },
     getEventLog() { return clone(S.log); },
     getEventLogFor(side) {
