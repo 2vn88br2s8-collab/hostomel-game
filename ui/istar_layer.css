@@ -1,0 +1,596 @@
+/* ui/istar_layer.css — слой ISTAR тактической карты: карточка контакта и нижняя панель матрицы задач.
+   Тёмно-оливковая полупрозрачная палитра как в ui/menu.css и ui/campaign_mdmp.css. Mobile-first. */
+
+.istar-card,
+.istar-sheet,
+.istar-sheet-backdrop {
+  --istar-glass: rgba(25, 30, 24, 0.94);
+  --istar-card: rgba(34, 40, 32, 0.90);
+  --istar-card-sub: rgba(24, 29, 23, 0.85);
+  --istar-border: rgba(255, 255, 255, 0.11);
+  --istar-border-strong: rgba(255, 255, 255, 0.18);
+  --istar-accent: #3b82f6;
+  --istar-text: #f1f5f9;
+  --istar-muted: rgba(203, 213, 225, 0.78);
+  --istar-nai: #60a5fa;
+  --istar-tai: #fbbf24;
+  box-sizing: border-box;
+  color: var(--istar-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.istar-card *,
+.istar-sheet * {
+  box-sizing: border-box;
+}
+
+.istar-kicker {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(148, 163, 184, 0.88);
+  margin-bottom: 2px;
+}
+
+.istar-close {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--istar-border);
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8fafc;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.istar-close:active {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.istar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--istar-border-strong);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.istar-btn-primary {
+  background: rgba(37, 99, 235, 0.85);
+  border-color: rgba(96, 165, 250, 0.6);
+}
+
+/* ---------------------------------------------------------------- */
+/* Карточка контакта                                                 */
+/* ---------------------------------------------------------------- */
+
+.istar-card {
+  position: fixed;
+  left: max(8px, env(safe-area-inset-left));
+  right: max(8px, env(safe-area-inset-right));
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  z-index: 72;
+  max-width: 100%;
+  max-height: min(62dvh, 520px);
+  display: flex;
+  flex-direction: column;
+  background: var(--istar-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--istar-border-strong);
+  border-radius: 18px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.56);
+  overflow: hidden;
+  transform: translateY(16px);
+  opacity: 0;
+  transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.16s ease;
+}
+
+.istar-card.istar-open {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.istar-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 10px 6px 14px;
+  flex-shrink: 0;
+}
+
+.istar-card-titles,
+.istar-sheet-titles {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.istar-card-title,
+.istar-sheet-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #f8fafc;
+  overflow-wrap: anywhere;
+}
+
+.istar-card-body {
+  padding: 2px 14px 14px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.istar-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.istar-level-badge,
+.istar-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--istar-border-strong);
+  background: rgba(255, 255, 255, 0.06);
+  white-space: nowrap;
+}
+
+.istar-level-detected { color: #fecaca; border-color: rgba(248, 113, 113, 0.45); }
+.istar-level-identified { color: #fee2e2; background: rgba(185, 28, 28, 0.22); border-color: rgba(248, 113, 113, 0.55); }
+.istar-level-confirmed { color: #fff1f2; background: rgba(153, 27, 27, 0.42); border-color: rgba(252, 165, 165, 0.75); }
+
+.istar-badge-last {
+  color: #e2e8f0;
+  border-style: dashed;
+  background: rgba(51, 65, 85, 0.55);
+}
+
+/* Значок уровня формой: пунктирный круг / ромб / двойной ромб */
+.istar-level-ico {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.istar-level-ico-detected {
+  border: 1.5px dashed #fca5a5;
+  border-radius: 50%;
+}
+
+.istar-level-ico-identified {
+  background: #f87171;
+  border: 1.5px solid #450a0a;
+  transform: rotate(45deg) scale(0.82);
+}
+
+.istar-level-ico-confirmed {
+  background: #ef4444;
+  border: 1.5px solid #450a0a;
+  outline: 1.5px solid #fca5a5;
+  outline-offset: 1px;
+  transform: rotate(45deg) scale(0.7);
+}
+
+.istar-card-hint {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--istar-muted);
+}
+
+.istar-kv {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--istar-card-sub);
+  border: 1px solid var(--istar-border);
+  min-width: 0;
+}
+
+.istar-kv-label {
+  font-size: 12px;
+  color: var(--istar-muted);
+  flex-shrink: 0;
+}
+
+.istar-kv-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.istar-card-note {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #e2e8f0;
+  background: rgba(51, 65, 85, 0.45);
+  border: 1px dashed rgba(203, 213, 225, 0.4);
+}
+
+.istar-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 14px 14px;
+}
+
+.istar-card-actions[hidden] {
+  display: none;
+}
+
+.istar-card-actions .istar-btn {
+  flex: 1 1 auto;
+}
+
+/* ---------------------------------------------------------------- */
+/* Нижняя панель матрицы задач ISTAR                                 */
+/* ---------------------------------------------------------------- */
+
+.istar-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 73;
+  background: rgba(8, 11, 9, 0.40);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.istar-sheet-backdrop.istar-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.istar-sheet {
+  position: fixed;
+  left: max(8px, env(safe-area-inset-left));
+  right: max(8px, env(safe-area-inset-right));
+  bottom: 0;
+  z-index: 74;
+  max-height: min(78dvh, 720px);
+  display: flex;
+  flex-direction: column;
+  background: var(--istar-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--istar-border-strong);
+  border-bottom: none;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -12px 44px rgba(0, 0, 0, 0.56);
+  transform: translateY(calc(100% + 24px));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.16s ease;
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.istar-sheet.istar-open {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.istar-sheet-handle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 22px;
+  padding: 9px 0 5px;
+  flex-shrink: 0;
+  touch-action: none;
+  cursor: grab;
+}
+
+.istar-sheet-handle span {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.istar-sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 10px 8px 14px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--istar-border);
+}
+
+.istar-sheet-body {
+  padding: 10px 12px 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.istar-sheet-note,
+.istar-empty {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--istar-muted);
+}
+
+.istar-zone-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.istar-zone-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--istar-border-strong);
+  background: var(--istar-card);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.istar-zone-chip-mark {
+  width: 18px;
+  height: 12px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.istar-zone-chip-mark-nai { border: 1.5px dashed var(--istar-nai); background: rgba(59, 130, 246, 0.18); }
+.istar-zone-chip-mark-tai { border: 1.5px dotted var(--istar-tai); background: rgba(245, 158, 11, 0.18); }
+.istar-zone-chip-nai { border-color: rgba(96, 165, 250, 0.45); }
+.istar-zone-chip-tai { border-color: rgba(251, 191, 36, 0.45); }
+
+.istar-task-list,
+.istar-assets-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.istar-task {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--istar-card);
+  border: 1px solid var(--istar-border);
+  min-width: 0;
+}
+
+.istar-task-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.istar-task-name-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.istar-task-name {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #f8fafc;
+  overflow-wrap: anywhere;
+}
+
+.istar-priority {
+  flex-shrink: 0;
+  min-width: 28px;
+  padding: 2px 6px;
+  border-radius: 7px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fef3c7;
+  background: rgba(120, 53, 15, 0.55);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+.istar-status {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid var(--istar-border-strong);
+}
+
+.istar-status-done { color: #bbf7d0; background: rgba(22, 101, 52, 0.45); }
+.istar-status-active { color: #bfdbfe; background: rgba(30, 64, 175, 0.45); }
+.istar-status-partial { color: #fde68a; background: rgba(120, 53, 15, 0.45); }
+.istar-status-gap { color: #fecaca; background: rgba(127, 29, 29, 0.45); }
+.istar-status-planned { color: #e2e8f0; background: rgba(255, 255, 255, 0.07); }
+
+.istar-task-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.istar-task-zones,
+.istar-task-assets,
+.istar-task-pir {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.istar-meta-label {
+  font-size: 11.5px;
+  color: var(--istar-muted);
+  min-width: 62px;
+}
+
+.istar-meta-value {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #f1f5f9;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.istar-zone-tag {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.istar-zone-tag-nai { border: 1.5px dashed rgba(96, 165, 250, 0.8); }
+.istar-zone-tag-tai { border: 1.5px dotted rgba(251, 191, 36, 0.9); }
+
+.istar-task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.istar-task-actions .istar-btn {
+  flex: 1 1 120px;
+}
+
+.istar-toggle.istar-toggle-on {
+  border-color: rgba(74, 222, 128, 0.55);
+  color: #bbf7d0;
+}
+
+.istar-assets-title {
+  margin: 4px 0 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--istar-muted);
+}
+
+.istar-asset {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--istar-card-sub);
+  border: 1px solid var(--istar-border);
+  font-size: 12.5px;
+}
+
+.istar-asset-name { font-weight: 700; overflow-wrap: anywhere; }
+.istar-asset-status { color: var(--istar-muted); flex-shrink: 0; }
+
+/* ---------------------------------------------------------------- */
+/* Планшет и десктоп                                                 */
+/* ---------------------------------------------------------------- */
+
+@media (min-width: 761px) {
+  .istar-card {
+    left: auto;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: auto;
+    top: max(72px, env(safe-area-inset-top));
+    width: 340px;
+    max-height: calc(100dvh - 120px);
+  }
+
+  .istar-card.istar-card-anchored {
+    right: auto;
+    bottom: auto;
+  }
+
+  .istar-sheet {
+    left: auto;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: 440px;
+    max-height: min(80dvh, 760px);
+    border-bottom: 1px solid var(--istar-border-strong);
+    border-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .istar-card,
+  .istar-sheet,
+  .istar-sheet-backdrop {
+    transition: none;
+  }
+}
