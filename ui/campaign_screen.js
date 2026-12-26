@@ -12,6 +12,7 @@ import {
 import { ensureCampaignEconomy, countSupplyNodes } from "../engine/campaign.js";
 import { computeTurnIncome, DEFAULT_ECONOMY } from "../engine/economy.js";
 import { createGeo25dCampaignView } from "./geo25d_campaign_view.js";
+import { parseFmap } from "../tools/geo_25d/src/map/FmapReader.js";
 
 const OWNER_FILL = {
   zsu: "rgba(37, 99, 235, 0.30)",
@@ -86,6 +87,107 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+// --- Сетка 5-км гексов 2.5D-карты (north_theater.fmap): та же геометрия для 2D OpenTopoMap ---
+const NORTH_FMAP_URL = "./tools/geo_25d/data/north_theater.fmap";
+const SQRT3_OVER_3 = Math.sqrt(3) / 3;
+// Заливка контроля заметно прозрачная (0.14–0.22): топооснова, дороги, реки и подписи читаются сквозь неё.
+const HEX_FILL_2D = {
+  zsu: "rgba(37, 99, 235, 0.18)",
+  rf: "rgba(220, 38, 38, 0.18)",
+  contested: "rgba(245, 158, 11, 0.21)",
+};
+const HEX_BADGE_STROKE = {
+  zsu: "#60a5fa",
+  rf: "#f87171",
+  contested: "#fbbf24",
+};
+const HEX_BADGE_SUB = {
+  zsu: "#93c5fd",
+  rf: "#fca5a5",
+  contested: "#fcd34d",
+};
+const HEX_OWNER_SHORT = { zsu: "ЗСУ", rf: "РФ", contested: "Бои" };
+
+function axialToOffset(q, r) {
+  return [q, r + ((q - (q & 1)) / 2)];
+}
+function cubeRound(qf, rf) {
+  const x = qf, z = rf, y = -x - z;
+  let rx = Math.round(x), ry = Math.round(y), rz = Math.round(z);
+  const dx = Math.abs(rx - x), dy = Math.abs(ry - y), dz = Math.abs(rz - z);
+  if (dx > dy && dx > dz) rx = -ry - rz;
+  else if (dy > dz) ry = -rx - rz;
+  else rz = -rx - ry;
+  return [rx, rz];
+}
+
+// Модель сетки: те же формулы, что в tools/geo_25d/src/map/MapLoader.js (flat-top, odd-q).
+function buildHexModel(fmap) {
+  const hg = fmap.hexGrid;
+  const pr = fmap.projection;
+  if (!hg || !pr) return null;
+  const cosA = [], sinA = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i;
+    cosA.push(hg.hexS * Math.cos(a));
+    sinA.push(hg.hexS * Math.sin(a));
+  }
+  const centerM = (col, row) => [
+    hg.hexS + col * 1.5 * hg.hexS,
+    hg.hexD / 2 + row * hg.hexD + ((col & 1) ? hg.hexD / 2 : 0),
+  ];
+  const mToHex = (mx, my) => {
+    const px = mx - hg.hexS;
+    const py = my - hg.hexD / 2;
+    const q = ((2 / 3) * px) / hg.hexS;
+    const r = ((-1 / 3) * px + SQRT3_OVER_3 * py) / hg.hexS;
+    const [aq, ar] = cubeRound(q, r);
+    const [col, row] = axialToOffset(aq, ar);
+    if (col < 0 || col >= hg.cols || row < 0 || row >= hg.rows) return null;
+    return [col, row];
+  };
+  const mToLonLat = (mx, my) => [pr.geoWest + mx / pr.geoKx, pr.geoNorth - my / pr.geoKy];
+  const lonLatToM = (lon, lat) => [(lon - pr.geoWest) * pr.geoKx, (pr.geoNorth - lat) * pr.geoKy];
+  const fmapSectors = fmap.campaign?.sectors || [];
+  const sectorOf = (col, row) => {
+    const ch = hg.sectorIdx?.[row * hg.cols + col];
+    const i = ch && ch !== "." ? Number(ch) : -1;
+    return i >= 0 ? fmapSectors[i] || null : null;
+  };
+  const hostomel = new Set((hg.hostomelHexes || []).map(([c, r]) => c + "," + r));
+
+  // Центроиды секторов — среднее центров их гексов (как в 2.5D).
+  const acc = fmapSectors.map(() => ({ sx: 0, sy: 0, n: 0 }));
+  for (let r = 0; r < hg.rows; r++) {
+    for (let c = 0; c < hg.cols; c++) {
+      const sec = sectorOf(c, r);
+      if (!sec) continue;
+      const i = fmapSectors.indexOf(sec);
+      const [mx, my] = centerM(c, r);
+      acc[i].sx += mx; acc[i].sy += my; acc[i].n += 1;
+    }
+  }
+  const centroids = new Map();
+  fmapSectors.forEach((sec, i) => {
+    if (acc[i].n > 0) centroids.set(sec.id, centerM && mToLonLat(acc[i].sx / acc[i].n, acc[i].sy / acc[i].n));
+  });
+
+  const dem = fmap.dem;
+  const elevAt = (mx, my) => {
+    if (!dem?.heights) return null;
+    const u = clamp(mx / pr.widthM, 0, 1) * (dem.cols - 1);
+    const v = clamp(my / pr.heightM, 0, 1) * (dem.rows - 1);
+    const c0 = Math.floor(u), r0 = Math.floor(v);
+    const c1 = Math.min(dem.cols - 1, c0 + 1), r1 = Math.min(dem.rows - 1, r0 + 1);
+    const fu = u - c0, fv = v - r0;
+    const H = dem.heights;
+    return (H[r0 * dem.cols + c0] * (1 - fu) + H[r0 * dem.cols + c1] * fu) * (1 - fv)
+      + (H[r1 * dem.cols + c0] * (1 - fu) + H[r1 * dem.cols + c1] * fu) * fv;
+  };
+
+  return { hg, cosA, sinA, centerM, mToHex, mToLonLat, lonLatToM, sectorOf, hostomel, centroids, elevAt, landmarks: fmap.campaign?.landmarks || [] };
+}
+
 export function initCampaignScreen({
   container,
   campaignData,
@@ -111,6 +213,9 @@ export function initCampaignScreen({
   let mapMode = "25d";
   let geo25d = null;
   let selectedHexInfo = null;
+  let selectedHex2d = null; // [col, row] гекса, по которому тапнули в 2D
+  let hexModel = null;
+  let hexLoadPromise = null;
   let shellMounted = false;
   let activeSheet = null; // null | "sector" | "battles" | "hq"
   let legendOpen = false;
@@ -330,112 +435,345 @@ export function initCampaignScreen({
 
     drawTiles(ctx, w, h, left, top);
 
-    // Сектора
+    // Сетка 5-км гексов — та же, что в 2.5D (north_theater.fmap). Прямоугольных рамок секторов нет.
+    if (hexModel) {
+      drawHexGrid2d(ctx, w, h, state, proj);
+      drawFrontline2d(ctx, proj, state);
+      drawSectorBadges2d(ctx, w, h, state, proj);
+    } else {
+      map.sectorShapes = [];
+      map.labelBoxes = [];
+      ensureHexGridReady();
+    }
+  }
+
+  function ensureHexGridReady() {
+    if (hexModel || hexLoadPromise) return hexLoadPromise;
+    hexLoadPromise = fetch(NORTH_FMAP_URL)
+      .then((res) => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.text();
+      })
+      .then((txt) => parseFmap(txt, { verifyHash: false }))
+      .then((fmap) => {
+        hexModel = buildHexModel(fmap);
+        window.__camp2dHex = { cols: hexModel?.hg.cols, rows: hexModel?.hg.rows, spacingM: hexModel?.hg.spacingM };
+        scheduleDraw();
+      })
+      .catch((err) => {
+        hexLoadPromise = null;
+        console.warn("ТВД 2D: не удалось загрузить сетку 5-км гексов", err);
+      });
+    return hexLoadPromise;
+  }
+
+  // Владелец гекса: живой сектор кампании, иначе исходная раскраска fmap (как в 2.5D).
+  function hexOwner2d(col, row, liveById) {
+    const hm = hexModel;
+    const { hg } = hm;
+    if (col < 0 || row < 0 || col >= hg.cols || row >= hg.rows) return null;
+    const sec = hm.sectorOf(col, row);
+    const live = sec ? liveById.get(sec.id) : null;
+    if (live?.owner) return live.owner;
+    const ch = hg.owners?.[row * hg.cols + col];
+    return ch === "Z" ? "zsu" : ch === "R" ? "rf" : ch === "C" ? "contested" : "neutral";
+  }
+
+  function hexPath2d(ctx, col, row, proj) {
+    const hm = hexModel;
+    const [cx, cy] = hm.centerM(col, row);
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const [lon, lat] = hm.mToLonLat(cx + hm.cosA[i], cy + hm.sinA[i]);
+      const [x, y] = proj(lon, lat);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+
+  function drawHexGrid2d(ctx, w, h, state, proj) {
+    const hm = hexModel;
+    const { hg } = hm;
+    const liveById = new Map((state.sectors || []).map((s) => [s.id, s]));
     const shapes = [];
-    for (const sec of state.sectors) {
-      const pts = sectorGeoPolygon(sec).map(([lon, lat]) => proj(lon, lat));
-      shapes.push({ id: sec.id, pts });
-      const isSel = sec.id === selectedSectorId;
-      const isHover = sec.id === hoverSectorId;
-      ctx.beginPath();
-      pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-      ctx.closePath();
-      ctx.fillStyle = isHover
-        ? OWNER_FILL_HOVER[sec.owner] || OWNER_FILL_HOVER.contested
-        : OWNER_FILL[sec.owner] || OWNER_FILL.contested;
-      ctx.fill();
-      ctx.lineJoin = "round";
-      ctx.strokeStyle = isSel ? "#fbbf24" : OWNER_STROKE[sec.owner] || "#374151";
-      ctx.lineWidth = isSel ? 3.5 : isHover ? 2.6 : 1.6;
-      ctx.stroke();
-      if (isSel) {
-        ctx.strokeStyle = "rgba(120, 53, 15, 0.9)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
+    const selectedCells = [];
+
+    // 1) Прозрачная заливка контроля по гексам.
+    for (let r = 0; r < hg.rows; r++) {
+      for (let c = 0; c < hg.cols; c++) {
+        const sec = hm.sectorOf(c, r);
+        const live = sec ? liveById.get(sec.id) : null;
+        const owner = hexOwner2d(c, r, liveById);
+        const isSelSec = !!(live && live.id === selectedSectorId);
+        const isHover = !!(live && live.id === hoverSectorId && !isSelSec);
+        if (sec) shapes.push({ id: sec.id, col: c, row: r });
+        const fill = HEX_FILL_2D[owner];
+        if (fill) {
+          hexPath2d(ctx, c, r, proj);
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (isSelSec) {
+          hexPath2d(ctx, c, r, proj);
+          ctx.fillStyle = "rgba(251, 191, 36, 0.10)";
+          ctx.fill();
+          selectedCells.push([c, r]);
+        } else if (isHover) {
+          hexPath2d(ctx, c, r, proj);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+          ctx.fill();
+        }
       }
     }
     map.sectorShapes = shapes;
 
-    // Историческая ЛБЗ марта 2022 (архив DeepStateMap)
+    // 2) Сама сетка: минимальная толщина, пунктир. Каждое ребро рисуется один раз.
+    ctx.save();
+    ctx.strokeStyle = "rgba(28, 36, 28, 0.62)";
+    ctx.lineWidth = 0.6;
+    ctx.lineCap = "butt";
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    for (let r = 0; r < hg.rows; r++) {
+      for (let c = 0; c < hg.cols; c++) {
+        const [cx, cy] = hm.centerM(c, r);
+        for (let e = 0; e < 6; e++) {
+          if (e >= 3 && c > 0 && r > 0) continue;
+          const i1 = (e + 1) % 6;
+          const [lon0, lat0] = hm.mToLonLat(cx + hm.cosA[e], cy + hm.sinA[e]);
+          const [lon1, lat1] = hm.mToLonLat(cx + hm.cosA[i1], cy + hm.sinA[i1]);
+          const [x0, y0] = proj(lon0, lat0);
+          const [x1, y1] = proj(lon1, lat1);
+          if (Math.max(x0, x1) < -20 || Math.min(x0, x1) > w + 20 || Math.max(y0, y1) < -20 || Math.min(y0, y1) > h + 20) continue;
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+        }
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 3) Выбранный сектор — чуть ярче пунктирный контур его гексов; тапнутый гекс — ещё ярче.
+    if (selectedCells.length) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(180, 83, 9, 0.98)";
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([4, 3]);
+      for (const [c, r] of selectedCells) {
+        hexPath2d(ctx, c, r, proj);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (selectedHex2d) {
+      const [c, r] = selectedHex2d;
+      ctx.save();
+      hexPath2d(ctx, c, r, proj);
+      ctx.fillStyle = "rgba(251, 191, 36, 0.16)";
+      ctx.fill();
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 2.5]);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.setLineDash([]);
+  }
+
+  // ---- ЛБС: живая граница гексов (ЗСУ/спорные) ↔ РФ, как в 2.5D ----
+  function sideOf2d(owner) {
+    if (owner === "rf") return "rf";
+    if (owner === "zsu" || owner === "contested") return "ua";
+    return "neutral";
+  }
+
+  function collectFrontEdges2d(liveById) {
+    const hm = hexModel;
+    const { hg } = hm;
+    const edges = [];
+    const seen = new Set();
+    for (let r = 0; r < hg.rows; r++) {
+      for (let c = 0; c < hg.cols; c++) {
+        const side = sideOf2d(hexOwner2d(c, r, liveById));
+        if (side === "neutral") continue;
+        const [cx, cy] = hm.centerM(c, r);
+        for (let e = 0; e < 6; e++) {
+          const i1 = (e + 1) % 6;
+          const x0 = cx + hm.cosA[e], y0 = cy + hm.sinA[e];
+          const x1 = cx + hm.cosA[i1], y1 = cy + hm.sinA[i1];
+          const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+          const nb = hm.mToHex(mx + (mx - cx) * 0.3, my + (my - cy) * 0.3);
+          if (!nb || (nb[0] === c && nb[1] === r)) continue;
+          const other = sideOf2d(hexOwner2d(nb[0], nb[1], liveById));
+          if (other === "neutral" || other === side) continue;
+          const k0 = Math.round(x0) + "," + Math.round(y0);
+          const k1 = Math.round(x1) + "," + Math.round(y1);
+          const key = k0 < k1 ? k0 + "|" + k1 : k1 + "|" + k0;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          edges.push([x0, y0, x1, y1]);
+        }
+      }
+    }
+    return edges;
+  }
+
+  function chainEdges2d(edges) {
+    const key = (x, y) => Math.round(x) + "," + Math.round(y);
+    const adj = new Map();
+    const pts = new Map();
+    edges.forEach((e, i) => {
+      const a = key(e[0], e[1]), b = key(e[2], e[3]);
+      pts.set(a, [e[0], e[1]]);
+      pts.set(b, [e[2], e[3]]);
+      if (!adj.has(a)) adj.set(a, []);
+      if (!adj.has(b)) adj.set(b, []);
+      adj.get(a).push({ i, to: b });
+      adj.get(b).push({ i, to: a });
+    });
+    const used = new Array(edges.length).fill(false);
+    const chains = [];
+    const walk = (start) => {
+      const chain = [pts.get(start)];
+      let cur = start;
+      for (;;) {
+        const nxt = (adj.get(cur) || []).find((l) => !used[l.i]);
+        if (!nxt) break;
+        used[nxt.i] = true;
+        chain.push(pts.get(nxt.to));
+        cur = nxt.to;
+        if (cur === start) break;
+      }
+      if (chain.length >= 2) chains.push(chain);
+    };
+    for (const [k, links] of adj) if (links.length !== 2) walk(k);
+    for (let i = 0; i < edges.length; i++) {
+      if (!used[i]) walk(key(edges[i][0], edges[i][1]));
+    }
+    return chains;
+  }
+
+  function smoothChain2d(chain, iterations = 2) {
+    let pts = chain;
+    const closed = pts.length > 3 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 1;
+    for (let it = 0; it < iterations; it++) {
+      if (pts.length < 3) break;
+      const out = [];
+      if (!closed) out.push(pts[0]);
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        out.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]);
+        out.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
+      }
+      if (!closed) out.push(pts[pts.length - 1]);
+      else out.push(out[0]);
+      pts = out;
+    }
+    return pts;
+  }
+
+  function relaxChain2d(chain, radiusM = 4600, stepM = 700) {
+    if (chain.length < 3) return chain;
+    const closed = chain.length > 3 && Math.hypot(chain[0][0] - chain[chain.length - 1][0], chain[0][1] - chain[chain.length - 1][1]) < 1;
+    const rs = [chain[0]];
+    for (let i = 0; i < chain.length - 1; i++) {
+      const a = chain[i], b = chain[i + 1];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const n = Math.max(1, Math.round(len / stepM));
+      for (let k = 1; k <= n; k++) rs.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+    }
+    const n = rs.length;
+    const rad = Math.max(1, Math.round(radiusM / stepM));
+    const out = [];
+    const last = closed ? n - 1 : n;
+    for (let i = 0; i < last; i++) {
+      if (!closed && (i === 0 || i === last - 1)) { out.push(rs[i]); continue; }
+      let sx = 0, sy = 0, wsum = 0;
+      for (let d = -rad; d <= rad; d++) {
+        let j = i + d;
+        if (closed) j = ((j % last) + last) % last;
+        else if (j < 0 || j >= last) continue;
+        const wt = 1 - Math.abs(d) / (rad + 1);
+        sx += rs[j][0] * wt; sy += rs[j][1] * wt; wsum += wt;
+      }
+      out.push([sx / wsum, sy / wsum]);
+    }
+    if (closed) out.push(out[0]);
+    return out;
+  }
+
+  function drawFrontline2d(ctx, proj, state) {
+    const hm = hexModel;
+    const liveById = new Map((state.sectors || []).map((s) => [s.id, s]));
+    const lines = chainEdges2d(collectFrontEdges2d(liveById)).map((ch) => smoothChain2d(relaxChain2d(ch), 2));
+    const stroke = (width, color) => {
+      ctx.beginPath();
+      for (const line of lines) {
+        line.forEach(([mx, my], i) => {
+          const [lon, lat] = hm.mToLonLat(mx, my);
+          const [x, y] = proj(lon, lat);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+      }
+      ctx.lineWidth = width;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    };
+    ctx.save();
+    ctx.setLineDash([]);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    // Архивная ЛБЗ — тонкий тёмно-красный ориентир под живой линией.
     for (const seg of flotSegments()) {
       if (!seg || seg.length < 2) continue;
       const pts = seg.map(([lon, lat]) => proj(lon, lat));
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.setLineDash([]);
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-      ctx.stroke();
-      ctx.strokeStyle = "#7f1d1d";
-      ctx.lineWidth = 3.2;
-      ctx.setLineDash([11, 6]);
-      ctx.beginPath();
-      pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // Ориентиры — точки; подписи населённых пунктов даёт сама топооснова.
-    for (const lm of campaignData.landmarks || []) {
-      if (typeof lm.lon !== "number" || typeof lm.lat !== "number") continue;
-      if (lm.kind !== "city" && lm.kind !== "airfield") continue;
-      const [x, y] = proj(lm.lon, lm.lat);
-      if (x < -10 || y < -10 || x > w + 10 || y > h + 10) continue;
-      ctx.beginPath();
-      ctx.arc(x, y, 4, 0, Math.PI * 2);
-      ctx.fillStyle = lm.kind === "airfield" ? "#b91c1c" : "#1f2937";
-      ctx.fill();
+      ctx.strokeStyle = "rgba(90, 10, 10, 0.45)";
       ctx.lineWidth = 1.2;
-      ctx.strokeStyle = "#fff";
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
       ctx.stroke();
     }
-
-    drawSectorLabels(ctx, w, h, state, proj);
-    drawLaneLabels(ctx, w);
+    if (lines.length) {
+      stroke(6, "rgba(255, 59, 47, 0.22)");
+      stroke(3.6, "rgba(40, 4, 4, 0.85)");
+      stroke(2.2, "rgba(239, 32, 24, 1)");
+      stroke(0.8, "rgba(255, 214, 190, 0.9)");
+    }
+    ctx.restore();
+    map.frontLines = lines.length;
   }
 
-  function drawLaneLabels(ctx, w) {
-    const narrow = w < 560;
-    const labels = narrow
-      ? ["← ЛЕВАЯ", "ЦЕНТР", "ПРАВАЯ →"]
-      : ["← ЛЕВАЯ (Житомирщина)", "ЦЕНТР (Киев — Гостомель)", "ПРАВАЯ (Черниговщина) →"];
-    ctx.font = (narrow ? "700 10px" : "700 11.5px") + " system-ui, sans-serif";
-    ctx.textBaseline = "middle";
-    const xs = [w * 0.17, w * 0.5, w * 0.83];
-    labels.forEach((txt, i) => {
-      const tw = ctx.measureText(txt).width;
-      const x = clamp(xs[i], tw / 2 + 6, w - tw / 2 - 6);
-      roundRect(ctx, x - tw / 2 - 6, 5, tw + 12, 19, 9);
-      ctx.fillStyle = "rgba(255, 253, 245, 0.82)";
-      ctx.fill();
-      ctx.fillStyle = i === 1 ? "#1e3a8a" : "#374151";
-      ctx.textAlign = "center";
-      ctx.fillText(txt, x, 15);
-    });
-    ctx.textAlign = "left";
-  }
-
-  function drawSectorLabels(ctx, w, h, state, proj) {
+  // Компактные полупрозрачные тёмно-оливковые плашки секторов в центроидах (как бейджи 2.5D).
+  function drawSectorBadges2d(ctx, w, h, state, proj) {
+    const hm = hexModel;
     const narrow = w < 560;
     const nameFont = (narrow ? "700 10px" : "700 11px") + " system-ui, sans-serif";
-    const subFont = (narrow ? "600 9px" : "600 9.5px") + " system-ui, sans-serif";
+    const subFont = (narrow ? "600 8.5px" : "600 9.5px") + " system-ui, sans-serif";
+    const maxTextW = narrow ? 150 : 190;
     const boxes = [];
+    const fit = (txt) => {
+      if (ctx.measureText(txt).width <= maxTextW) return txt;
+      let t = txt;
+      while (t.length > 2 && ctx.measureText(t + "…").width > maxTextW) t = t.slice(0, -1);
+      return t.trimEnd() + "…";
+    };
     for (const sec of state.sectors) {
-      const shortName = sec.name.split("(")[0].trim();
-      const sub = "ОП " + sec.importance + (sec.vpClaimed ? " ✓" : "") + " · Разв. " + sec.intelLevel + "/2";
+      const ll = hm.centroids.get(sec.id) || sectorLabelGeo(sec);
+      let shortName = String(sec.name || sec.id).split("(")[0].trim();
+      const sub = (HEX_OWNER_SHORT[sec.owner] || sec.owner) + " · ОП " + sec.importance + (sec.vpClaimed ? " ✓" : "") + (sec.salientVulnerable ? " · ⚠" : "");
       ctx.font = nameFont;
+      shortName = fit(shortName);
       const w1 = ctx.measureText(shortName).width;
       ctx.font = subFont;
       const w2 = ctx.measureText(sub).width;
       const bw = Math.ceil(Math.max(w1, w2) + (narrow ? 12 : 16));
-      const bh = narrow ? 28 : 31;
-      const [ax, ay] = proj(...sectorLabelGeo(sec));
+      const bh = narrow ? 27 : 30;
+      const [ax, ay] = proj(ll[0], ll[1]);
       boxes.push({ id: sec.id, sec, shortName, sub, bw, bh, ax, ay, x: ax - bw / 2, y: ay - bh / 2 });
     }
 
-    // Разведение подписей: минимальный сдвиг по оси наименьшего перекрытия.
     const gap = 4;
     for (let iter = 0; iter < 40; iter++) {
       let moved = false;
@@ -460,59 +798,39 @@ export function initCampaignScreen({
       }
       for (const b of boxes) {
         b.x = clamp(b.x, 3, Math.max(3, w - b.bw - 3));
-        b.y = clamp(b.y, 28, Math.max(28, h - b.bh - 3));
+        b.y = clamp(b.y, 30, Math.max(30, h - b.bh - 70));
       }
       if (!moved) break;
     }
 
+    ctx.setLineDash([]);
     for (const b of boxes) {
       const sec = b.sec;
       const isSel = sec.id === selectedSectorId;
-      const stroke = OWNER_STROKE[sec.owner] || "#374151";
       const cx = b.x + b.bw / 2;
       const cy = b.y + b.bh / 2;
       if (Math.hypot(cx - b.ax, cy - b.ay) > Math.max(b.bw, b.bh) * 0.55) {
         ctx.beginPath();
         ctx.moveTo(b.ax, b.ay);
         ctx.lineTo(cx, cy);
-        ctx.strokeStyle = "rgba(31, 41, 55, 0.6)";
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(24, 28, 23, 0.55)";
+        ctx.lineWidth = 0.8;
         ctx.stroke();
       }
-      ctx.save();
-      ctx.shadowColor = "rgba(0,0,0,0.25)";
-      ctx.shadowBlur = 3;
-      ctx.shadowOffsetY = 1;
-      roundRect(ctx, b.x, b.y, b.bw, b.bh, 6);
-      ctx.fillStyle = isSel ? "rgba(255, 251, 235, 0.96)" : "rgba(255, 253, 245, 0.9)";
+      roundRect(ctx, b.x, b.y, b.bw, b.bh, 7);
+      ctx.fillStyle = isSel ? "rgba(23, 37, 64, 0.84)" : "rgba(24, 28, 23, 0.74)";
       ctx.fill();
-      ctx.restore();
-      roundRect(ctx, b.x, b.y, b.bw, b.bh, 6);
-      ctx.strokeStyle = isSel ? "#d97706" : stroke;
-      ctx.lineWidth = isSel ? 2.4 : 1.2;
+      ctx.strokeStyle = isSel ? "#93c5fd" : HEX_BADGE_STROKE[sec.owner] || "#94a3b8";
+      ctx.lineWidth = isSel ? 1.6 : 1;
       ctx.stroke();
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = nameFont;
-      ctx.fillStyle = "#111827";
-      ctx.fillText(b.shortName, cx, b.y + b.bh * 0.34);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText(b.shortName, cx, b.y + b.bh * 0.35);
       ctx.font = subFont;
-      ctx.fillStyle = "#374151";
+      ctx.fillStyle = HEX_BADGE_SUB[sec.owner] || "#e2e8f0";
       ctx.fillText(b.sub, cx, b.y + b.bh * 0.72);
-      if (sec.salientVulnerable) {
-        const bx = b.x + b.bw - 2;
-        const by = b.y + 1;
-        ctx.beginPath();
-        ctx.arc(bx, by, 8, 0, Math.PI * 2);
-        ctx.fillStyle = "#dc2626";
-        ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = "#fff";
-        ctx.stroke();
-        ctx.fillStyle = "#fff";
-        ctx.font = "800 11px system-ui, sans-serif";
-        ctx.fillText("!", bx, by + 0.5);
-      }
     }
     ctx.textAlign = "left";
     map.labelBoxes = boxes.map((b) => ({ id: b.id, x: b.x, y: b.y, w: b.bw, h: b.bh }));
@@ -560,15 +878,68 @@ export function initCampaignScreen({
     scheduleDraw();
   }
 
-  function sectorAt(sx, sy) {
-    if (!map || !map.sectorShapes) return null;
-    for (const b of map.labelBoxes || []) {
+  function screenToLonLat(sx, sy) {
+    const [wx, wy] = screenToWorld(sx, sy);
+    const scale = TILE * Math.pow(2, view.zoom);
+    const lon = (wx / scale) * 360 - 180;
+    const yy = Math.PI * (1 - (2 * wy) / scale);
+    const lat = (180 / Math.PI) * Math.atan(Math.sinh(yy));
+    return [lon, lat];
+  }
+
+  // Гекс 5-км сетки под точкой экрана (обратная проекция Меркатора → локальные метры fmap).
+  function hexAtScreen(sx, sy) {
+    if (!hexModel || !map) return null;
+    const [lon, lat] = screenToLonLat(sx, sy);
+    const [mx, my] = hexModel.lonLatToM(lon, lat);
+    return hexModel.mToHex(mx, my);
+  }
+
+  function labelAt(sx, sy) {
+    for (const b of (map && map.labelBoxes) || []) {
       if (sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h) return b.id;
     }
-    for (const s of map.sectorShapes) {
-      if (pointInPolygon(sx, sy, s.pts)) return s.id;
-    }
     return null;
+  }
+
+  function sectorAt(sx, sy) {
+    if (!map) return null;
+    const lab = labelAt(sx, sy);
+    if (lab) return lab;
+    const hex = hexAtScreen(sx, sy);
+    if (!hex) return null;
+    const sec = hexModel.sectorOf(hex[0], hex[1]);
+    return sec ? sec.id : null;
+  }
+
+  // Сведения о гексе для шторки сектора — тот же формат, что отдаёт 2.5D (onHexSelect).
+  function buildHexInfo2d(col, row) {
+    const hm = hexModel;
+    const sec = hm.sectorOf(col, row);
+    const [mx, my] = hm.centerM(col, row);
+    const [lon, lat] = hm.mToLonLat(mx, my);
+    const ch = hm.hg.owners?.[row * hm.hg.cols + col] || "N";
+    const baseOwner = ch === "Z" ? "zsu" : ch === "R" ? "rf" : ch === "C" ? "contested" : "neutral";
+    const live = sec ? (getState().sectors || []).find((s) => s.id === sec.id) : null;
+    const elev = hm.elevAt(mx, my);
+    let nearestCity = null;
+    let best = Infinity;
+    for (const lm of hm.landmarks) {
+      const lx = lm.mx ?? lm.m?.[0] ?? lm.x;
+      const ly = lm.my ?? lm.m?.[1] ?? lm.y;
+      if (lx == null || ly == null) continue;
+      const d = Math.hypot(mx - lx, my - ly);
+      if (d < best) { best = d; nearestCity = { name: lm.name, distKm: d / 1000 }; }
+    }
+    return {
+      col, row, sector: sec, liveSector: live || null,
+      owner: live ? live.owner : baseOwner,
+      oblast: sec?.oblast || (lon < 29.55 ? "Житомирська обл." : lon < 30.85 ? "Київська обл." : "Чернігівська обл."),
+      nearestCity,
+      isHostomel: hm.hostomel.has(col + "," + row) || sec?.id === "hostomel_bucha_irpin",
+      lat, lon, mx, my,
+      elevM: elev == null ? null : Math.round(elev),
+    };
   }
 
   function selectSector(id) {
@@ -577,6 +948,35 @@ export function initCampaignScreen({
     statusNotice = "";
     activeSheet = "sector";
     render();
+  }
+
+  // Тап по 2D-карте: плашка сектора или любой 5-км гекс выбирает свой сектор.
+  function handleMapTap2d(sx, sy) {
+    if (!map) return;
+    const lab = labelAt(sx, sy);
+    const hex = hexAtScreen(sx, sy);
+    if (lab) {
+      selectedHex2d = null;
+      if (hexModel) {
+        const ll = hexModel.centroids.get(lab);
+        if (ll) {
+          const [mx, my] = hexModel.lonLatToM(ll[0], ll[1]);
+          const ch = hexModel.mToHex(mx, my);
+          if (ch) {
+            selectedHex2d = ch;
+            selectedHexInfo = buildHexInfo2d(ch[0], ch[1]);
+          }
+        }
+      }
+      selectSector(lab);
+      return;
+    }
+    if (!hex) return;
+    const sec = hexModel.sectorOf(hex[0], hex[1]);
+    selectedHex2d = hex;
+    selectedHexInfo = buildHexInfo2d(hex[0], hex[1]);
+    if (sec) selectSector(sec.id);
+    else scheduleDraw();
   }
 
   function attachMap() {
@@ -657,7 +1057,7 @@ export function initCampaignScreen({
       const [x, y] = localPoint(ev);
       pointers.delete(ev.pointerId);
       if (gesture && gesture.kind === "pan" && !gesture.moved && !cancelled && pointers.size === 0) {
-        selectSector(sectorAt(x, y));
+        handleMapTap2d(x, y);
         return;
       }
       if (pointers.size === 1) {
@@ -724,12 +1124,23 @@ export function initCampaignScreen({
   }
 
   function syncMapModeUi() {
+    const is25d = mapMode === "25d";
     const host25d = container.querySelector("#campMap25dHost");
+    const canvas2d = container.querySelector("#campMapCanvas");
+    const attr2d = container.querySelector(".camp-map-attr");
+    const btnMode = container.querySelector("#campToggle25d");
     const btnAngle = container.querySelector("#campCamAngle");
 
-    if (host25d) host25d.style.display = "block";
+    if (host25d) host25d.style.display = is25d ? "block" : "none";
+    if (canvas2d) canvas2d.style.display = is25d ? "none" : "block";
+    if (attr2d) attr2d.style.display = is25d ? "none" : "block";
+    if (btnMode) {
+      btnMode.textContent = is25d ? "2D" : "2.5D";
+      btnMode.title = is25d ? "Переключить на 2D-топокарту" : "Переключить на 2.5D-рельеф";
+      btnMode.classList.toggle("active", is25d);
+    }
     if (btnAngle) {
-      btnAngle.style.display = "flex";
+      btnAngle.style.display = is25d ? "flex" : "none";
       const isTop = geo25d && geo25d.getPreset() === "top";
       btnAngle.textContent = isTop ? "2.5D" : "Сверху";
       btnAngle.classList.toggle("active", !!isTop);
@@ -764,11 +1175,20 @@ export function initCampaignScreen({
     }
   }
 
-  function setMapMode() {
-    mapMode = "25d";
-    destroyMap();
-    syncMapModeUi();
-    ensureGeo25dReady();
+  function setMapMode(next) {
+    const target = next === "2d" ? "2d" : "25d";
+    mapMode = target;
+    if (target === "25d") {
+      destroyMap();
+      syncMapModeUi();
+      ensureGeo25dReady();
+    } else {
+      if (geo25d) geo25d.setActive(false);
+      syncMapModeUi();
+      attachMap();
+      ensureHexGridReady();
+      scheduleDraw();
+    }
   }
 
   const missionList = Array.isArray(missions) ? missions : [];
@@ -1091,6 +1511,8 @@ export function initCampaignScreen({
         <!-- Полноэкранная карта ТВД (100dvh, без перехвата прокрутки страницы) -->
         <div class="tvd-map-layer" id="campMapWrap">
           <div id="campMap25dHost" class="camp-25d-host" aria-label="2.5D-карта Северного ТВД с гексами 5 км"></div>
+          <canvas id="campMapCanvas" role="img" aria-label="2D-топокарта Северного ТВД с гексами 5 км"></canvas>
+          <div class="camp-map-attr" title="OpenTopoMap / OpenStreetMap">© OpenTopoMap · © OpenStreetMap</div>
         </div>
 
         <!-- Плавающий верхний левый HUD -->
@@ -1101,7 +1523,8 @@ export function initCampaignScreen({
               <strong>ТВД · Битва за Киев</strong>
             </div>
           </div>
-          <div class="tvd-mode-stack" aria-label="Угол камеры карты ТВД">
+          <div class="tvd-mode-stack" aria-label="Режимы карты ТВД">
+            <button id="campToggle25d" class="tvd-glass-btn compact active" type="button" title="Переключить 2.5D / 2D">2D</button>
             <button id="campCamAngle" class="tvd-glass-btn compact" type="button" title="Угол камеры">Сверху</button>
           </div>
         </div>
@@ -1161,6 +1584,9 @@ export function initCampaignScreen({
     container.querySelector("#campBackMenu")?.addEventListener("click", () => {
       close();
       if (onBackToMenu) onBackToMenu();
+    });
+    container.querySelector("#campToggle25d")?.addEventListener("click", () => {
+      setMapMode(mapMode === "25d" ? "2d" : "25d");
     });
     container.querySelector("#campCamAngle")?.addEventListener("click", () => {
       if (!geo25d) return;
