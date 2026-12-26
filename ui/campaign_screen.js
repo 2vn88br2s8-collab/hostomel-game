@@ -89,6 +89,8 @@ function roundRect(ctx, x, y, w, h, r) {
 
 // --- Сетка 5-км гексов 2.5D-карты (north_theater.fmap): та же геометрия для 2D OpenTopoMap ---
 const NORTH_FMAP_URL = "./tools/geo_25d/data/north_theater.fmap";
+// Глобальная пунктирная сетка видна, когда шаг 5-км гекса на экране ≥ этого порога (px).
+const HEX_SHOW_PX_2D = 20;
 const SQRT3_OVER_3 = Math.sqrt(3) / 3;
 // Заливка контроля заметно прозрачная (0.14–0.22): топооснова, дороги, реки и подписи читаются сквозь неё.
 const HEX_FILL_2D = {
@@ -221,6 +223,14 @@ export function initCampaignScreen({
   let legendOpen = false;
 
   const dataSectorById = new Map((campaignData.sectors || []).map((s) => [s.id, s]));
+  let scoreExplainOpen = false;
+  let sectorChosen = false; // гексы выбранного сектора показываем только после явного выбора
+
+  // Бои, которые действительно относятся к сектору: миссия из списка боёв, чей sectorId == id сектора.
+  // Поле sector.scenarioId в данных — запасная привязка к чужому бою (Мощун/Мост), её не используем для показа.
+  function dedicatedMissionsFor(sectorId) {
+    return (Array.isArray(missions) ? missions : []).filter((m) => m && m.sectorId === sectorId && m.category !== "tutorial");
+  }
 
   // Геометрия сектора: geoPolygon из данных; запасной вариант — перевод старых svg-координат.
   function sectorGeoPolygon(sec) {
@@ -440,6 +450,7 @@ export function initCampaignScreen({
       drawHexGrid2d(ctx, w, h, state, proj);
       drawFrontline2d(ctx, proj, state);
       drawSectorBadges2d(ctx, w, h, state, proj);
+      drawSettlementLabels2d(ctx, w, h, proj, map.labelBoxes || []);
     } else {
       map.sectorShapes = [];
       map.labelBoxes = [];
@@ -505,7 +516,7 @@ export function initCampaignScreen({
         const sec = hm.sectorOf(c, r);
         const live = sec ? liveById.get(sec.id) : null;
         const owner = hexOwner2d(c, r, liveById);
-        const isSelSec = !!(live && live.id === selectedSectorId);
+        const isSelSec = sectorChosen && !!(live && live.id === selectedSectorId);
         const isHover = !!(live && live.id === hoverSectorId && !isSelSec);
         if (sec) shapes.push({ id: sec.id, col: c, row: r });
         const fill = HEX_FILL_2D[owner];
@@ -529,12 +540,19 @@ export function initCampaignScreen({
     map.sectorShapes = shapes;
 
     // 2) Сама сетка: минимальная толщина, пунктир. Каждое ребро рисуется один раз.
+    //    На обзорном (дальнем) масштабе глобальная сетка скрыта — рельеф, реки и города читаются.
+    //    Появляется плавно, когда 5-км гекс на экране становится крупнее порога.
+    const spacingPx = hexSpacingPx2d(proj);
+    const gridAlpha = clamp((spacingPx - HEX_SHOW_PX_2D) / 6, 0, 1);
+    window.__camp2dHexView = { zoom: Math.round(view.zoom * 100) / 100, spacingPx: Math.round(spacingPx * 10) / 10, globalHexes: gridAlpha > 0, gridAlpha: Math.round(gridAlpha * 100) / 100, selectedSectorHexes: sectorChosen ? selectedSectorId : null };
     ctx.save();
+    ctx.globalAlpha = gridAlpha;
     ctx.strokeStyle = "rgba(28, 36, 28, 0.62)";
     ctx.lineWidth = 0.6;
     ctx.lineCap = "butt";
     ctx.setLineDash([3, 3]);
     ctx.beginPath();
+    if (gridAlpha <= 0) { ctx.restore(); } else {
     for (let r = 0; r < hg.rows; r++) {
       for (let c = 0; c < hg.cols; c++) {
         const [cx, cy] = hm.centerM(c, r);
@@ -553,9 +571,10 @@ export function initCampaignScreen({
     }
     ctx.stroke();
     ctx.restore();
+    }
 
     // 3) Выбранный сектор — чуть ярче пунктирный контур его гексов; тапнутый гекс — ещё ярче.
-    if (selectedCells.length) {
+    if (selectedCells.length && sectorChosen) {
       ctx.save();
       ctx.strokeStyle = "rgba(180, 83, 9, 0.98)";
       ctx.lineWidth = 1.25;
@@ -579,6 +598,19 @@ export function initCampaignScreen({
       ctx.restore();
     }
     ctx.setLineDash([]);
+  }
+
+  // Размер 5-км гекса на экране (расстояние между центрами соседних по столбцу гексов), px.
+  function hexSpacingPx2d(proj) {
+    const hm = hexModel;
+    const c = Math.floor(hm.hg.cols / 2);
+    const r = Math.floor(hm.hg.rows / 2);
+    const c2 = c + 1 < hm.hg.cols ? c + 1 : c - 1;
+    const a = hm.centerM(c, r);
+    const b = hm.centerM(c2, r);
+    const [x0, y0] = proj(...hm.mToLonLat(a[0], a[1]));
+    const [x1, y1] = proj(...hm.mToLonLat(b[0], b[1]));
+    return Math.hypot(x1 - x0, y1 - y0);
   }
 
   // ---- ЛБС: живая граница гексов (ЗСУ/спорные) ↔ РФ, как в 2.5D ----
@@ -745,13 +777,81 @@ export function initCampaignScreen({
     map.frontLines = lines.length;
   }
 
+  // Подписи населённых пунктов поверх топокарты: тёмная полупрозрачная плашка, светлый текст ≥ 12 px.
+  function drawSettlementLabels2d(ctx, w, h, proj, avoid = []) {
+    const list = campaignData.landmarks || [];
+    if (!list.length) return;
+    // На узком мобильном обзорном виде свои подписи пунктов не рисуем: плашки секторов и так плотные,
+    // а названия городов есть на самой топокарте.
+    if (w < 560 && view.zoom < 8.2) { window.__camp2dCities = []; return; }
+    const narrow = w < 560;
+    const font = (narrow ? "700 12px" : "700 12.5px") + " system-ui, sans-serif";
+    ctx.save();
+    ctx.font = font;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.setLineDash([]);
+    const placed = [];
+    const boxes = [];
+    for (const lm of list) {
+      if (lm.lon == null || lm.lat == null) continue;
+      const [x, y] = proj(lm.lon, lm.lat);
+      if (x < -40 || y < -20 || x > w + 40 || y > h + 20) continue;
+      const air = lm.kind === "airfield";
+      const name = String(lm.name || "");
+      const tw = ctx.measureText(name).width;
+      const bw = Math.ceil(tw + (narrow ? 20 : 22));
+      const bh = narrow ? 19 : 21;
+      // Подпись справа-снизу от точки, чтобы не закрывать сам пункт.
+      let bx = x + 6;
+      let by = y + 5;
+      if (bx + bw > w - 3) bx = x - 6 - bw;
+      bx = clamp(bx, 3, Math.max(3, w - bw - 3));
+      by = clamp(by, 28, Math.max(28, h - bh - 64));
+      const overlaps = (p) => bx < p.x + p.w + 2 && bx + bw + 2 > p.x && by < p.y + p.h + 2 && by + bh + 2 > p.y;
+      // Не перекрываем плашки секторов: пробуем другие стороны от точки, иначе пропускаем подпись.
+      const cands = [[x + 6, y + 5], [x + 6, y - 5 - bh], [x - 6 - bw, y + 5], [x - 6 - bw, y - 5 - bh]];
+      let placedOk = false;
+      for (const [cx0, cy0] of cands) {
+        bx = clamp(cx0, 3, Math.max(3, w - bw - 3));
+        by = clamp(cy0, 28, Math.max(28, h - bh - 64));
+        if (!avoid.some(overlaps) && !placed.some(overlaps)) { placedOk = true; break; }
+      }
+      if (!placedOk) continue;
+      placed.push({ x: bx, y: by, w: bw, h: bh });
+      boxes.push({ x: bx, y: by, w: bw, h: bh, name, air, px: x, py: y });
+    }
+    for (const b of boxes) {
+      ctx.fillStyle = b.air ? "#fbbf24" : "#93c5fd";
+      ctx.beginPath();
+      ctx.arc(b.px, b.py, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(10, 14, 10, 0.8)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      roundRect(ctx, b.x, b.y, b.w, b.h, 6);
+      ctx.fillStyle = "rgba(18, 24, 18, 0.84)";
+      ctx.fill();
+      ctx.strokeStyle = b.air ? "rgba(251, 191, 36, 0.7)" : "rgba(243, 244, 238, 0.28)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+      ctx.shadowBlur = 2;
+      ctx.fillStyle = b.air ? "#fde68a" : "#f3f4ee";
+      ctx.fillText(b.name, b.x + (narrow ? 7 : 8), b.y + b.h / 2 + 0.5);
+      ctx.shadowBlur = 0;
+    }
+    ctx.restore();
+    window.__camp2dCities = boxes.map((b) => b.name);
+  }
+
   // Компактные полупрозрачные тёмно-оливковые плашки секторов в центроидах (как бейджи 2.5D).
   function drawSectorBadges2d(ctx, w, h, state, proj) {
     const hm = hexModel;
     const narrow = w < 560;
-    const nameFont = (narrow ? "700 10px" : "700 11px") + " system-ui, sans-serif";
-    const subFont = (narrow ? "600 8.5px" : "600 9.5px") + " system-ui, sans-serif";
-    const maxTextW = narrow ? 150 : 190;
+    const nameFont = (narrow ? "700 12px" : "700 13.5px") + " system-ui, sans-serif";
+    const subFont = (narrow ? "600 10.5px" : "600 12px") + " system-ui, sans-serif";
+    const maxTextW = narrow ? 160 : 220;
     const boxes = [];
     const fit = (txt) => {
       if (ctx.measureText(txt).width <= maxTextW) return txt;
@@ -768,8 +868,8 @@ export function initCampaignScreen({
       const w1 = ctx.measureText(shortName).width;
       ctx.font = subFont;
       const w2 = ctx.measureText(sub).width;
-      const bw = Math.ceil(Math.max(w1, w2) + (narrow ? 12 : 16));
-      const bh = narrow ? 27 : 30;
+      const bw = Math.ceil(Math.max(w1, w2) + (narrow ? 14 : 18));
+      const bh = narrow ? 33 : 38;
       const [ax, ay] = proj(ll[0], ll[1]);
       boxes.push({ id: sec.id, sec, shortName, sub, bw, bh, ax, ay, x: ax - bw / 2, y: ay - bh / 2 });
     }
@@ -817,20 +917,24 @@ export function initCampaignScreen({
         ctx.lineWidth = 0.8;
         ctx.stroke();
       }
-      roundRect(ctx, b.x, b.y, b.bw, b.bh, 7);
-      ctx.fillStyle = isSel ? "rgba(23, 37, 64, 0.84)" : "rgba(24, 28, 23, 0.74)";
+      roundRect(ctx, b.x, b.y, b.bw, b.bh, 8);
+      ctx.fillStyle = isSel && sectorChosen ? "rgba(23, 37, 64, 0.9)" : "rgba(18, 24, 18, 0.84)";
       ctx.fill();
-      ctx.strokeStyle = isSel ? "#93c5fd" : HEX_BADGE_STROKE[sec.owner] || "#94a3b8";
-      ctx.lineWidth = isSel ? 1.6 : 1;
+      ctx.strokeStyle = isSel && sectorChosen ? "#93c5fd" : HEX_BADGE_STROKE[sec.owner] || "#94a3b8";
+      ctx.lineWidth = isSel && sectorChosen ? 1.8 : 1;
       ctx.stroke();
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+      ctx.shadowBlur = 2;
       ctx.font = nameFont;
-      ctx.fillStyle = "#f8fafc";
+      ctx.fillStyle = "#f3f4ee";
       ctx.fillText(b.shortName, cx, b.y + b.bh * 0.35);
       ctx.font = subFont;
       ctx.fillStyle = HEX_BADGE_SUB[sec.owner] || "#e2e8f0";
       ctx.fillText(b.sub, cx, b.y + b.bh * 0.72);
+      ctx.restore();
     }
     ctx.textAlign = "left";
     map.labelBoxes = boxes.map((b) => ({ id: b.id, x: b.x, y: b.y, w: b.bw, h: b.bh }));
@@ -945,6 +1049,7 @@ export function initCampaignScreen({
   function selectSector(id) {
     if (!id) return;
     selectedSectorId = id;
+    sectorChosen = true;
     statusNotice = "";
     activeSheet = "sector";
     render();
@@ -1105,6 +1210,7 @@ export function initCampaignScreen({
   function focusSectorOnMap(sectorId, openDrawer = true) {
     if (!sectorId) return;
     selectedSectorId = sectorId;
+    sectorChosen = true;
     statusNotice = "";
     if (mapMode === "25d" && geo25d) {
       geo25d.focusSector(sectorId);
@@ -1128,16 +1234,20 @@ export function initCampaignScreen({
     const host25d = container.querySelector("#campMap25dHost");
     const canvas2d = container.querySelector("#campMapCanvas");
     const attr2d = container.querySelector(".camp-map-attr");
-    const btnMode = container.querySelector("#campToggle25d");
+    const seg2d = container.querySelector("#campMode2d");
+    const seg25d = container.querySelector("#campMode25d");
     const btnAngle = container.querySelector("#campCamAngle");
 
     if (host25d) host25d.style.display = is25d ? "block" : "none";
     if (canvas2d) canvas2d.style.display = is25d ? "none" : "block";
     if (attr2d) attr2d.style.display = is25d ? "none" : "block";
-    if (btnMode) {
-      btnMode.textContent = is25d ? "2D" : "2.5D";
-      btnMode.title = is25d ? "Переключить на 2D-топокарту" : "Переключить на 2.5D-рельеф";
-      btnMode.classList.toggle("active", is25d);
+    if (seg2d) {
+      seg2d.classList.toggle("active", !is25d);
+      seg2d.setAttribute("aria-pressed", is25d ? "false" : "true");
+    }
+    if (seg25d) {
+      seg25d.classList.toggle("active", is25d);
+      seg25d.setAttribute("aria-pressed", is25d ? "true" : "false");
     }
     if (btnAngle) {
       btnAngle.style.display = is25d ? "flex" : "none";
@@ -1152,9 +1262,11 @@ export function initCampaignScreen({
     if (!host) return;
     if (!geo25d) {
       geo25d = createGeo25dCampaignView(host, {
+        missions: missionList,
         onSectorSelect(secId) {
           if (!secId) return;
           selectedSectorId = secId;
+          sectorChosen = true;
           statusNotice = "";
           activeSheet = "sector";
           legendOpen = false;
@@ -1170,7 +1282,7 @@ export function initCampaignScreen({
     geo25d.setActive(true);
     await geo25d.init();
     if (geo25d) {
-      geo25d.syncCampaignState(getState(), selectedSectorId);
+      geo25d.syncCampaignState(getState(), selectedSectorId, sectorChosen);
       syncMapModeUi();
     }
   }
@@ -1202,9 +1314,14 @@ export function initCampaignScreen({
   }
 
   function planSector(sectorId, missionType) {
-    const sec = (campaignData.sectors || []).find((x) => x.id === sectorId);
-    const scenId = sec && sec.scenarioId;
-    const m = missionList.find((x) => x.id === scenId) || null;
+    // Только собственный бой сектора; чужой бой по запасной привязке не запускаем.
+    const m = dedicatedMissionsFor(sectorId)[0] || null;
+    if (!m) {
+      statusNotice = "Бой пока не готов";
+      updatePanels();
+      return;
+    }
+    const scenId = m.id;
     close();
     if (onPlanMission) onPlanMission(m, { sectorId, missionType, scenarioId: scenId });
     else if (onOpenMdmp) onOpenMdmp(sectorId, missionType, { scenarioId: scenId, mission: m });
@@ -1234,13 +1351,15 @@ export function initCampaignScreen({
   function renderSectorSheetHtml(state, selSector) {
     if (!selSector) return "";
     const allowed = getAllowedActions(state, selSector.id);
-    const combatActions = allowed.actions.filter((a) => !a.nonCombat);
-    const nonCombatActions = allowed.actions.filter((a) => a.nonCombat);
+    const isNonCombatAction = (a) => !!a.nonCombat || a.isCombat === false;
+    const combatActions = allowed.actions.filter((a) => !isNonCombatAction(a));
+    const nonCombatActions = allowed.actions.filter((a) => isNonCombatAction(a));
     const primaryCombat = combatActions[0] || null;
     const secondaryCombat = combatActions.slice(1);
     const secData = dataSectorById.get(selSector.id) || selSector;
-    const linkedMission = secData.scenarioId ? missionList.find((m) => m.id === secData.scenarioId) : null;
-    const sectorMissions = missionList.filter((m) => m.sectorId === selSector.id && (!linkedMission || m.id !== linkedMission.id));
+    const dedicated = dedicatedMissionsFor(selSector.id);
+    const linkedMission = dedicated[0] || null;
+    const sectorMissions = missionList.filter((m) => m.sectorId === selSector.id && !dedicated.includes(m));
 
     const hexBit = selectedHexInfo && selectedHexInfo.sector?.id === selSector.id
       ? `<span class="tvd-meta-tag">Гекс [${selectedHexInfo.col},${selectedHexInfo.row}] · ${selectedHexInfo.elevM} м</span>`
@@ -1273,17 +1392,23 @@ export function initCampaignScreen({
         <div><span>Противник</span><b>${esc(selSector.enemyStrengthEst || "—")}</b></div>
       </div>
 
-      ${linkedMission ? `
+      ${dedicated.length ? dedicated.map((dm) => `
         <div class="tvd-linked-mission">
           <div class="tvd-linked-label">Исторический бой сектора</div>
-          <div class="tvd-linked-title">⚔ ${esc(linkedMission.shortTitle || linkedMission.title)}</div>
-          <div class="tvd-linked-sub">${esc(linkedMission.scaleLabel || "")} · ${esc(linkedMission.date || "")}</div>
+          <div class="tvd-linked-title">⚔ ${esc(dm.shortTitle || dm.title)}</div>
+          <div class="tvd-linked-sub">${esc(dm.scaleLabel || "")} · ${esc(dm.date || "")}</div>
         </div>
-      ` : ""}
+      `).join("") : `
+        <div class="tvd-linked-mission tvd-battle-not-ready" data-battle-not-ready="1">
+          <div class="tvd-linked-label">Бой сектора</div>
+          <div class="tvd-linked-title">Бой пока не готов</div>
+          <div class="tvd-linked-sub">Для этого сектора ещё нет своего сценария боя. Разведка и другие действия штаба доступны.</div>
+        </div>
+      `}
 
       <div class="tvd-sheet-actions">
-        ${primaryCombat ? `
-          <button type="button" class="tvd-sheet-btn primary wide" data-act="${esc(primaryCombat.type)}" data-noncombat="0">
+        ${primaryCombat && dedicated.length ? `
+          <button type="button" class="tvd-sheet-btn primary wide" data-act="${esc(primaryCombat.type || primaryCombat.id)}" data-noncombat="0">
             <span>⚔ Планировать бой · ${esc(String(primaryCombat.label || "").split(" (")[0])} →</span>
             <small>${esc(primaryCombat.desc)}</small>
           </button>
@@ -1291,14 +1416,14 @@ export function initCampaignScreen({
 
         ${secondaryCombat.length || nonCombatActions.length ? `
           <div class="tvd-sheet-subactions">
-            ${secondaryCombat.map((a) => `
-              <button type="button" class="tvd-sheet-btn" data-act="${esc(a.type)}" data-noncombat="0">
+            ${(dedicated.length ? secondaryCombat : []).map((a) => `
+              <button type="button" class="tvd-sheet-btn" data-act="${esc(a.type || a.id)}" data-noncombat="0">
                 <span>${esc(a.label)}</span>
                 <small>${esc(a.desc)}</small>
               </button>
             `).join("")}
             ${nonCombatActions.map((a) => `
-              <button type="button" class="tvd-sheet-btn ghost" data-act="${esc(a.type)}" data-noncombat="1">
+              <button type="button" class="tvd-sheet-btn ghost" data-act="${esc(a.type || a.id)}" data-noncombat="1">
                 <span>${esc(a.label)}</span>
                 <small>${esc(a.desc)}</small>
               </button>
@@ -1426,6 +1551,10 @@ export function initCampaignScreen({
       tapHint.classList.toggle("hidden", !!activeSheet || legendOpen);
     }
 
+    const scorePop = container.querySelector("#campScoreExplain");
+    if (scorePop) scorePop.classList.toggle("open", !!scoreExplainOpen);
+    statusPill?.setAttribute("aria-expanded", scoreExplainOpen ? "true" : "false");
+
     // Легенда
     const legendPop = container.querySelector("#campLegendPop");
     if (legendPop) {
@@ -1499,7 +1628,7 @@ export function initCampaignScreen({
     }
 
     if (mapMode === "25d" && geo25d) {
-      geo25d.syncCampaignState(state, selectedSectorId);
+      geo25d.syncCampaignState(state, selectedSectorId, sectorChosen);
     } else if (mapMode === "2d" && map) {
       scheduleDraw();
     }
@@ -1524,14 +1653,22 @@ export function initCampaignScreen({
             </div>
           </div>
           <div class="tvd-mode-stack" aria-label="Режимы карты ТВД">
-            <button id="campToggle25d" class="tvd-glass-btn compact active" type="button" title="Переключить 2.5D / 2D">2D</button>
+            <div class="camp-mode-seg" id="campModeSeg" role="group" aria-label="Режим карты ТВД">
+              <button id="campMode2d" class="camp-mode-seg-btn" type="button" data-map-mode="2d" aria-pressed="false" title="2D-топокарта OpenTopoMap">2D</button>
+              <button id="campMode25d" class="camp-mode-seg-btn active" type="button" data-map-mode="25d" aria-pressed="true" title="2.5D-рельеф">2.5D</button>
+            </div>
             <button id="campCamAngle" class="tvd-glass-btn compact" type="button" title="Угол камеры">Сверху</button>
           </div>
         </div>
 
         <!-- Плавающий верхний правый статус-пил -->
         <div class="tvd-hud-tr">
-          <button id="campStatusPill" class="tvd-status-pill" type="button" title="Штаб и состояние кампании"></button>
+          <button id="campStatusPill" class="tvd-status-pill" type="button" aria-expanded="false" aria-controls="campScoreExplain" title="ОП — Очки победы (контроль секторов и исход боёв). Дов. — Доверие штаба (доступ к резервам, технике и поддержке). Нажмите, чтобы показать пояснение."></button>
+          <div id="campScoreExplain" class="camp-score-explain" role="note" aria-label="Что значат ОП и Дов.">
+            <div><b>ОП</b> — Очки победы <span>(контроль секторов и исход боёв)</span></div>
+            <div><b>Дов.</b> — Доверие штаба <span>(доступ к резервам, технике и поддержке)</span></div>
+            <div class="camp-score-colors"><span><i class="zsu"></i>синий — ЗСУ</span><span><i class="contested"></i>жёлтый — бои</span><span><i class="rf"></i>красный — РФ</span></div>
+          </div>
         </div>
 
         <!-- Подсказка выбора боя на карте -->
@@ -1585,8 +1722,11 @@ export function initCampaignScreen({
       close();
       if (onBackToMenu) onBackToMenu();
     });
-    container.querySelector("#campToggle25d")?.addEventListener("click", () => {
-      setMapMode(mapMode === "25d" ? "2d" : "25d");
+    container.querySelector("#campMode2d")?.addEventListener("click", () => {
+      if (mapMode !== "2d") setMapMode("2d");
+    });
+    container.querySelector("#campMode25d")?.addEventListener("click", () => {
+      if (mapMode !== "25d") setMapMode("25d");
     });
     container.querySelector("#campCamAngle")?.addEventListener("click", () => {
       if (!geo25d) return;
@@ -1594,7 +1734,8 @@ export function initCampaignScreen({
       syncMapModeUi();
     });
     container.querySelector("#campStatusPill")?.addEventListener("click", () => {
-      setSheet(activeSheet === "hq" ? null : "hq");
+      scoreExplainOpen = !scoreExplainOpen;
+      updatePanels();
     });
     container.querySelector("#campZoomIn")?.addEventListener("click", () => {
       if (mapMode === "25d" && geo25d) geo25d.zoomBy(0.76);
