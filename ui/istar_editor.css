@@ -1,0 +1,554 @@
+/* ui/istar_editor.css — Этап 2 ISTAR: редактор зон NAI/TAI и матрицы задач, уведомления командиру.
+   Тёмно-оливковая полупрозрачная палитра как в ui/istar_layer.css, ui/menu.css и ui/campaign_mdmp.css.
+   Mobile-first: нижняя панель на узких экранах, правая панель от 761px. Все классы с префиксом istar-ed- / istar-toast-. */
+
+.istar-ed,
+.istar-ed-placebar,
+.istar-ed-launcher,
+.istar-toast-host {
+  --istar-ed-glass: rgba(25, 30, 24, 0.94);
+  --istar-ed-card: rgba(34, 40, 32, 0.90);
+  --istar-ed-sub: rgba(24, 29, 23, 0.85);
+  --istar-ed-border: rgba(255, 255, 255, 0.11);
+  --istar-ed-border-strong: rgba(255, 255, 255, 0.18);
+  --istar-ed-accent: #3b82f6;
+  --istar-ed-text: #f1f5f9;
+  --istar-ed-muted: rgba(203, 213, 225, 0.78);
+  --istar-ed-nai: #60a5fa;
+  --istar-ed-tai: #fbbf24;
+  --istar-ed-ok: #86efac;
+  --istar-ed-warn: #fca5a5;
+  --istar-ed-danger: #ef4444;
+  box-sizing: border-box;
+  color: var(--istar-ed-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.istar-ed *,
+.istar-ed-placebar *,
+.istar-toast-host * {
+  box-sizing: border-box;
+}
+
+.istar-ed[hidden],
+.istar-ed-placebar[hidden],
+.istar-ed-pane[hidden],
+.istar-ed-msg[hidden],
+.istar-ed-indcustom[hidden] {
+  display: none !important;
+}
+
+/* Панель: мобильная нижняя шторка */
+.istar-ed {
+  position: fixed;
+  left: max(6px, env(safe-area-inset-left));
+  right: max(6px, env(safe-area-inset-right));
+  bottom: 0;
+  z-index: 76;
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  max-height: min(74dvh, 680px);
+  background: var(--istar-ed-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--istar-ed-border-strong);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* В режиме постановки / переноса панель сжимается, чтобы карта была доступна для касания */
+.istar-ed.istar-ed-compact {
+  max-height: min(34dvh, 280px);
+}
+
+.istar-ed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 4px 14px;
+  flex: 0 0 auto;
+}
+
+.istar-ed-titlewrap { min-width: 0; }
+
+.istar-ed-kicker {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(148, 163, 184, 0.88);
+}
+
+.istar-ed-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.istar-ed-iconbtn {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--istar-ed-border);
+  background: var(--istar-ed-sub);
+  color: var(--istar-ed-text);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.istar-ed-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px 10px 8px;
+  flex: 0 0 auto;
+}
+
+.istar-ed-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--istar-ed-border);
+  background: var(--istar-ed-sub);
+  color: var(--istar-ed-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.istar-ed-tab.istar-ed-on {
+  color: var(--istar-ed-text);
+  border-color: rgba(96, 165, 250, 0.6);
+  background: rgba(59, 130, 246, 0.18);
+}
+
+.istar-ed-msg {
+  margin: 0 10px 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  background: var(--istar-ed-sub);
+  border: 1px solid var(--istar-ed-border);
+  flex: 0 0 auto;
+  overflow-wrap: anywhere;
+}
+.istar-ed-msg[data-kind="warn"] { border-color: rgba(252, 165, 165, 0.5); color: #fecaca; }
+.istar-ed-msg[data-kind="ok"] { border-color: rgba(134, 239, 172, 0.45); color: #bbf7d0; }
+
+.istar-ed-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 10px 12px;
+}
+
+.istar-ed-card {
+  background: var(--istar-ed-card);
+  border: 1px solid var(--istar-ed-border);
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 8px;
+  min-width: 0;
+}
+
+.istar-ed-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.istar-ed-between { justify-content: space-between; }
+
+.istar-ed-subtitle { font-size: 14px; font-weight: 700; }
+
+.istar-ed-counter {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--istar-ed-sub);
+  border: 1px solid var(--istar-ed-border-strong);
+  white-space: nowrap;
+}
+
+.istar-ed-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  min-width: 0;
+}
+
+.istar-ed-label {
+  font-size: 12px;
+  color: var(--istar-ed-muted);
+}
+
+.istar-ed-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--istar-ed-border-strong);
+  background: rgba(14, 18, 13, 0.85);
+  color: var(--istar-ed-text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.istar-ed-note { resize: vertical; min-height: 56px; }
+.istar-ed-indcustom { margin-top: 6px; }
+
+.istar-ed-seg {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.istar-ed-segbtn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--istar-ed-border-strong);
+  background: var(--istar-ed-sub);
+  color: var(--istar-ed-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.istar-ed-segbtn.istar-ed-on { color: var(--istar-ed-text); }
+.istar-ed-segbtn.istar-ed-nai.istar-ed-on { border-color: var(--istar-ed-nai); background: rgba(96, 165, 250, 0.18); }
+.istar-ed-segbtn.istar-ed-tai.istar-ed-on { border-color: var(--istar-ed-tai); background: rgba(251, 191, 36, 0.16); }
+
+.istar-ed-radius,
+.istar-ed-due {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.istar-ed-step {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--istar-ed-border-strong);
+  background: var(--istar-ed-sub);
+  color: var(--istar-ed-text);
+  font-size: 22px;
+  cursor: pointer;
+}
+.istar-ed-step:disabled { opacity: 0.4; cursor: default; }
+
+.istar-ed-radiusval {
+  flex: 1 1 auto;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(14, 18, 13, 0.6);
+  font-weight: 700;
+}
+
+.istar-ed-dueinput {
+  flex: 1 1 auto;
+  text-align: center;
+  font-weight: 700;
+}
+
+.istar-ed-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--istar-ed-border-strong);
+  background: var(--istar-ed-sub);
+  color: var(--istar-ed-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.istar-ed-btn:disabled { opacity: 0.45; cursor: default; }
+.istar-ed-btn.istar-ed-on { border-color: var(--istar-ed-tai); }
+
+.istar-ed-primary {
+  background: rgba(59, 130, 246, 0.28);
+  border-color: rgba(96, 165, 250, 0.65);
+}
+
+.istar-ed-danger {
+  border-color: rgba(239, 68, 68, 0.55);
+  color: #fecaca;
+}
+
+.istar-ed-placebtn,
+.istar-ed-addtask {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.istar-ed-hint {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--istar-ed-muted);
+  overflow-wrap: anywhere;
+}
+.istar-ed-hint-warn { color: #fecaca; }
+
+.istar-ed-empty {
+  margin: 4px 2px 8px;
+  font-size: 13px;
+  color: var(--istar-ed-muted);
+}
+
+.istar-ed-zone.istar-ed-selected { border-color: rgba(96, 165, 250, 0.6); }
+
+.istar-ed-zonehead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.istar-ed-badge {
+  flex: 0 0 auto;
+  min-width: 44px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.istar-ed-badge-nai { color: #dbeafe; border: 1px dashed var(--istar-ed-nai); }
+.istar-ed-badge-tai { color: #fef3c7; border: 1px solid var(--istar-ed-tai); }
+
+.istar-ed-zoneinfo { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.istar-ed-zonename { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.istar-ed-zonemeta { font-size: 12px; color: var(--istar-ed-muted); }
+.istar-ed-chev { flex: 0 0 auto; color: var(--istar-ed-muted); }
+
+.istar-ed-zoneedit { border-top: 1px solid var(--istar-ed-border); margin-top: 6px; padding-top: 2px; }
+
+.istar-ed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.istar-ed-actions .istar-ed-btn { flex: 1 1 auto; }
+
+.istar-ed-taskid { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+
+.istar-ed-status {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--istar-ed-border-strong);
+  white-space: nowrap;
+}
+.istar-ed-status-active { color: #bfdbfe; border-color: rgba(96, 165, 250, 0.6); }
+.istar-ed-status-found { color: #bbf7d0; border-color: rgba(134, 239, 172, 0.6); }
+.istar-ed-status-overdue { color: #fecaca; border-color: rgba(252, 165, 165, 0.7); }
+.istar-ed-status-completed { color: #d9f99d; border-color: rgba(190, 242, 100, 0.5); }
+
+.istar-ed-taskrows,
+.istar-toast-rows {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 10px;
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+.istar-ed-taskrows dt,
+.istar-toast-rows dt { color: var(--istar-ed-muted, rgba(203, 213, 225, 0.78)); }
+.istar-ed-taskrows dd,
+.istar-toast-rows dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Полоса режима постановки */
+.istar-ed-placebar {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 77;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 16px);
+  padding: 4px 4px 4px 12px;
+  border-radius: 14px;
+  background: var(--istar-ed-glass);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+.istar-ed-placetext { font-size: 13px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+
+.istar-ed-launcher {
+  position: fixed;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  z-index: 75;
+  min-width: 56px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--istar-ed-border-strong);
+  background: var(--istar-ed-glass);
+  color: var(--istar-ed-text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Уведомления командиру */
+.istar-toast-host {
+  position: fixed;
+  top: max(56px, calc(env(safe-area-inset-top) + 52px));
+  left: max(8px, env(safe-area-inset-left));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 78;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.istar-toast-host.istar-toast-bottom {
+  top: auto;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
+.istar-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 8px 4px 10px 10px;
+  border-radius: 14px;
+  background: var(--istar-ed-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--istar-ed-border-strong);
+  border-left: 4px solid var(--istar-ed-nai);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  animation: istar-toast-in 0.18s ease-out;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.istar-toast-found.istar-toast-tai { border-left-color: var(--istar-ed-tai); }
+.istar-toast-overdue { border-left-color: var(--istar-ed-danger); }
+
+.istar-toast-leaving { opacity: 0; transform: translateY(-8px); }
+
+@keyframes istar-toast-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.istar-toast-icon {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  margin-top: 6px;
+}
+.istar-toast-found .istar-toast-icon { color: var(--istar-ed-nai); }
+.istar-toast-found.istar-toast-tai .istar-toast-icon { color: var(--istar-ed-tai); }
+.istar-toast-overdue .istar-toast-icon { color: #fca5a5; }
+
+.istar-toast-body { flex: 1 1 auto; min-width: 0; padding: 4px 0; }
+.istar-toast-focusable { cursor: pointer; min-height: 44px; }
+
+.istar-toast-kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(148, 163, 184, 0.88);
+}
+
+.istar-toast-title { font-size: 14.5px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.istar-toast-overdue .istar-toast-title { color: #fecaca; }
+.istar-toast-msg { margin-top: 4px; font-size: 13px; }
+
+.istar-toast-close {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--istar-ed-border);
+  background: var(--istar-ed-sub);
+  color: var(--istar-ed-text);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Планшет / компьютер: правая панель */
+@media (min-width: 761px) {
+  .istar-ed {
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    top: max(64px, calc(env(safe-area-inset-top) + 56px));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: 380px;
+    max-height: none;
+    border-bottom: 1px solid var(--istar-ed-border-strong);
+    border-radius: 18px;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.56);
+  }
+  .istar-ed.istar-ed-compact { max-height: none; }
+  .istar-toast-host {
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    width: 400px;
+  }
+  .istar-ed ~ .istar-toast-host { right: calc(404px + env(safe-area-inset-right)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .istar-toast { animation: none; transition: none; }
+}
