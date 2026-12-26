@@ -802,8 +802,10 @@ function handleRadialAction(item, u) {
       const res = ui.game.splitUnit ? ui.game.splitUnit(u.id, { mode: "half" }) : { ok: false, reason: "Деление недоступно" };
       if (!res.ok && ui.game.mergeUnits) {
         const mRes = ui.game.mergeUnits(u.id);
+        if (mRes.ok) markImmediateAction();
         flash(mRes.ok ? "Отряд объединён" : (res.reason || "Нельзя разделить отряд"));
       } else {
+        if (res.ok) markImmediateAction();
         flash(res.ok ? "Отряд разделён на 2 подгруппы" : (res.reason || "Нельзя разделить"));
       }
       break;
@@ -937,7 +939,7 @@ function updateHud() {
   const sameHexParts = sel && isOwn(s, sel) ? s.units.filter((u) => u.alive && u.side === sel.side && u.x === sel.x && u.y === sel.y && (u.rootUnitId || u.id) === (sel.rootUnitId || sel.id)) : [];
   $("btnMerge").disabled = !own || sameHexParts.length < 2;
   const dropBtn = $("btnDropCargo");
-  if (dropBtn && sel) dropBtn.onclick = () => { const r = ui.game.dropUnitCargo(sel.id, { auto: true }); if (r.ok) flash("Сброшено " + r.droppedKg + " кг"); refresh(); };
+  if (dropBtn && sel) dropBtn.onclick = () => { const r = ui.game.dropUnitCargo(sel.id, { auto: true }); if (r.ok) { markImmediateAction(); flash("Сброшено " + r.droppedKg + " кг"); } refresh(); };
   const selPrep = sel && isOwn(s, sel) ? ui.orders.standingOf(sel.id) : null;
   $("btnCancel").disabled = !own || (!order && !selPrep);
   const ot = ui.orders.orderType;
@@ -1176,6 +1178,7 @@ function setTopoUnderlay(enabled) {
 }
 
 function refresh() {
+  if (ui.game) snapshotStandingForPlanning();
   updateHud(); updateExplain(); updateDetection();
   if (ui.viewSide && V().phase === "handover" && !ui.animating) for (const id of ["unitList", "unitCard", "explainBody", "detectBody", "turnLog"]) $(id).innerHTML = "";
   ui.map.draw();
@@ -1365,9 +1368,97 @@ function showHandover() {
   $("info").style.display = "none";
 }
 
-function endPlanning() {
+
+// ---- Подтверждение конца хода без приказов ----
+function planningKey(s) {
+  return String(s.turn) + ":" + String(s.planningSide || ui.viewSide || "");
+}
+
+function snapshotStandingForPlanning() {
+  try {
+    const s = V();
+    if (!s || s.phase !== "plan") return;
+    const key = planningKey(s);
+    if (!ui.standingBaseline || ui.standingBaseline.key !== key) {
+      ui.standingBaseline = { key, json: JSON.stringify(s.standingOrders || {}) };
+      ui.immediateActionsInPlanning = 0;
+    }
+  } catch (_) {}
+}
+
+function markImmediateAction() {
+  ui.immediateActionsInPlanning = (ui.immediateActionsInPlanning || 0) + 1;
+}
+
+function activeSideHasOrders() {
+  const s = V();
+  if (!s) return true;
+  snapshotStandingForPlanning();
+  if (ui.orders && (ui.orders.pending || ui.orders.pendingFire)) return true;
+  if (Object.keys(s.orders || {}).length > 0) return true;
+  if (s.fireSupport && Array.isArray(s.fireSupport.pendingRequests) && s.fireSupport.pendingRequests.length > 0) return true;
+  if (ui.immediateActionsInPlanning > 0) return true;
+  if (ui.standingBaseline && ui.standingBaseline.key === planningKey(s) &&
+      JSON.stringify(s.standingOrders || {}) !== ui.standingBaseline.json) return true;
+  return false;
+}
+
+function ensureEndTurnConfirm() {
+  let modal = $("endTurnConfirm");
+  if (modal) return modal;
+  modal = document.createElement("div");
+  modal.id = "endTurnConfirm";
+  modal.className = "endturn-confirm";
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.setAttribute("aria-labelledby", "endTurnConfirmText");
+  modal.setAttribute("aria-hidden", "true");
+  modal.innerHTML = [
+    '<div class="endturn-confirm-card">',
+    '<h3>Конец хода</h3>',
+    '<p id="endTurnConfirmText">Ни одному подразделению не отдано приказов в этом ходе. Завершить ход без приказов?</p>',
+    '<div class="endturn-confirm-actions">',
+    '<button id="endTurnConfirmCancel" type="button">Отмена</button>',
+    '<button id="endTurnConfirmOk" type="button" class="primary">Завершить ход</button>',
+    '</div></div>'].join("");
+  document.body.appendChild(modal);
+  const close = () => {
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+  };
+  modal.querySelector("#endTurnConfirmCancel").addEventListener("click", close);
+  modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+  modal.querySelector("#endTurnConfirmOk").addEventListener("click", () => {
+    close();
+    endPlanning(true);
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.classList.contains("open")) {
+      e.stopPropagation();
+      close();
+    }
+  }, true);
+  return modal;
+}
+
+function requestEndPlanning() {
+  const s = V();
+  if (!s || s.phase !== "plan" || ui.animating) return;
+  if (!activeSideHasOrders()) {
+    const modal = ensureEndTurnConfirm();
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    const cancel = modal.querySelector("#endTurnConfirmCancel");
+    if (cancel) cancel.focus({ preventScroll: true });
+    return;
+  }
+  endPlanning(true);
+}
+
+function endPlanning(confirmed = false) {
   const s = V();
   if (s.phase !== "plan" || ui.animating) return;
+  if (confirmed !== true && !activeSideHasOrders()) { requestEndPlanning(); return; }
   if (ui.orders.pending) ui.orders.confirm();
   if (ui.orders.pendingFire) { ui.orders.discardFire(); flash("Неподтверждённый приказ «Огонь» не отдан"); }
   const before = new Map(s.units.map((u) => [u.id, [u.x, u.y]]));
@@ -1911,7 +2002,7 @@ function bindInput() {
   $("wprev").onclick = () => { ui.weatherTurn = Math.max(1, ui.weatherTurn - 1); showWeather(ui.data.weather, ui.weatherTurn); };
   $("wnext").onclick = () => { ui.weatherTurn = Math.min(ui.data.scenario.turns || ui.data.weather.turns.length, ui.weatherTurn + 1); showWeather(ui.data.weather, ui.weatherTurn); };
 
-  $("endTurn").onclick = endPlanning;
+  $("endTurn").onclick = () => requestEndPlanning();
   $("explainToggle").onclick = () => {
     const box = $("explain");
     const collapsed = box.classList.toggle("collapsed");
@@ -1963,7 +2054,7 @@ function bindInput() {
     const a = Math.floor(n / 2), b = n - a;
     const r = ui.game.splitUnit({ unitId: sel.id, parts: [{ personnel: a, splitRole: "maneuver", keepVehicles: true }, { personnel: b, splitRole: "fire" }] });
     if (!r.ok) flash(r.reason);
-    else { $("splitRow").style.display = "none"; ui.orders.select(r.units[0].id); }
+    else { markImmediateAction(); $("splitRow").style.display = "none"; ui.orders.select(r.units[0].id); }
     refresh();
   };
   $("btnSplitSingle").onclick = () => {
@@ -1975,7 +2066,7 @@ function bindInput() {
     const icon = $("splitIconSelect") ? $("splitIconSelect").value : "rifle";
     const r = ui.game.splitUnit({ unitId: sel.id, parts: [{ personnel: n - 1, splitRole: "maneuver", keepVehicles: true }, { personnel: 1, splitRole: "single", weaponIcon: icon }] });
     if (!r.ok) flash(r.reason);
-    else { $("splitRow").style.display = "none"; ui.orders.select(r.units[1].id); }
+    else { markImmediateAction(); $("splitRow").style.display = "none"; ui.orders.select(r.units[1].id); }
     refresh();
   };
   $("btnMerge").onclick = () => {
@@ -1986,7 +2077,7 @@ function bindInput() {
     if (parts.length < 2) return;
     const r = ui.game.mergeUnits({ unitIds: parts.map((p) => p.id) });
     if (!r.ok) flash(r.reason);
-    else ui.orders.select(r.unit.id);
+    else { markImmediateAction(); ui.orders.select(r.unit.id); }
     refresh();
   };
   $("btnFireConfirm").onclick = () => { const r = ui.orders.confirmFire(); if (!r.ok) flash(r.reason); refresh(); };
@@ -2005,7 +2096,7 @@ function bindInput() {
   $("again").onclick = () => showMenu(false);
   $("toMenu").onclick = () => showMenu(true);
   if ($("mToMenu")) $("mToMenu").onclick = () => showMenu(true);
-  if ($("mEndTurn")) $("mEndTurn").onclick = endPlanning;
+  if ($("mEndTurn")) $("mEndTurn").onclick = () => requestEndPlanning();
   if ($("mZoomIn")) $("mZoomIn").onclick = doZoomIn;
   if ($("mZoomOut")) $("mZoomOut").onclick = doZoomOut;
   if ($("mCenter")) $("mCenter").onclick = () => {
@@ -2072,6 +2163,21 @@ async function main() {
     onOpenRef: () => { if (ui.mdmpCtrl) ui.mdmpCtrl.openPlanningRef("mdmp"); },
   });
 
+  // Встроенное планирование ТВД: подгружаем сценарий выбранной миссии/сектора, чтобы показать реальные подразделения.
+  async function openTvdPlanning(sectorId, missionType = "attack", opts = {}) {
+    let scenarioId = opts.scenarioId || null;
+    if (!scenarioId) {
+      const sec = (ui.campaignData && ui.campaignData.sectors || []).find((x) => x.id === sectorId);
+      scenarioId = (sec && sec.scenarioId) || "hostomel_2022_02_24";
+    }
+    let scenario = null;
+    try { scenario = await loadScenarioById(scenarioId); } catch (_) { scenario = null; }
+    const missions = (ui.scenariosIndex && ui.scenariosIndex.missions) || [];
+    const mission = opts.mission || missions.find((m) => m.id === scenarioId) || null;
+    if (ui.campaignCtrl) ui.campaignCtrl.close();
+    if (ui.mdmpCtrl) ui.mdmpCtrl.open(sectorId, missionType, { ...opts, scenarioId, scenario, mission });
+  }
+
   ui.mdmpCtrl = initMdmpScreen({
     container: $("mdmpScreen"),
     refModal: $("planningRefModal"),
@@ -2082,7 +2188,7 @@ async function main() {
     onBackToMenu: () => showMenu(hasActiveBattle()),
     onLaunchBattle: (mdmpContext) => {
       const sec = (ui.campaignData && ui.campaignData.sectors || []).find((s) => s.id === mdmpContext?.sectorId);
-      const scenId = (sec && sec.scenarioId) || "hostomel_2022_02_24";
+      const scenId = mdmpContext?.scenarioId || (sec && sec.scenarioId) || "hostomel_2022_02_24";
       startScenarioMatch(scenId, "zsu", mdmpContext);
     },
   });
@@ -2093,11 +2199,18 @@ async function main() {
     getState: () => ui.campaignState,
     setState: (next) => { ui.campaignState = next; },
     onBackToMenu: () => showMenu(hasActiveBattle()),
-    onOpenMdmp: (sectorId, missionType) => {
-      if (ui.mdmpCtrl) ui.mdmpCtrl.open(sectorId, missionType);
+    onOpenMdmp: (sectorId, missionType, opts = {}) => {
+      openTvdPlanning(sectorId, missionType, { ...opts, fromSector: true });
     },
     onOpenReference: () => {
       if (ui.mdmpCtrl) ui.mdmpCtrl.openPlanningRef("mdmp");
+    },
+    missions: (scenariosIndex && scenariosIndex.missions) || [],
+    onPlanMission: (mission, extra = null) => {
+      const sectorId = (extra && extra.sectorId) || (mission && mission.sectorId) || "hostomel_bucha_irpin";
+      const scenarioId = (extra && extra.scenarioId) || (mission && mission.id) || null;
+      const missionType = (extra && extra.missionType) || "defend";
+      openTvdPlanning(sectorId, missionType, { scenarioId, mission, fromSector: !!extra });
     },
     onStartTutorial: () => startScenarioMatch("tutorial_full_mechanics", "zsu"),
     onLaunchDirectScenario: (scenId, mode) => startScenarioMatch(scenId, mode || "zsu"),
@@ -2165,14 +2278,9 @@ async function main() {
   ui.menuCtrl = initMainMenu({
     hasActiveBattle,
     hasSavedGame: () => { try { return !!localStorage.getItem(LS_KEY); } catch (_) { return false; } },
-    missions: (scenariosIndex && scenariosIndex.missions) || [],
-    onStartMatch: (mode) => startScenarioMatch("hostomel_2022_02_24", mode),
-    onStartScenario: (scenId, mode) => startScenarioMatch(scenId, mode),
     onResumeBattle: resumeBattle,
     onLoadSaved: () => { loadLocal(); if (ui.menuCtrl) ui.menuCtrl.syncMenuButtons(); },
     onOpenCampaign: () => { $("menu").style.display = "none"; if (ui.campaignCtrl) ui.campaignCtrl.open(); },
-    onOpenMdmp: () => { $("menu").style.display = "none"; if (ui.mdmpCtrl) ui.mdmpCtrl.open("hostomel_bucha_irpin", "counterattack"); },
-    onOpenPlanningRef: () => { if (ui.tutorialCoach) ui.tutorialCoach.recordEvent("ui_ref_or_aar"); if (ui.mdmpCtrl) ui.mdmpCtrl.openPlanningRef("mdmp"); },
   });
 
   ui.radial = createRadialMenu({
@@ -2308,7 +2416,7 @@ async function main() {
       closeTacPopovers();
       if (ui.radial) ui.radial.close(false);
       setRadialPrompt(null);
-      endPlanning();
+      requestEndPlanning();
     });
   }
 
@@ -2327,7 +2435,7 @@ async function main() {
     start: startMatch,
     startScenario: startScenarioMatch,
     openCampaign: () => { $("menu").style.display = "none"; if (ui.campaignCtrl) ui.campaignCtrl.open(); },
-    openMdmp: (sectorId = "hostomel_bucha_irpin", missionType = "counterattack") => { $("menu").style.display = "none"; if (ui.mdmpCtrl) ui.mdmpCtrl.open(sectorId, missionType); },
+    openMdmp: (sectorId = "hostomel_bucha_irpin", missionType = "counterattack") => { $("menu").style.display = "none"; openTvdPlanning(sectorId, missionType, { fromSector: true }); },
     openPlanningRef: (tab = "mdmp") => { if (ui.mdmpCtrl) ui.mdmpCtrl.openPlanningRef(tab); },
     select(id) { ui.orders.select(id); refresh(); },
     setOrderType(t) { ui.orders.setOrderType(t); refresh(); },

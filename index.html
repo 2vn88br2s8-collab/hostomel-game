@@ -429,22 +429,36 @@
       <span>100m HEX</span>
     </div>
 
+    <!-- ТВД: главная секция стартового меню -->
+    <section class="tvd-section" id="tvdSection" aria-label="ТВД">
+      <div class="tvd-head">
+        <span class="tvd-kicker">Театр военных действий</span>
+        <h2>ТВД</h2>
+      </div>
+      <div class="tvd-buttons">
+        <button id="openCampaignBtn" class="tvd-btn tvd-campaign" type="button">
+          <span class="tvd-btn-title">Кампания «Битва за Киев»</span>
+          <span class="tvd-btn-sub">Северный ТВД · 9 секторов · все готовые миссии и планирование</span>
+        </button>
+        <button id="openLbsBtn" class="tvd-btn tvd-lbs" type="button">
+          <span class="tvd-btn-title">ЛБС</span>
+          <span class="tvd-btn-sub">Линия боевого соприкосновения · полная карта фронта</span>
+        </button>
+      </div>
+    </section>
+
     <!-- Левая колонка: планшеты операции и инструментов -->
     <div class="board-col">
       <section class="clipboard">
         <div class="clip-metal" aria-hidden="true"></div>
         <div class="clip-paper">
           <div class="clip-tag">Бойовий наказ · Операція</div>
-          <h3>Гостомель, 24.02.2022</h3>
-          <p>Выберите сторону для старта нового боя или вернитесь к текущей партии.</p>
+          <h3>Текущая партия</h3>
+          <p>Новый бой начинается с ТВД: выберите кампанию, затем задачу или миссию и спланируйте бой. Здесь можно вернуться к текущей или сохранённой партии.</p>
           <div class="clip-actions">
             <button id="menuResume" class="board-btn resume" type="button" style="display:none">▶ Вернуться в бой</button>
             <button id="menuLoad" class="board-btn" type="button" style="display:none">↻ Продолжить сохранённый бой</button>
-            <div class="side-row">
-              <button data-mode="rf" class="board-btn rf" type="button">РФ (атака)</button>
-              <button data-mode="zsu" class="board-btn zsu" type="button">ЗСУ (оборона)</button>
-            </div>
-            <button data-mode="hotseat" class="board-btn" type="button">Вдвоём на одном устройстве</button>
+            <button id="menuGoTvd" class="board-btn primary" type="button">Выбрать задачу на ТВД</button>
           </div>
         </div>
       </section>
@@ -454,10 +468,9 @@
         <div class="clip-paper">
           <div class="clip-tag">ОШС · Тактичні знаки</div>
           <h3>Инструменты штаба</h3>
-          <p>Соберите произвольный батальон поверх стартовых пресетов ОШС или настройте знаки по Наказу № 140.</p>
+          <p>Соберите произвольный батальон поверх стартовых пресетов ОШС. Конструктор значков открывается из редактора по клику на значок подразделения.</p>
           <div class="clip-actions">
             <button id="openUnitEditor" class="board-btn" type="button">Редактор батальона (ОШС)</button>
-            <button id="openSymbolBuilder" class="board-btn" type="button">Конструктор значков (Наказ № 140)</button>
           </div>
         </div>
       </section>
@@ -516,8 +529,6 @@
       <p class="brief">
         Атакующие (РФ, красные) — десант у взлётной полосы. Оборона (ЗСУ, синие). Победа атакующих — удержать ВПП к концу 33-го хода. Учтены туман войны, погода VWTF, боекомплект, вес груза, 5 шкал состояния бойцов, управляемый разрыв контакта и деление отрядов.
       </p>
-      <button id="menuQuickStart" class="board-btn primary" type="button">Начать бой: Гостомель (24.02.2022)</button>
-      <div id="missionSelector" class="mission-selector" aria-label="Миссии расширенной кампании ТВД"></div>
     </main>
 
     <!-- Правая колонка: правила, кампания/МДМП, маркеры -->
@@ -534,19 +545,6 @@
         </div>
       </section>
 
-      <section class="clipboard" aria-label="Кампания и МДМП">
-        <div class="clip-metal" aria-hidden="true"></div>
-        <div class="clip-paper">
-          <div class="clip-tag">Уровни 1 и 2 · ЛБЗ и MDMP</div>
-          <h3>Кампания и планирование</h3>
-          <p>Историческая ЛБЗ марта 2022 (Житомирская, Киевская, Черниговская обл.), доверие 0–100, очки победы и предбоевой MDMP батальона.</p>
-          <div class="clip-actions">
-            <button id="openCampaignBtn" class="board-btn primary" type="button">Кампания / ЛБЗ (Уровень 1)</button>
-            <button id="openMdmpBtn" class="board-btn" type="button">Планирование / MDMP (Уровень 2)</button>
-            <button id="openPlanningRefBtn" class="board-btn" type="button">Справочник (MDMP / TLP / METT-TC)</button>
-          </div>
-        </div>
-      </section>
 
       <div class="desk-markers" aria-hidden="true">
         <div class="grease-marker blue"></div>
@@ -692,6 +690,35 @@
     <span>Ход ▶</span>
   </button>
 </nav>
+
+<!-- ТВД · модуль ЛБС (каркас, в разработке) -->
+<div class="stage-overlay" id="lbsScreen" aria-hidden="true" role="dialog" aria-label="ЛБС — Линия боевого соприкосновения">
+  <header class="stage-topbar">
+    <button id="lbsBackMenu" class="stage-btn dark" type="button">← Назад</button>
+    <div class="title-block">
+      <h2>ЛБС — Линия боевого соприкосновения</h2>
+      <small>ТВД · второй модуль</small>
+    </div>
+  </header>
+  <div class="lbs-body">
+    <section class="lbs-card">
+      <span class="lbs-badge">В разработке</span>
+      <h3>ЛБС — Линия боевого соприкосновения</h3>
+      <p>Полная карта фронта, которую игроки смогут двигать, сражаясь с ботами или другими игроками. Режим находится в разработке.</p>
+      <div class="lbs-sketch" aria-hidden="true">
+        <svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="120" fill="#e6dfc9"/>
+          <path d="M0 70 C60 50 90 90 150 62 S250 30 320 52" fill="none" stroke="#b91c1c" stroke-width="3" stroke-dasharray="9 5"/>
+          <rect x="40" y="78" width="26" height="16" fill="#80e0ff" stroke="#111" stroke-width="1.4"/>
+          <line x1="40" y1="78" x2="66" y2="94" stroke="#111"/><line x1="66" y1="78" x2="40" y2="94" stroke="#111"/>
+          <polygon points="236,22 250,34 236,46 222,34" fill="#ff8080" stroke="#111" stroke-width="1.4"/>
+          <line x1="229" y1="29" x2="243" y2="39" stroke="#111"/><line x1="243" y1="29" x2="229" y2="39" stroke="#111"/>
+        </svg>
+      </div>
+      <button id="lbsBackMenuBottom" class="stage-btn primary lbs-back" type="button">← Назад</button>
+    </section>
+  </div>
+</div>
 
 <!-- Уровень 1: Кампания / ЛБЗ -->
 <div class="stage-overlay" id="campaignScreen" aria-hidden="true"></div>

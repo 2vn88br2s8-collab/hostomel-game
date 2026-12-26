@@ -9,6 +9,112 @@ import {
 } from "../engine/mdmp.js";
 import { applyReportAndOutcome } from "../engine/campaign.js";
 
+
+// ---- Распределение задач подразделениям и ресурсов (встроенное планирование ТВД) ----
+export const UNIT_TASK_OPTIONS = [
+  { id: "main_effort", label: "Главный удар / Штурм" },
+  { id: "defend", label: "Оборона рубежа" },
+  { id: "recon", label: "Разведка" },
+  { id: "fire_support", label: "Огневая поддержка" },
+  { id: "flank", label: "Прикрытие фланга" },
+  { id: "reserve", label: "Резерв" },
+];
+
+const UNIT_TYPE_RU = {
+  hq: "КСП / управление",
+  infantry: "пехота",
+  mech: "механизированное",
+  airassault: "десантно-штурмовое",
+  recon: "разведка",
+  atgm: "ПТРК",
+  manpads: "ПЗРК",
+  mortar: "миномёты",
+  artillery: "артиллерия",
+  tank: "танки",
+  engineer: "инженеры",
+};
+
+export function defaultTaskForUnit(unit, missionType = "attack") {
+  const t = String(unit?.type || "").toLowerCase();
+  const role = String(unit?.role || "").toLowerCase();
+  if (t === "hq") return "reserve";
+  if (t === "recon") return "recon";
+  if (t === "mortar" || t === "artillery") return "fire_support";
+  if (t === "atgm" || t === "manpads" || role === "engineer") return "flank";
+  if (missionType === "defend") return "defend";
+  if (missionType === "counterattack" && (t === "mech" || t === "tank")) return "main_effort";
+  return "main_effort";
+}
+
+export function playerUnitsFromScenario(scenario, side = "zsu") {
+  const units = Array.isArray(scenario?.units) ? scenario.units : [];
+  return units
+    .filter((u) => u && u.side === side)
+    .map((u) => ({ id: u.id, name: u.name || u.id, type: u.type || "", role: u.role || "" }));
+}
+
+export function normalizeSplit(split, keys) {
+  const vals = keys.map((k) => Math.max(0, Math.round(Number(split?.[k]) || 0)));
+  const sum = vals.reduce((a, b) => a + b, 0);
+  const out = {};
+  if (sum <= 0) {
+    const base = Math.floor(100 / keys.length);
+    keys.forEach((k, i) => { out[k] = i === keys.length - 1 ? 100 - base * (keys.length - 1) : base; });
+    return out;
+  }
+  let acc = 0;
+  keys.forEach((k, i) => {
+    if (i === keys.length - 1) out[k] = 100 - acc;
+    else { out[k] = Math.round((vals[i] * 100) / sum); acc += out[k]; }
+  });
+  return out;
+}
+
+export function ammoSplitFromCoa(logisticsSplit) {
+  const front = Number(logisticsSplit?.frontAmmoPct ?? 60);
+  const reserve = Number(logisticsSplit?.reserveAmmoPct ?? 40);
+  const support = 20;
+  const rest = 100 - support;
+  const base = front + reserve || 1;
+  const f = Math.round((rest * front) / base);
+  return {
+    frontAmmoPct: f,
+    reserveAmmoPct: rest - f,
+    fireSupportAmmoPct: support,
+    fuelReservePct: Number(logisticsSplit?.fuelReservePct ?? 40),
+  };
+}
+
+export function distributeQuota(quota, weights) {
+  const q = Math.max(0, Math.round(Number(quota) || 0));
+  const keys = Object.keys(weights);
+  const total = keys.reduce((a, k) => a + weights[k], 0) || 1;
+  const out = {};
+  let used = 0;
+  const fracs = keys.map((k) => {
+    const exact = (q * weights[k]) / total;
+    out[k] = Math.floor(exact);
+    used += out[k];
+    return { k, frac: exact - Math.floor(exact) };
+  });
+  fracs.sort((a, b) => b.frac - a.frac);
+  let i = 0;
+  while (used < q && fracs.length) {
+    out[fracs[i % fracs.length].k] += 1;
+    used += 1;
+    i += 1;
+  }
+  return out;
+}
+
+export function missionFireQuota(scenario, trustTier, side = "zsu") {
+  const q = scenario?.jfsQuota?.[side];
+  if (typeof q === "number") return q;
+  if (trustTier && typeof trustTier.fireRequests === "number") return trustTier.fireRequests;
+  if (trustTier && typeof trustTier.fireSupportRequests === "number") return trustTier.fireSupportRequests;
+  return 2;
+}
+
 function esc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -43,7 +149,288 @@ export function initMdmpScreen({
   let selectedAttachments = [];
   let finalized = null;
 
-  function open(sectorId, missionType = "attack") {
+
+  // ---- Состояние встроенного планирования: миссия, задачи подразделениям, ресурсы ----
+  let planInfo = { scenarioId: null, scenario: null, mission: null, sectorId: null, fromSector: false };
+  let planUnits = [];
+  let unitTasks = {};
+  let ammoSplit = ammoSplitFromCoa(null);
+  let fireQuota = 0;
+  let jfsSplit = { suppress: 0, barrage: 0, smoke: 0 };
+  let engSplit = { minesPct: 34, fortificationPct: 33, breachPct: 33 };
+
+  const JFS_KEYS = [
+    ["suppress", "Подавление"],
+    ["barrage", "Заградительный огонь"],
+    ["smoke", "Дымовая завеса"],
+  ];
+  const AMMO_KEYS = [
+    ["frontAmmoPct", "Первый эшелон"],
+    ["reserveAmmoPct", "Резерв"],
+    ["fireSupportAmmoPct", "Огневая поддержка"],
+  ];
+  const ENG_KEYS = [
+    ["minesPct", "Минные заграждения"],
+    ["fortificationPct", "Фортификация"],
+    ["breachPct", "Разграждение"],
+  ];
+
+  function taskLabel(id) {
+    return (UNIT_TASK_OPTIONS.find((o) => o.id === id) || {}).label || id;
+  }
+
+  function resetAssignments() {
+    planUnits = playerUnitsFromScenario(planInfo.scenario, "zsu");
+    unitTasks = {};
+    for (const u of planUnits) unitTasks[u.id] = defaultTaskForUnit(u, session?.missionType);
+    const coa = session?.coas?.find((c) => c.id === selectedCoaId) || session?.coas?.[0];
+    ammoSplit = ammoSplitFromCoa(coa?.logisticsSplit);
+    fireQuota = missionFireQuota(planInfo.scenario, session?.trustTier, "zsu");
+    jfsSplit = distributeQuota(fireQuota, session?.missionType === "defend"
+      ? { suppress: 2, barrage: 3, smoke: 1 }
+      : { suppress: 3, barrage: 1, smoke: 2 });
+    const readiness = String(session?.engineeringReadiness || "");
+    engSplit = readiness === "prepared"
+      ? { minesPct: 30, fortificationPct: 50, breachPct: 20 }
+      : { minesPct: 35, fortificationPct: 35, breachPct: 30 };
+  }
+
+  function unitTasksList() {
+    return planUnits.map((u) => ({
+      unitId: u.id,
+      name: u.name,
+      type: u.type,
+      task: unitTasks[u.id] || defaultTaskForUnit(u, session?.missionType),
+      taskLabel: taskLabel(unitTasks[u.id] || defaultTaskForUnit(u, session?.missionType)),
+    }));
+  }
+
+  function buildResourceAllocation(attachments) {
+    return {
+      ammo: { ...ammoSplit },
+      logisticsSplit: {
+        frontAmmoPct: ammoSplit.frontAmmoPct,
+        reserveAmmoPct: ammoSplit.reserveAmmoPct,
+        fuelReservePct: ammoSplit.fuelReservePct,
+      },
+      fireSupport: { quota: fireQuota, ...jfsSplit },
+      engineering: { ...engSplit },
+      attachments: (attachments || []).map((a) => ({ id: a.id, name: a.name, role: a.role })),
+    };
+  }
+
+  function finalizeWithAssignments() {
+    const res = finalizeOrder(session, {
+      approvedCoaId: selectedCoaId,
+      planningDepth,
+      selectedAttachments,
+      logisticsSplit: {
+        frontAmmoPct: ammoSplit.frontAmmoPct,
+        reserveAmmoPct: ammoSplit.reserveAmmoPct,
+        fuelReservePct: ammoSplit.fuelReservePct,
+      },
+    });
+    const tasks = unitTasksList();
+    const ra = buildResourceAllocation(res.mdmpContext.selectedAttachments || []);
+    const opord = { ...res.opord };
+    if (tasks.length) {
+      opord.p3_execution += " Задачи подразделениям: " + tasks.map((t) => t.name + " — " + t.taskLabel).join("; ") + ".";
+    }
+    opord.p4_sustainment +=
+      " Распределение БК с учётом огневой поддержки: первый эшелон " + ammoSplit.frontAmmoPct +
+      "%, резерв " + ammoSplit.reserveAmmoPct + "%, огневая поддержка " + ammoSplit.fireSupportAmmoPct + "%." +
+      " ОВгП (квота " + fireQuota + "): подавление " + jfsSplit.suppress + ", заградительный огонь " + jfsSplit.barrage +
+      ", дымовая завеса " + jfsSplit.smoke + "." +
+      " Инженерное обеспечение: минные заграждения " + engSplit.minesPct + "%, фортификация " + engSplit.fortificationPct +
+      "%, разграждение " + engSplit.breachPct + "%.";
+    const mdmpContext = {
+      ...res.mdmpContext,
+      opord,
+      scenarioId: planInfo.scenarioId || null,
+      missionTitle: planInfo.mission?.title || planInfo.scenario?.name || null,
+      unitTasks: tasks,
+      resourceAllocation: ra,
+      logisticsSplit: ra.logisticsSplit,
+    };
+    return { opord, mdmpContext };
+  }
+
+  function renderAssignmentsPanel() {
+    const tier = session.trustTier;
+    const unitsHtml = planUnits.length
+      ? planUnits.map((u) => `<label class="assign-row">
+          <span class="assign-unit"><b>${esc(u.name)}</b><small>${esc(UNIT_TYPE_RU[u.type] || u.type)}</small></span>
+          <select class="assign-select" data-unit-task="${esc(u.id)}" aria-label="Задача: ${esc(u.name)}">
+            ${UNIT_TASK_OPTIONS.map((o) => `<option value="${o.id}" ${unitTasks[u.id] === o.id ? "selected" : ""}>${esc(o.label)}</option>`).join("")}
+          </select>
+        </label>`).join("")
+      : `<p class="assign-empty">Состав миссии загружается вместе со сценарием. Задачи будут назначены подразделениям батальона.</p>`;
+
+    const ammoHtml = AMMO_KEYS.map(([k, lbl]) => `<label class="alloc-row">
+        <span>${lbl}</span>
+        <input type="range" min="0" max="100" step="5" value="${ammoSplit[k]}" data-ammo="${k}" aria-label="БК: ${lbl}">
+        <output data-ammo-out="${k}">${ammoSplit[k]}%</output>
+      </label>`).join("");
+
+    const jfsHtml = JFS_KEYS.map(([k, lbl]) => `<div class="alloc-row stepper-row">
+        <span>${lbl}</span>
+        <div class="stepper">
+          <button type="button" class="stepper-btn" data-jfs-dec="${k}" aria-label="Меньше: ${lbl}">−</button>
+          <output data-jfs-out="${k}">${jfsSplit[k]}</output>
+          <button type="button" class="stepper-btn" data-jfs-inc="${k}" aria-label="Больше: ${lbl}">+</button>
+        </div>
+      </div>`).join("");
+
+    const engHtml = ENG_KEYS.map(([k, lbl]) => `<label class="alloc-row">
+        <span>${lbl}</span>
+        <input type="range" min="0" max="100" step="5" value="${engSplit[k]}" data-eng="${k}" aria-label="Инженерка: ${lbl}">
+        <output data-eng-out="${k}">${engSplit[k]}%</output>
+      </label>`).join("");
+
+    const attHtml = (tier.attachments || []).map((att) => {
+      const checked = selectedAttachments.includes(att.id);
+      const disabled = !checked && selectedAttachments.length >= tier.maxAttachments;
+      return `<label class="att-row ${disabled ? "disabled" : ""}">
+        <input type="checkbox" class="att-check-res" value="${esc(att.id)}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""}>
+        <span><b>${esc(att.name)}</b> <small>(${esc(att.role)})</small></span>
+      </label>`;
+    }).join("");
+
+    return `
+      <section class="assign-panel" id="mdmpAssignments" aria-label="Распределение задач и ресурсов">
+        <div class="assign-block" id="mdmpUnitTasks">
+          <h3>Распределение задач подразделениям батальона</h3>
+          <p class="assign-hint">${esc(planInfo.mission?.shortTitle || planInfo.scenario?.shortName || planInfo.scenario?.name || session.sectorName)} · подразделений: ${planUnits.length}</p>
+          <div class="assign-list">${unitsHtml}</div>
+        </div>
+        <div class="assign-block" id="mdmpResources">
+          <h3>Распределение доступных ресурсов</h3>
+          <div class="alloc-group" id="mdmpAllocAmmo">
+            <h4>Боеприпасы <small>сумма 100%</small></h4>
+            ${ammoHtml}
+          </div>
+          <div class="alloc-group" id="mdmpAllocJfs">
+            <h4>ОВгП (огневая поддержка) <small>квота: ${fireQuota} залп.</small></h4>
+            ${jfsHtml}
+            <div class="alloc-total">Распределено: <b data-jfs-total>${jfsSplit.suppress + jfsSplit.barrage + jfsSplit.smoke}</b> / ${fireQuota}</div>
+          </div>
+          <div class="alloc-group" id="mdmpAllocEng">
+            <h4>Инженерка <small>сумма 100%</small></h4>
+            ${engHtml}
+            <h4 class="att-head">Приданные силы <small>выбрано ${selectedAttachments.length}/${tier.maxAttachments} · доверие ${session.trust}/100</small></h4>
+            <div class="att-list">${attHtml || "<small>Приданные силы недоступны при текущем доверии.</small>"}</div>
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function syncAllocOutputs() {
+    for (const [k] of AMMO_KEYS) {
+      const o = container.querySelector(`[data-ammo-out="${k}"]`);
+      if (o) o.textContent = ammoSplit[k] + "%";
+      const inp = container.querySelector(`[data-ammo="${k}"]`);
+      if (inp && Number(inp.value) !== ammoSplit[k]) inp.value = String(ammoSplit[k]);
+    }
+    for (const [k] of ENG_KEYS) {
+      const o = container.querySelector(`[data-eng-out="${k}"]`);
+      if (o) o.textContent = engSplit[k] + "%";
+      const inp = container.querySelector(`[data-eng="${k}"]`);
+      if (inp && Number(inp.value) !== engSplit[k]) inp.value = String(engSplit[k]);
+    }
+    for (const [k] of JFS_KEYS) {
+      const o = container.querySelector(`[data-jfs-out="${k}"]`);
+      if (o) o.textContent = String(jfsSplit[k]);
+    }
+    const tot = container.querySelector("[data-jfs-total]");
+    if (tot) tot.textContent = String(jfsSplit.suppress + jfsSplit.barrage + jfsSplit.smoke);
+  }
+
+  // Перераспределяет остаток между другими долями пропорционально, сохраняя сумму 100.
+  function rebalanceSplit(split, keys, changedKey, newVal) {
+    const v = Math.max(0, Math.min(100, Math.round(Number(newVal) || 0)));
+    const others = keys.filter((k) => k !== changedKey);
+    const rest = 100 - v;
+    const otherSum = others.reduce((a, k) => a + split[k], 0);
+    const next = { ...split, [changedKey]: v };
+    let acc = 0;
+    others.forEach((k, i) => {
+      if (i === others.length - 1) next[k] = rest - acc;
+      else {
+        next[k] = otherSum > 0 ? Math.round((rest * split[k]) / otherSum) : Math.round(rest / others.length);
+        acc += next[k];
+      }
+    });
+    return next;
+  }
+
+  function bindAssignmentsPanel() {
+    container.querySelectorAll("[data-unit-task]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        unitTasks[sel.getAttribute("data-unit-task")] = sel.value;
+        if (step === STEP_LABELS.length - 1) refreshOpordPreview();
+      });
+    });
+    container.querySelectorAll("[data-ammo]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const k = inp.getAttribute("data-ammo");
+        const fuel = ammoSplit.fuelReservePct;
+        ammoSplit = { ...rebalanceSplit(ammoSplit, AMMO_KEYS.map((x) => x[0]), k, inp.value), fuelReservePct: fuel };
+        syncAllocOutputs();
+        if (step === STEP_LABELS.length - 1) refreshOpordPreview();
+      });
+    });
+    container.querySelectorAll("[data-eng]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        engSplit = rebalanceSplit(engSplit, ENG_KEYS.map((x) => x[0]), inp.getAttribute("data-eng"), inp.value);
+        syncAllocOutputs();
+        if (step === STEP_LABELS.length - 1) refreshOpordPreview();
+      });
+    });
+    const jfsTotal = () => jfsSplit.suppress + jfsSplit.barrage + jfsSplit.smoke;
+    container.querySelectorAll("[data-jfs-inc]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const k = btn.getAttribute("data-jfs-inc");
+        if (jfsTotal() >= fireQuota) {
+          // Переносим один залп из самой большой другой доли
+          const donor = JFS_KEYS.map((x) => x[0]).filter((x) => x !== k).sort((a, b) => jfsSplit[b] - jfsSplit[a])[0];
+          if (!donor || jfsSplit[donor] <= 0) return;
+          jfsSplit[donor] -= 1;
+        }
+        jfsSplit[k] += 1;
+        syncAllocOutputs();
+        if (step === STEP_LABELS.length - 1) refreshOpordPreview();
+      });
+    });
+    container.querySelectorAll("[data-jfs-dec]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const k = btn.getAttribute("data-jfs-dec");
+        if (jfsSplit[k] <= 0) return;
+        jfsSplit[k] -= 1;
+        syncAllocOutputs();
+        if (step === STEP_LABELS.length - 1) refreshOpordPreview();
+      });
+    });
+    container.querySelectorAll(".att-check-res").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const id = cb.value;
+        if (cb.checked) {
+          if (!selectedAttachments.includes(id) && selectedAttachments.length < session.trustTier.maxAttachments) selectedAttachments.push(id);
+        } else {
+          selectedAttachments = selectedAttachments.filter((x) => x !== id);
+        }
+        render();
+      });
+    });
+  }
+
+  function refreshOpordPreview() {
+    const body = container.querySelector("#mdmpStepBody");
+    if (!body || step !== STEP_LABELS.length - 1) return;
+    body.innerHTML = renderStepBody();
+    bindLaunchButtons();
+  }
+
+  function open(sectorId, missionType = "attack", opts = {}) {
     const camp = getCampaignState();
     session = createMdmpSession(camp, sectorId, missionType);
     step = 0;
@@ -54,6 +441,14 @@ export function initMdmpScreen({
       .slice(0, Math.min(1, session.trustTier.maxAttachments))
       .map((a) => a.id);
     finalized = null;
+    planInfo = {
+      scenarioId: opts.scenarioId || null,
+      scenario: opts.scenario || null,
+      mission: opts.mission || null,
+      sectorId,
+      fromSector: !!opts.fromSector,
+    };
+    resetAssignments();
     // Запускаем базовую военную игру для всех 3 COA, чтобы матрица сравнения сразу имела данные
     for (const c of session.coas) runWargame(session, c.id, enemyCoaId);
 
@@ -239,11 +634,7 @@ export function initMdmpScreen({
     }
 
     // Step 4: Final OPORD -> Battle
-    finalized = finalizeOrder(session, {
-      approvedCoaId: selectedCoaId,
-      planningDepth,
-      selectedAttachments,
-    });
+    finalized = finalizeWithAssignments();
     const op = finalized.opord;
     const ctx = finalized.mdmpContext;
 
@@ -263,8 +654,8 @@ export function initMdmpScreen({
         <span class="meta-tag">Запросов ОВгП: ${ctx.fireSupportRequests}</span>
       </div>
       <div style="margin-top:10px">
-        <button id="mdmpLaunchBattle" class="stage-btn primary" type="button" style="font-size:14px;padding:10px 18px">
-          ▶ Начать тактический бой (Уровень 3)
+        <button class="stage-btn primary mdmp-launch" type="button" style="font-size:14px;padding:10px 18px">
+          ▶ Перейти к бою
         </button>
       </div>
     `;
@@ -274,15 +665,14 @@ export function initMdmpScreen({
     if (!session) return;
     container.innerHTML = `
       <header class="stage-topbar">
-        <button id="mdmpBackCamp" class="stage-btn dark" type="button">← К карте ЛБЗ</button>
+        <button id="mdmpBackCamp" class="stage-btn dark" type="button">← Вернуться на ТВД</button>
         <div class="title-block">
-          <h2>Уровень 2 · Планирование батальона (MDMP)</h2>
-          <small>${esc(session.sectorName)} · ${esc(session.missionLabel)}</small>
+          <h2>Планирование (MDMP) · ТВД</h2>
+          <small>${esc(planInfo.mission?.shortTitle || planInfo.scenario?.shortName || session.sectorName)} · ${esc(session.sectorName)} · ${esc(session.missionLabel)}</small>
         </div>
         <div class="stage-stat-strip">
           <span class="stat-pill">Доверие: <b>${session.trust}/100</b></span>
-          <button id="mdmpOpenRef" class="stage-btn dark" type="button">Справочник MDMP / TLP / METT-TC</button>
-          <button id="mdmpBackMenu" class="stage-btn dark" type="button">На доску</button>
+          <button id="mdmpOpenRef" class="stage-btn dark mdmp-ref-btn" type="button" aria-haspopup="dialog">📘 Справочник</button>
         </div>
       </header>
 
@@ -293,21 +683,28 @@ export function initMdmpScreen({
           ).join("")}
         </nav>
 
-        <div class="mdmp-content" id="mdmpStepBody">
-          ${renderStepBody()}
+        <div class="mdmp-content" id="mdmpContent">
+          <div id="mdmpStepBody">
+            ${renderStepBody()}
+          </div>
+          ${renderAssignmentsPanel()}
         </div>
 
         <footer class="mdmp-footer">
           <button id="mdmpPrev" class="stage-btn" type="button" ${step === 0 ? "disabled" : ""}>← Назад</button>
-          <button id="mdmpNext" class="stage-btn primary" type="button" ${step === STEP_LABELS.length - 1 ? "style='display:none'" : ""}>Далее →</button>
+          <button id="mdmpNext" class="stage-btn" type="button" ${step === STEP_LABELS.length - 1 ? "style='display:none'" : ""}>Далее →</button>
+          <button id="mdmpBackTvdFooter" class="stage-btn" type="button">← Вернуться на ТВД</button>
+          <button id="mdmpLaunchBattle" class="stage-btn primary mdmp-launch" type="button">▶ Перейти к бою</button>
         </footer>
       </div>
     `;
 
-    container.querySelector("#mdmpBackCamp")?.addEventListener("click", () => {
+    const backToTvd = () => {
       close();
       if (onBackToCampaign) onBackToCampaign();
-    });
+    };
+    container.querySelector("#mdmpBackCamp")?.addEventListener("click", backToTvd);
+    container.querySelector("#mdmpBackTvdFooter")?.addEventListener("click", backToTvd);
     container.querySelector("#mdmpBackMenu")?.addEventListener("click", () => {
       close();
       if (onBackToMenu) onBackToMenu();
@@ -345,6 +742,8 @@ export function initMdmpScreen({
     container.querySelectorAll("[data-coa]").forEach((card) => {
       card.addEventListener("click", () => {
         selectedCoaId = card.getAttribute("data-coa");
+        const coa = session.coas.find((c) => c.id === selectedCoaId);
+        if (coa) ammoSplit = ammoSplitFromCoa(coa.logisticsSplit);
         render();
       });
     });
@@ -378,14 +777,17 @@ export function initMdmpScreen({
       });
     });
 
-    container.querySelector("#mdmpLaunchBattle")?.addEventListener("click", () => {
-      const { mdmpContext } = finalizeOrder(session, {
-        approvedCoaId: selectedCoaId,
-        planningDepth,
-        selectedAttachments,
+    bindLaunchButtons();
+    bindAssignmentsPanel();
+  }
+
+  function bindLaunchButtons() {
+    container.querySelectorAll(".mdmp-launch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const { mdmpContext } = finalizeWithAssignments();
+        close();
+        if (onLaunchBattle) onLaunchBattle(mdmpContext);
       });
-      close();
-      if (onLaunchBattle) onLaunchBattle(mdmpContext);
     });
   }
 

@@ -881,3 +881,140 @@
 @media (max-width: 900px) {
   .mission-selector { grid-template-columns: 1fr; }
 }
+
+
+/* ========================================================================= */
+/* ТВД на стартовом меню: Кампания «Битва за Киев» и ЛБС (mobile-first)       */
+/* ========================================================================= */
+.tvd-section {
+  grid-column: 1 / -1;
+  order: -3;
+  position: relative;
+  padding: 12px;
+  border-radius: 8px;
+  border: 2px solid #1e3a5f;
+  background:
+    linear-gradient(180deg, rgba(255, 253, 245, 0.97), rgba(244, 236, 216, 0.97));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  box-sizing: border-box;
+}
+.tvd-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.tvd-head h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  color: #102a43;
+}
+.tvd-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7c5a2e;
+}
+.tvd-buttons {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.tvd-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 2px solid #0f2d52;
+  background: linear-gradient(180deg, #1d4ed8, #1e3a8a);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+}
+.tvd-btn.tvd-lbs {
+  border-color: #3f2a14;
+  background: linear-gradient(180deg, #8a6236, #5c3a1e);
+}
+.tvd-btn:hover { filter: brightness(1.08); }
+.tvd-btn:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+.tvd-btn-title {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.tvd-btn-sub {
+  font-size: 12px;
+  line-height: 1.3;
+  opacity: 0.9;
+}
+#menu .board-btn { min-height: 44px; }
+
+@media (min-width: 901px) {
+  .tvd-section { padding: 14px 18px; }
+  .tvd-buttons { grid-template-columns: 1.6fr 1fr; gap: 14px; }
+  .tvd-btn { min-height: 76px; }
+  .tvd-btn-title { font-size: 19px; }
+}
+
+@media (max-width: 900px) {
+  /* На телефоне ТВД всегда первым, выше оперативной карты */
+  .tvd-section { order: -3; padding: 10px; }
+  .map-sheet { order: -1; }
+  .tvd-head h2 { font-size: 20px; }
+  .tvd-btn { min-height: 60px; padding: 11px 14px; }
+}
+
+/* Подтверждение конца хода без приказов (mobile-first) */
+.endturn-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 18, 30, 0.66);
+  box-sizing: border-box;
+}
+.endturn-confirm.open { display: flex; }
+.endturn-confirm-card {
+  width: 100%;
+  max-width: 420px;
+  background: #f9f6ee;
+  border: 2px solid #1e3a5f;
+  border-top: 6px solid #b45309;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+  box-sizing: border-box;
+  color: #1f2937;
+}
+.endturn-confirm-card h3 { margin: 0 0 8px; font-size: 17px; color: #102a43; }
+.endturn-confirm-card p { margin: 0 0 14px; font-size: 15px; line-height: 1.45; }
+.endturn-confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.endturn-confirm-actions button {
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #94a3b8;
+  background: #e2e8f0;
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.endturn-confirm-actions button.primary { background: #1d4ed8; border-color: #1e3a8a; color: #fff; }
+@media (max-width: 420px) {
+  .endturn-confirm { align-items: flex-end; padding: 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+}

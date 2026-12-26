@@ -155,5 +155,63 @@ for (const spec of newScenarios) {
   assert(finalView.turn >= 2, `${spec.id}: simulation advanced turns (turn=${finalView.turn})`);
 }
 
+
+// =========================================================================
+// 3. Упрощённое стартовое меню, ТВД и встроенное планирование (MDMP)
+// =========================================================================
+{
+  const readText = (p) => readFileSync(resolve(root, p), "utf8");
+  const html = readText("index.html");
+  const menuJs = readText("ui/main_menu.js");
+  const campJs = readText("ui/campaign_screen.js");
+  const mdmpJs = readText("ui/mdmp_screen.js");
+  const appJs = readText("ui/app.js");
+  const menuStart = html.indexOf('id="menu"');
+  const menuEnd = html.indexOf('id="toolModal"');
+  const menuHtml = html.slice(menuStart, menuEnd > menuStart ? menuEnd : undefined);
+
+  const tvdIdx = menuHtml.indexOf('id="tvdSection"');
+  const colsIdx = menuHtml.indexOf('class="board-col"');
+  assert(tvdIdx >= 0, "main menu has TVD section");
+  assert(tvdIdx < colsIdx, "TVD section is at the top of the main menu");
+  assert(menuHtml.includes("Кампания «Битва за Киев»") && menuHtml.includes('id="openCampaignBtn"'), "TVD section has campaign button");
+  assert(menuHtml.includes('id="openLbsBtn"'), "TVD section has LBS button");
+  assert(!menuHtml.includes('id="missionSelector"') && !menuHtml.includes("data-scen="), "ready missions removed from main menu");
+  assert(!menuHtml.includes("menuQuickStart") && !menuHtml.includes("data-mode="), "direct battle start removed from main menu");
+  assert(!menuHtml.includes("openSymbolBuilder") && !menuJs.includes("openSymbolBuilder"), "symbol builder hidden from main menu");
+  assert(menuHtml.includes('id="openUnitEditor"'), "battalion editor stays in main menu");
+  assert(!menuHtml.includes("openMdmpBtn") && !menuHtml.includes("openPlanningRefBtn"), "MDMP and planning reference removed from main menu");
+  assert(html.includes('id="lbsScreen"') && html.includes("ЛБС — Линия боевого соприкосновения"), "LBS placeholder screen exists");
+  assert(html.includes("В разработке") && html.includes("Полная карта фронта, которую игроки смогут двигать, сражаясь с ботами или другими игроками. Режим находится в разработке."), "LBS placeholder has badge and description");
+  assert(html.includes('id="lbsBackMenu"'), "LBS placeholder has back button");
+
+  assert(campJs.includes('id="campMissionList"') && campJs.includes("data-plan-mission"), "TVD screen lists ready missions");
+  assert(campJs.includes("onPlanMission") && campJs.includes("planSector("), "TVD missions and sectors route into planning");
+  assert(appJs.includes("missions: (scenariosIndex && scenariosIndex.missions)") && appJs.includes("openTvdPlanning"), "app passes scenarios index missions into TVD and opens embedded planning");
+
+  for (const label of ["Главный удар / Штурм", "Оборона рубежа", "Разведка", "Огневая поддержка", "Прикрытие фланга", "Резерв"]) {
+    assert(mdmpJs.includes(label), "unit task option present: " + label);
+  }
+  assert(mdmpJs.includes("Распределение задач подразделениям батальона"), "planning shows unit task assignment");
+  assert(mdmpJs.includes("Боеприпасы") && mdmpJs.includes("ОВгП (огневая поддержка)") && mdmpJs.includes("Приданные силы"), "planning shows resource allocation");
+  assert(mdmpJs.includes("unitTasks") && mdmpJs.includes("resourceAllocation"), "planning passes unitTasks and resourceAllocation");
+  assert(mdmpJs.includes("Перейти к бою") && mdmpJs.includes("← Вернуться на ТВД"), "planning has battle and back-to-TVD buttons");
+  assert(mdmpJs.includes('id="mdmpOpenRef"') && mdmpJs.includes("📘 Справочник"), "planning reference opens from inside planning module");
+
+  const mdmpUi = await import("../ui/mdmp_screen.js");
+  assert(mdmpUi.UNIT_TASK_OPTIONS.length === 6, "six unit task options exported");
+  assert(mdmpUi.defaultTaskForUnit({ type: "recon" }, "attack") === "recon", "recon defaults to reconnaissance");
+  assert(mdmpUi.defaultTaskForUnit({ type: "mortar" }, "attack") === "fire_support", "mortar defaults to fire support");
+  assert(mdmpUi.defaultTaskForUnit({ type: "infantry" }, "defend") === "defend", "infantry defaults to defence in defend mission");
+  const tut = readJson("data/scenarios/tutorial_full_mechanics.json");
+  const units = mdmpUi.playerUnitsFromScenario(tut, "zsu");
+  assert(units.length === tut.units.filter((u) => u.side === "zsu").length && units.length > 0, "player units taken from mission scenario");
+  const ammo = mdmpUi.ammoSplitFromCoa({ frontAmmoPct: 70, reserveAmmoPct: 30, fuelReservePct: 35 });
+  assert(ammo.frontAmmoPct + ammo.reserveAmmoPct + ammo.fireSupportAmmoPct === 100, "ammo split sums to 100%");
+  const q = mdmpUi.distributeQuota(4, { suppress: 2, barrage: 3, smoke: 1 });
+  assert(q.suppress + q.barrage + q.smoke === 4, "JFS distribution respects quota");
+  assert(mdmpUi.missionFireQuota(readJson("data/scenarios/moshchun_2022.json"), { fireSupportRequests: 1 }) === 4, "mission JFS quota used when available");
+}
+
 console.log(`stage6_expanded_campaign: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

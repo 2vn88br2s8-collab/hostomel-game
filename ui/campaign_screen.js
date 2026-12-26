@@ -94,6 +94,8 @@ export function initCampaignScreen({
   onOpenReference,
   onStartTutorial,
   onLaunchDirectScenario,
+  missions = [],
+  onPlanMission,
 }) {
   let selectedSectorId = "hostomel_bucha_irpin";
   let statusNotice = "";
@@ -784,6 +786,54 @@ export function initCampaignScreen({
     }
   }
 
+  const missionList = Array.isArray(missions) ? missions : [];
+
+  function planMission(missionId) {
+    const m = missionList.find((x) => x.id === missionId);
+    if (!m) return;
+    close();
+    if (onPlanMission) onPlanMission(m);
+    else if (onOpenMdmp) onOpenMdmp(m.sectorId || selectedSectorId, "defend", { scenarioId: m.id, mission: m });
+  }
+
+  function planSector(sectorId, missionType) {
+    const sec = (campaignData.sectors || []).find((x) => x.id === sectorId);
+    const scenId = sec && sec.scenarioId;
+    const m = missionList.find((x) => x.id === scenId) || null;
+    close();
+    if (onPlanMission) onPlanMission(m, { sectorId, missionType, scenarioId: scenId });
+    else if (onOpenMdmp) onOpenMdmp(sectorId, missionType, { scenarioId: scenId, mission: m });
+  }
+
+  function renderMissionList() {
+    const box = container.querySelector("#campMissionList");
+    if (!box) return;
+    if (!missionList.length) { box.innerHTML = ""; box.style.display = "none"; return; }
+    box.innerHTML = `
+      <div class="camp-missions-head">
+        <h3>Готовые миссии</h3>
+        <span>Выберите миссию — откроется планирование (MDMP)</span>
+      </div>
+      <div class="camp-missions-grid">
+        ${missionList.map((m) => {
+          const isTut = m.category === "tutorial";
+          const diffCls = isTut ? "tutorial" : (m.difficulty === "hard" ? "hard" : "medium");
+          return `<article class="camp-mission-card ${isTut ? "tutorial" : ""}" data-mission-card="${esc(m.id)}">
+            <div class="camp-mission-title">${isTut ? "🎓 " : ""}${esc(m.shortTitle || m.title)}</div>
+            <div class="mission-badges">
+              <span class="mission-badge ${diffCls}">${esc(m.difficultyLabel || "")}</span>
+              <span class="mission-badge">${esc(m.scaleLabel || "")}</span>
+            </div>
+            <p class="camp-mission-desc">${esc(m.summary || "")}</p>
+            <button type="button" class="stage-btn primary camp-mission-plan" data-plan-mission="${esc(m.id)}">Планировать →</button>
+          </article>`;
+        }).join("")}
+      </div>`;
+    box.querySelectorAll("[data-plan-mission]").forEach((btn) => {
+      btn.addEventListener("click", () => planMission(btn.getAttribute("data-plan-mission")));
+    });
+  }
+
   function updatePanels() {
     const state = getState();
     detectSalients(state);
@@ -805,8 +855,9 @@ export function initCampaignScreen({
         <button id="campReset" class="stage-btn dark" type="button" title="Сбросить тестовую кампанию">Сброс</button>
       `;
       statStrip.querySelector("#campOpenTut")?.addEventListener("click", () => {
-        close();
-        if (onStartTutorial) onStartTutorial();
+        const tutId = campaignData.tutorialScenarioId || "tutorial_full_mechanics";
+        if (missionList.some((x) => x.id === tutId)) planMission(tutId);
+        else { close(); if (onStartTutorial) onStartTutorial(); }
       });
       statStrip.querySelector("#campOpenRef")?.addEventListener("click", () => {
         if (onOpenReference) onOpenReference();
@@ -870,7 +921,7 @@ export function initCampaignScreen({
           </div>
         </div>
 
-        ${selSector && (selSector.historicalNote || selSector.scenarioId) ? `<div class="paper-card"><h3>Оперативная сводка сектора${selSector.phase ? " · Фаза " + selSector.phase : ""}</h3>${selSector.historicalNote ? "<p style=\"margin:0 0 6px;font-size:12px;line-height:1.4\">" + esc(selSector.historicalNote) + "</p>" : ""}${selSector.enemyRole ? "<div style=\"font-size:11.5px;color:#7f1d1d;margin-bottom:6px\"><b>Противник:</b> " + esc(selSector.enemyRole) + "</div>" : ""}${selSector.scenarioId && onLaunchDirectScenario ? "<button id=\"campDirectScen\" class=\"stage-btn\" type=\"button\" style=\"width:100%\">▶ Тактический бой в секторе</button>" : ""}</div>` : ""}
+        ${selSector && (selSector.historicalNote || selSector.scenarioId) ? `<div class="paper-card"><h3>Оперативная сводка сектора${selSector.phase ? " · Фаза " + selSector.phase : ""}</h3>${selSector.historicalNote ? "<p style=\"margin:0 0 6px;font-size:12px;line-height:1.4\">" + esc(selSector.historicalNote) + "</p>" : ""}${selSector.enemyRole ? "<div style=\"font-size:11.5px;color:#7f1d1d;margin-bottom:6px\"><b>Противник:</b> " + esc(selSector.enemyRole) + "</div>" : ""}${selSector.scenarioId ? "<button id=\"campDirectScen\" class=\"stage-btn\" type=\"button\" style=\"width:100%\">▶ Планировать бой в секторе (MDMP)</button>" : ""}</div>` : ""}
 
         <div class="paper-card">
           <h3>Состояние батальона (перенос между боями)</h3>
@@ -886,10 +937,7 @@ export function initCampaignScreen({
       `;
 
       side.querySelector("#campDirectScen")?.addEventListener("click", () => {
-        if (selSector && selSector.scenarioId && onLaunchDirectScenario) {
-          close();
-          onLaunchDirectScenario(selSector.scenarioId, "zsu");
-        }
+        if (selSector && selSector.scenarioId) planSector(selSector.id, "defend");
       });
       side.querySelectorAll("[data-action]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -899,8 +947,7 @@ export function initCampaignScreen({
             statusNotice = res.message;
             render();
           } else {
-            close();
-            if (onOpenMdmp) onOpenMdmp(selSector.id, actId);
+            planSector(selSector.id, actId);
           }
         });
       });
@@ -917,13 +964,15 @@ export function initCampaignScreen({
   function mountShell() {
     container.innerHTML = `
       <header class="stage-topbar">
-        <button id="campBackMenu" class="stage-btn dark" type="button">← На доску</button>
+        <button id="campBackMenu" class="stage-btn dark" type="button">← В меню</button>
         <div class="title-block">
-          <h2>Уровень 1 · ${esc(campaignData.title || "Кампания / ЛБЗ (Северный ТВД, 2022)")}</h2>
+          <h2>ТВД · Кампания «Битва за Киев»</h2>
           <small>Житомирська · Київська · Чернігівська обл. · ${esc(campaignData.source?.status || "")}</small>
         </div>
         <div class="stage-stat-strip" id="campStatStrip"></div>
       </header>
+
+      <section class="camp-missions" id="campMissionList" aria-label="Готовые миссии кампании"></section>
 
       <div class="campaign-body">
         <section class="flot-map-card">
@@ -999,6 +1048,7 @@ export function initCampaignScreen({
   function render() {
     if (!shellMounted) {
       mountShell();
+      renderMissionList();
       updatePanels();
       setMapMode(mapMode);
     } else {
@@ -1006,5 +1056,5 @@ export function initCampaignScreen({
     }
   }
 
-  return { open, close, render };
+  return { open, close, render, planMission };
 }
