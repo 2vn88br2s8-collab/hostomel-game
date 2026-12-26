@@ -58,8 +58,8 @@ function makeCityTexture(name, isAirfield) {
   const pw = tw + 34;
   const px = (c.width - pw) / 2;
 
-  ctx.fillStyle = isAirfield ? "rgba(28, 22, 8, 0.88)" : "rgba(12, 19, 28, 0.78)";
-  ctx.strokeStyle = isAirfield ? "#fbbf24" : "rgba(255, 255, 255, 0.34)";
+  ctx.fillStyle = isAirfield ? "rgba(28, 22, 8, 0.88)" : "rgba(18, 24, 18, 0.84)";
+  ctx.strokeStyle = isAirfield ? "#fbbf24" : "rgba(243, 244, 238, 0.32)";
   ctx.lineWidth = isAirfield ? 2.4 : 1.6;
   drawRoundRect(ctx, px, 10, pw, 36, 9);
   ctx.fill();
@@ -70,7 +70,9 @@ function makeCityTexture(name, isAirfield) {
   ctx.arc(px + 15, 28, 5, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = "#f8fafc";
+  ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+  ctx.shadowBlur = 3;
+  ctx.fillStyle = "#f3f4ee";
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.fillText(name, px + 26, 29, 195);
@@ -87,14 +89,21 @@ const BATTLE_SHORT_TAG = {
   moshchun_2022: "⚔ Мощун",
 };
 
-function makeSectorBadgeTexture(sec, isSelected) {
+// Бои, которые действительно относятся к сектору (миссия с sectorId == id сектора).
+// sector.scenarioId — запасная привязка к чужому бою, на плашках её не показываем.
+function dedicatedBattleTag(sec, missions) {
+  const list = (Array.isArray(missions) ? missions : []).filter((m) => m && m.sectorId === sec.id && m.category !== "tutorial");
+  return list.map((m) => BATTLE_SHORT_TAG[m.id] || ("⚔ " + String(m.shortTitle || m.title || "").split(" (")[0])).join(" / ");
+}
+
+function makeSectorBadgeTexture(sec, isSelected, missions) {
   const c = document.createElement("canvas");
   c.width = 360;
   c.height = 104;
   const ctx = c.getContext("2d");
 
   const shortName = String(sec.name || sec.id).split("(")[0].trim();
-  const battleTag = sec.scenarioId && BATTLE_SHORT_TAG[sec.scenarioId] ? BATTLE_SHORT_TAG[sec.scenarioId] : "";
+  const battleTag = dedicatedBattleTag(sec, missions);
   const sub = `${OWNER_SHORT[sec.owner] || sec.owner} · ОП ${sec.importance}${battleTag ? " · " + battleTag : ""}${sec.salientVulnerable ? " · ⚠" : ""}`;
   const stroke = isSelected ? "#60a5fa" : (OWNER_BADGE_STROKE[sec.owner] || "#64748b");
 
@@ -105,7 +114,7 @@ function makeSectorBadgeTexture(sec, isSelected) {
   const pw = Math.min(344, Math.max(166, Math.max(w1, w2) + 38));
   const px = (c.width - pw) / 2;
 
-  ctx.fillStyle = isSelected ? "rgba(23, 37, 64, 0.94)" : "rgba(24, 28, 23, 0.90)";
+  ctx.fillStyle = isSelected ? "rgba(23, 37, 64, 0.92)" : "rgba(18, 24, 18, 0.86)";
   ctx.strokeStyle = stroke;
   ctx.lineWidth = isSelected ? 4.2 : 2.6;
   drawRoundRect(ctx, px, 12, pw, 76, 15);
@@ -115,7 +124,9 @@ function makeSectorBadgeTexture(sec, isSelected) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = "700 20px system-ui, -apple-system, sans-serif";
-  ctx.fillStyle = isSelected ? "#ffffff" : "#f1f5f9";
+  ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+  ctx.shadowBlur = 3;
+  ctx.fillStyle = "#f3f4ee";
   ctx.fillText(shortName, c.width / 2, 37, pw - 24);
 
   ctx.font = "600 14.5px system-ui, -apple-system, sans-serif";
@@ -173,7 +184,10 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
 
   let lastCampaignState = null;
   let selectedSectorId = "hostomel_bucha_irpin";
+  let sectorChosen = false; // гексы выбранного сектора — только после явного выбора
   let selectedHex = null;
+  let lastGridAlpha = -1;
+  let hexScreenPx = 0;
   let sectorCentroidsM = new Map();
 
   function requestRender() {
@@ -186,7 +200,9 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
   function updateSpriteScales() {
     if (!camCtrl) return;
     const dist = camCtrl.state.distance;
-    const scale = Math.max(0.62, Math.min(2.2, dist / 165));
+    const narrow = (container.clientWidth || window.innerWidth) < 640;
+    // На ПК плашки не уменьшаем ниже базового размера, чтобы подписи читались на дальнем виде.
+    const scale = Math.max(narrow ? 0.8 : 1.0, Math.min(2.2, dist / 165));
     for (const item of landmarkEntries) {
       item.sprite.scale.set(item.baseW * scale, item.baseH * scale, 1);
     }
@@ -202,6 +218,14 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
     if (Math.abs(camCtrl.state.distance - lastScaledDist) > 0.25) {
       updateSpriteScales();
       needsRender = true;
+    }
+    if (initialized && controlOverlay) {
+      const px = hexSpacingScreenPx();
+      const a = showHexGrid ? Math.max(0, Math.min(1, (px - HEX_SHOW_PX_25D) / 6)) : 0;
+      if (Math.abs(a - lastGridAlpha) > 0.01) {
+        redrawControlOverlay();
+        needsRender = true;
+      }
     }
     if (needsRender) {
       needsRender = false;
@@ -314,7 +338,7 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
           owner = ch === "Z" ? "zsu" : ch === "R" ? "rf" : ch === "C" ? "contested" : "neutral";
         }
 
-        const isSelSec = !!(liveSec && liveSec.id === selectedSectorId);
+        const isSelSec = sectorChosen && !!(liveSec && liveSec.id === selectedSectorId);
         const isSalient = !!(liveSec && liveSec.salientVulnerable);
         const fill = palette[owner];
         if (!fill && !isSelSec) continue;
@@ -336,9 +360,6 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
         if (isSelSec) {
           ctx.fillStyle = "rgba(251, 191, 36, 0.08)";
           ctx.fill();
-          ctx.strokeStyle = "rgba(251, 191, 36, 0.6)";
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
         } else if (isSalient) {
           ctx.strokeStyle = "rgba(220, 38, 38, 0.65)";
           ctx.lineWidth = 1.1;
@@ -351,16 +372,78 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
       }
     }
 
-    if (showHexGrid) drawDashedHexGrid(ctx, toPxX, toPxY, cosA, sinA);
+    hexScreenPx = hexSpacingScreenPx();
+    const gridAlpha = showHexGrid ? Math.max(0, Math.min(1, (hexScreenPx - HEX_SHOW_PX_25D) / 6)) : 0;
+    lastGridAlpha = gridAlpha;
+    if (gridAlpha > 0) drawDashedHexGrid(ctx, toPxX, toPxY, cosA, sinA, gridAlpha);
+    if (sectorChosen) drawSelectedSectorHexes(ctx, toPxX, toPxY, cosA, sinA);
     drawFrontlineOnOverlay(ctx, toPxX, toPxY);
 
     texture.needsUpdate = true;
   }
 
   // Тонкая пунктирная сетка 5-км гексов (рисуется в текстуре оверлея — всегда 1 px, без ограничений WebGL linewidth).
-  function drawDashedHexGrid(ctx, toPxX, toPxY, cosA, sinA) {
+  // Порог: глобальная сетка появляется, когда шаг 5-км гекса на экране ≥ этого значения (px).
+  const HEX_SHOW_PX_25D = 20;
+
+  function hexSpacingScreenPx() {
+    if (!camCtrl || !world?.fmap?.hexGrid || !sceneCtx) return 0;
+    const hg = world.fmap.hexGrid;
+    const cam = camCtrl.camera;
+    cam.updateMatrixWorld();
+    const c = Math.floor(hg.cols / 2);
+    const r = Math.floor(hg.rows / 2);
+    const c2 = c + 1 < hg.cols ? c + 1 : c - 1;
+    const projPt = (cc, rr) => {
+      const [mx, my] = world.hexCenterM(cc, rr);
+      const [wx, wy, wz] = world.mToWorld(mx, my, 0, currentExag);
+      const v = new THREE.Vector3(wx, wy, wz).project(cam);
+      const el = sceneCtx.renderer.domElement;
+      return [(v.x * 0.5 + 0.5) * el.clientWidth, (-v.y * 0.5 + 0.5) * el.clientHeight];
+    };
+    const a = projPt(c, r);
+    const b = projPt(c2, r);
+    return Math.hypot(b[0] - a[0], b[1] - a[1]);
+  }
+
+  function hexSectorId25d(c, r) {
+    const hg = world.fmap.hexGrid;
+    const fmapSectors = world.fmap.campaign?.sectors || [];
+    const ch = hg.sectorIdx?.[r * hg.cols + c];
+    const i = ch && ch !== "." ? Number(ch) : -1;
+    return i >= 0 && fmapSectors[i] ? fmapSectors[i].id : null;
+  }
+
+  // Тонкий пунктирный контур гексов только выбранного сектора (виден и на обзорном масштабе).
+  function drawSelectedSectorHexes(ctx, toPxX, toPxY, cosA, sinA) {
+    const hg = world.fmap.hexGrid;
+    const narrow = (container.clientWidth || window.innerWidth) < 640;
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 214, 120, 0.95)";
+    ctx.lineWidth = narrow ? 2.4 : 2.0;
+    ctx.setLineDash(narrow ? [9, 7] : [8, 6]);
+    ctx.beginPath();
+    for (let r = 0; r < hg.rows; r++) {
+      for (let c = 0; c < hg.cols; c++) {
+        if (hexSectorId25d(c, r) !== selectedSectorId) continue;
+        const [cx, cy] = world.hexCenterM(c, r);
+        for (let i = 0; i < 6; i++) {
+          const px = toPxX(cx + cosA[i]);
+          const py = toPxY(cy + sinA[i]);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawDashedHexGrid(ctx, toPxX, toPxY, cosA, sinA, alpha = 1) {
     const hg = world.fmap.hexGrid;
     ctx.save();
+    ctx.globalAlpha = alpha;
     // Текстура 2048 px ужимается на экране (~0.5×), поэтому штрих ~11 px текстуры ≈ 5–6 px экрана.
     const narrow = (container.clientWidth || window.innerWidth) < 640;
     ctx.strokeStyle = narrow ? "rgba(240, 247, 255, 0.7)" : "rgba(236, 244, 255, 0.55)";
@@ -581,6 +664,7 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
     landmarksGroup = new THREE.Group();
     landmarksGroup.name = "campaignCityLandmarks";
     landmarkEntries = [];
+    const cityK = (container.clientWidth || window.innerWidth) < 640 ? 1.0 : 1.4;
 
     for (const lm of world.fmap.campaign?.landmarks || []) {
       const mx = lm.mx ?? lm.m?.[0];
@@ -596,8 +680,8 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
       landmarksGroup.add(sprite);
       landmarkEntries.push({
         sprite,
-        baseW: isAirfield ? 20 : 14.5,
-        baseH: isAirfield ? 4.4 : 3.2,
+        baseW: (isAirfield ? 24 : 18) * cityK,
+        baseH: (isAirfield ? 5.3 : 4.0) * cityK,
       });
     }
     sceneCtx.worldRoot.add(landmarksGroup);
@@ -622,11 +706,12 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
     pickables = [];
 
     const sectors = lastCampaignState?.sectors || world.fmap.campaign?.sectors || [];
+    const badgeK = (container.clientWidth || window.innerWidth) < 640 ? 1.0 : 1.45;
     for (const sec of sectors) {
       const centroid = sectorCentroidsM.get(sec.id);
       if (!centroid) continue;
       const isSel = sec.id === selectedSectorId;
-      const tex = makeSectorBadgeTexture(sec, isSel);
+      const tex = makeSectorBadgeTexture(sec, isSel && sectorChosen, callbacks.missions);
       const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
       const sprite = new THREE.Sprite(mat);
       const [wx, wy, wz] = world.mToWorld(centroid[0], centroid[1], 0, currentExag);
@@ -639,8 +724,8 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
       pickables.push(sprite);
       sectorEntries.push({
         sprite,
-        baseW: isSel ? 30 : 25.5,
-        baseH: isSel ? 8.5 : 7.2,
+        baseW: (isSel && sectorChosen ? 33 : 28.5) * badgeK,
+        baseH: (isSel && sectorChosen ? 9.4 : 8.1) * badgeK,
       });
     }
     updateSpriteScales();
@@ -723,6 +808,7 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
           if (res?.kind === "symbol" && res.meta?.sectorId) {
             const secId = res.meta.sectorId;
             selectedSectorId = secId;
+            sectorChosen = true;
             const centroid = sectorCentroidsM.get(secId);
             if (centroid) {
               const hex = world.mToHex(centroid[0], centroid[1]);
@@ -747,6 +833,7 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
               const info = buildHexInfo(hex[0], hex[1]);
               if (info?.sector?.id) {
                 selectedSectorId = info.sector.id;
+                sectorChosen = true;
                 redrawControlOverlay();
                 rebuildSectorBadges();
                 callbacks.onSectorSelect?.(info.sector.id);
@@ -775,9 +862,10 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
     return loadingPromise;
   }
 
-  function syncCampaignState(state, selId) {
+  function syncCampaignState(state, selId, chosen) {
     lastCampaignState = state || lastCampaignState;
     if (selId) selectedSectorId = selId;
+    if (typeof chosen === "boolean") sectorChosen = chosen;
     if (!initialized || disposed) return;
     redrawControlOverlay();
     rebuildSectorBadges();
@@ -821,6 +909,7 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
   function focusSector(sectorId) {
     if (!sectorId) return false;
     selectedSectorId = sectorId;
+    sectorChosen = true;
     if (!world || !camCtrl || disposed) return false;
     const centroid = sectorCentroidsM.get(sectorId);
     if (!centroid) return false;
@@ -877,6 +966,10 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
       hexRows: world?.fmap?.hexGrid?.rows || 0,
       spacingM: world?.fmap?.hexGrid?.spacingM || 0,
       selectedSectorId,
+      sectorChosen,
+      hexScreenPx: Math.round(hexScreenPx * 10) / 10,
+      globalHexes: lastGridAlpha > 0,
+      gridAlpha: Math.round(Math.max(0, lastGridAlpha) * 100) / 100,
       selectedHex,
       distance: camCtrl ? Math.round(camCtrl.state.distance * 10) / 10 : null,
       sectorCount: sectorEntries.length,
