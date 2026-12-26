@@ -727,8 +727,9 @@ export function initCampaignScreen({
       btnMode.classList.toggle("active", is25d);
     }
     if (btnTopo) {
-      btnTopo.style.display = is25d ? "" : "none";
-      btnTopo.classList.toggle("active", !!(geo25d && geo25d.getTopoUnderlay()));
+      // Стратегическая 2.5D-карта ТВД рисуется без топоподложки (setTopoUnderlay — no-op), поэтому кнопка скрыта.
+      btnTopo.style.display = "none";
+      btnTopo.hidden = true;
     }
     if (btnAngle) {
       btnAngle.style.display = is25d ? "" : "none";
