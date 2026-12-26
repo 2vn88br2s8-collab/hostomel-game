@@ -4,6 +4,7 @@ import { loadCampaignState } from "../engine/campaign.js";
 import { initCampaignScreen } from "./campaign_screen.js";
 import { initMdmpScreen } from "./mdmp_screen.js";
 import { renderJfsPanel, drawFireSupportOverlay, renderCausalLog, renderAarModal } from "./jfs_aar_ui.js";
+import { createRadialMenu } from "./radial_menu.js";
 import { hexDistM } from "../engine/hex.js";
 // ui/app.js — связывает карту OpenTopoMap, движок (engine/) и панели.
 // Интерфейс не содержит игровых правил: приказы, достижимость, выполнение хода, столкновения и победа — в движке.
@@ -582,6 +583,291 @@ function drawUnits(ctx, units, sel) {
   }
 }
 
+
+// ---------------- 2-кольцевое радиальное меню и тактический HUD ----------------
+function getUnitScreenPos(u) {
+  if (!u) return [window.innerWidth / 2, window.innerHeight / 2];
+  if (ui.viewMode === "25d" && ui.geo25d && typeof ui.geo25d.hexToScreen === "function") {
+    const pt = ui.geo25d.hexToScreen(u.x, u.y);
+    if (pt && Number.isFinite(pt[0]) && Number.isFinite(pt[1])) return pt;
+  }
+  if (ui.map) {
+    const pt = ui.map.center(u.x, u.y);
+    const rect = $("map") ? $("map").getBoundingClientRect() : { left: 0, top: 0 };
+    return [rect.left + pt[0], rect.top + pt[1]];
+  }
+  return [window.innerWidth / 2, window.innerHeight / 2];
+}
+
+function setRadialPrompt(text) {
+  ui.radialPrompt = text || null;
+  const pill = $("radialPromptPill");
+  const txt = $("radialPromptText");
+  if (!pill || !txt) return;
+  if (ui.radialPrompt) {
+    txt.textContent = ui.radialPrompt;
+    pill.classList.add("open");
+  } else {
+    pill.classList.remove("open");
+  }
+}
+
+function closeTacPopovers() {
+  if ($("tacLayersRail")) $("tacLayersRail").classList.remove("open");
+  if ($("tacDockLayers")) $("tacDockLayers").classList.remove("active");
+  if ($("tacUnitDrawer")) {
+    $("tacUnitDrawer").classList.remove("open");
+    $("tacUnitDrawer").setAttribute("aria-hidden", "true");
+  }
+  if ($("tacDockUnits")) $("tacDockUnits").classList.remove("active");
+}
+
+function openUnitInfoDrawer(u) {
+  const dr = $("tacUnitDrawer");
+  if (!dr || !u) return;
+  closeTacPopovers();
+  const pers = u.composition?.personnel?.current ?? u.health ?? 0;
+  const maxP = u.composition?.personnel?.authorized ?? u.maxHealth ?? pers;
+  const vehs = (u.composition?.equipment || []).filter((e) => (e.present || 0) > 0).map((e) => `${e.name || e.id}: ${e.present}`).join(", ") || "нет";
+  const ord = ui.orders.currentOrder(u.id);
+  const ordTxt = ord ? (ORDER_RU[ord.type] || ord.type) : "нет приказа";
+  const fuel = u.supply && u.supply.fuelPct != null ? Math.round(u.supply.fuelPct) + "%" : "—";
+  const lw = u.lightWounded ? ` (легкоран.: ${u.lightWounded})` : "";
+  dr.innerHTML = `
+    <div class="tac-drawer-head">
+      <span>${u.name || u.id}</span>
+      <button class="tac-drawer-close" type="button" id="tacDrawerClose">✕</button>
+    </div>
+    <div class="tac-info-grid">
+      <div><span class="tac-info-k">Личный состав</span><b>${pers}/${maxP}${lw}</b></div>
+      <div><span class="tac-info-k">Техника</span><b>${vehs}</b></div>
+      <div><span class="tac-info-k">Мораль / Подавление</span><b>${Math.round(u.morale ?? 100)}% / ${Math.round(u.suppression ?? 0)}%</b></div>
+      <div><span class="tac-info-k">Топливо / Позиция</span><b>${fuel} · [${u.x},${u.y}]</b></div>
+      <div style="grid-column:1/-1"><span class="tac-info-k">Текущий приказ</span><b>${ordTxt}</b></div>
+    </div>
+  `;
+  dr.classList.add("open");
+  dr.setAttribute("aria-hidden", "false");
+  const cl = $("tacDrawerClose");
+  if (cl) cl.onclick = () => closeTacPopovers();
+}
+
+function openUnitListDrawer() {
+  const dr = $("tacUnitDrawer");
+  if (!dr) return;
+  const already = dr.classList.contains("open") && dr.dataset.mode === "list";
+  closeTacPopovers();
+  if (already) return;
+  const s = V();
+  const side = s.planningSide || ui.viewSide;
+  const ownUnits = (s.units || []).filter((u) => u.alive !== false && u.side === side);
+  dr.dataset.mode = "list";
+  dr.innerHTML = `
+    <div class="tac-drawer-head">
+      <span>Свои отряды (${ownUnits.length})</span>
+      <button class="tac-drawer-close" type="button" id="tacDrawerClose">✕</button>
+    </div>
+    ${ownUnits.map((u) => {
+      const p = u.composition?.personnel?.current ?? u.health ?? 0;
+      const ord = ui.orders.currentOrder(u.id);
+      const oTxt = ord ? (ORDER_RU[ord.type] || ord.type) : "—";
+      const isSel = ui.orders.selectedId === u.id;
+      return `<div class="tac-u-row${isSel ? " sel" : ""}" data-uid="${u.id}">
+        <div><b>${u.name || u.id}</b><div class="tac-u-meta">[${u.x},${u.y}] · ${p} чел. · мораль ${Math.round(u.morale ?? 100)}%</div></div>
+        <span class="tac-u-meta">${oTxt}</span>
+      </div>`;
+    }).join("")}
+  `;
+  dr.classList.add("open");
+  dr.setAttribute("aria-hidden", "false");
+  if ($("tacDockUnits")) $("tacDockUnits").classList.add("active");
+  const cl = $("tacDrawerClose");
+  if (cl) cl.onclick = () => closeTacPopovers();
+  dr.querySelectorAll(".tac-u-row").forEach((row) => {
+    row.addEventListener("click", () => {
+      const uid = row.getAttribute("data-uid");
+      const u = ownUnits.find((x) => x.id === uid);
+      if (!u) return;
+      ui.orders.select(u.id);
+      closeTacPopovers();
+      if (ui.viewMode === "25d" && ui.geo25d) ui.geo25d.centerOnHex(u.x, u.y, 105);
+      else if (ui.map) ui.map.centerOn(u.x, u.y);
+      refresh();
+      setTimeout(() => {
+        const [sx, sy] = getUnitScreenPos(u);
+        if (ui.radial) ui.radial.open(u, sx, sy);
+      }, 40);
+    });
+  });
+}
+
+function handleRadialAction(item, u) {
+  if (!item || !u) return;
+  ui.orders.select(u.id);
+  ui.jfsEffectId = null;
+  setRadialPrompt(null);
+
+  switch (item.id) {
+    case "maneuver_fast":
+      ui.orders.setOrderType("move");
+      ui.orders.setCombatOnRoad(false);
+      ui.orders.setOnContact("continue");
+      setRadialPrompt("Выберите гекс: Манёвр (Быстро / марш)");
+      break;
+    case "maneuver_stealth":
+      ui.orders.setOrderType("covertMove");
+      ui.orders.setOnContact("halt");
+      setRadialPrompt("Выберите гекс: Манёвр (Скрытно)");
+      break;
+    case "maneuver_contact":
+      ui.orders.setOrderType("move");
+      ui.orders.setCombatOnRoad(true);
+      ui.orders.setOnContact("halt");
+      setRadialPrompt("Выберите гекс: Манёвр (До контакта)");
+      break;
+    case "maneuver_assault":
+      ui.orders.setOrderType("move");
+      ui.orders.setCombatOnRoad(true);
+      ui.orders.setOnContact("continue");
+      setRadialPrompt("Выберите гекс: Манёвр (Штурм)");
+      break;
+    case "maneuver_withdraw":
+      ui.orders.setOrderType("breakContact");
+      setRadialPrompt("Выберите гекс: Отход с прикрытием");
+      break;
+    case "fire_target":
+      ui.orders.setOrderType("fire");
+      ui.radialAutoFire = true;
+      setRadialPrompt("Выберите цель огня на карте");
+      break;
+    case "fire_prep":
+      ui.orders.setOrderType("firePrep");
+      setRadialPrompt("Выберите направление сектора готовности");
+      break;
+    case "fire_jfs":
+      ui.jfsOpen = true;
+      if ($("tools")) $("tools").classList.add("tac-open");
+      break;
+    case "fire_smoke":
+      ui.jfsEffectId = "smoke";
+      ui.jfsFireMode = "planned";
+      setRadialPrompt("Выберите гекс для дымовой завесы");
+      break;
+    case "def_dig": {
+      const r = ui.orders.dig();
+      flash(r && r.ok ? "Приказ: окапывание позиции" : (r?.reason || "Нельзя окопаться"));
+      break;
+    }
+    case "def_stealth": {
+      ui.orders.cancelFirePrep();
+      const r = ui.orders.hold();
+      flash(r && r.ok ? "Приказ: держать скрытно (засада)" : (r?.reason || "Нельзя выполнить"));
+      break;
+    }
+    case "def_combat": {
+      const r = ui.orders.hold();
+      ui.orders.setOrderType("firePrep");
+      setRadialPrompt("Укажите направление огня при контакте (или Отмена)");
+      if (!r || !r.ok) flash(r?.reason || "Нельзя выполнить");
+      break;
+    }
+    case "def_mines": {
+      const eng = ui.game.getEngineeringView ? ui.game.getEngineeringView(u.side) : null;
+      const ownMine = eng && (eng.minefields || []).find((m) => m.q === u.x && m.r === u.y && m.side === u.side && m.type === "controllable");
+      const r = ownMine ? ui.orders.toggleMines() : ui.orders.layMines("controllable");
+      flash(r && r.ok ? (ownMine ? "Управляемое минное поле переключено" : "Приказ: установка управляемых мин") : (r?.reason || "Нельзя выполнить"));
+      break;
+    }
+    case "def_breach": {
+      const r = ui.orders.breach("manual");
+      flash(r && r.ok ? "Приказ: разминирование / проход" : (r?.reason || "Нельзя выполнить"));
+      break;
+    }
+    case "unit_front":
+      ui.orders.setOrderType("observe");
+      setRadialPrompt("Выберите гекс направления фронта");
+      break;
+    case "unit_split": {
+      const res = ui.game.splitUnit ? ui.game.splitUnit(u.id, { mode: "half" }) : { ok: false, reason: "Деление недоступно" };
+      if (!res.ok && ui.game.mergeUnits) {
+        const mRes = ui.game.mergeUnits(u.id);
+        flash(mRes.ok ? "Отряд объединён" : (res.reason || "Нельзя разделить отряд"));
+      } else {
+        flash(res.ok ? "Отряд разделён на 2 подгруппы" : (res.reason || "Нельзя разделить"));
+      }
+      break;
+    }
+    case "unit_info":
+      openUnitInfoDrawer(u);
+      break;
+    case "unit_cancel":
+      ui.orders.cancel();
+      ui.orders.cancelFirePrep();
+      flash("Приказ отряда отменён");
+      break;
+  }
+  refresh();
+}
+
+function updateTacHud() {
+  const s = V();
+  const menu = !ui.viewSide || s.phase === "menu" || ($("menu") && $("menu").style.display !== "none");
+  document.body.classList.toggle("in-battle", !menu);
+  if (menu) {
+    if (ui.radial) ui.radial.close(false);
+    setRadialPrompt(null);
+    return;
+  }
+  const turnShown = ui.animating && ui.animTurn ? ui.animTurn : Math.min(s.turn, s.maxTurns);
+  if ($("tacTurnText")) $("tacTurnText").textContent = `Ход ${turnShown}/${s.maxTurns}`;
+  if ($("tacTurnSub")) $("tacTurnSub").textContent = `${clock(turnShown)} · ${SIDE_RU[s.planningSide || ui.viewSide] || ""}`;
+  if ($("tacTurnDot")) $("tacTurnDot").classList.toggle("rf", (s.planningSide || ui.viewSide) === "rf");
+  if ($("tacDockEndTurn")) $("tacDockEndTurn").disabled = s.phase !== "plan" || ui.animating;
+  if ($("tacZoomVal")) $("tacZoomVal").textContent = ui.viewMode === "25d" ? "2.5D" : `z${ui.map ? ui.map.zoom : 15}`;
+  if ($("tacBtn25d")) $("tacBtn25d").classList.toggle("active", ui.viewMode === "25d");
+  const topoOn = ui.viewMode === "25d"
+    ? !!(ui.geo25d && ui.geo25d.getTopoUnderlay())
+    : !!(ui.map && ui.map.showTopoUnderlay);
+  if ($("tacBtnTopo")) $("tacBtnTopo").classList.toggle("active", topoOn);
+
+  // Sync layers rail active dots
+  const rail = $("tacLayersRail");
+  if (rail) {
+    const states = {
+      units: !!ui.showUnits,
+      grid: !!(ui.map && ui.map.showGrid),
+      passability: !!(ui.map && ui.map.showDebug),
+      topo: topoOn,
+      mode25d: ui.viewMode === "25d",
+      weather: !!($("weather") && $("weather").classList.contains("mobile-open")),
+    };
+    rail.querySelectorAll(".tac-layer-item").forEach((btn) => {
+      const k = btn.getAttribute("data-layer");
+      btn.classList.toggle("active", !!states[k]);
+    });
+  }
+
+  // Update slim bottom-left status pill
+  const pill = $("tacStatusPill");
+  if (pill) {
+    const sel = ui.orders && ui.orders.selectedId ? s.units.find((u) => u.id === ui.orders.selectedId) : null;
+    if (sel) {
+      const pers = sel.composition?.personnel?.current ?? sel.health ?? 0;
+      const veh = (sel.composition?.equipment || []).reduce((a, e) => a + (e.present || 0), 0);
+      const ord = ui.orders.currentOrder(sel.id);
+      const ordRu = ord ? (ORDER_RU[ord.type] || ord.type) : "без приказа";
+      const vehPart = veh > 0 ? ` · ${veh} т.` : "";
+      pill.innerHTML = `<span class="pill-strong">${sel.name || sel.id}</span><span class="pill-sep">·</span><span>${pers} ч.${vehPart} · м.${Math.round(sel.morale ?? 100)}%</span><span class="pill-sep">·</span><span class="pill-order">${ordRu}</span>`;
+    } else if (ui.hover) {
+      const c = ui.map && ui.map.cell(ui.hover[0], ui.hover[1]);
+      const tName = c ? (c.roadClass === "runway" ? "ВПП" : c.terrain || c.legacy || "местность") : "";
+      pill.innerHTML = `<span class="pill-strong">[${ui.hover[0]}, ${ui.hover[1]}]</span><span class="pill-sep">·</span><span>${tName}</span>`;
+    } else {
+      pill.innerHTML = `<span class="pill-strong">Гостомель</span><span class="pill-sep">·</span><span>Нажмите на отряд для приказов</span>`;
+    }
+  }
+}
+
 // ---------------- панели ----------------
 function updateHud() {
   const s = V();
@@ -612,6 +898,7 @@ function updateHud() {
   $("endTurn").disabled = s.phase !== "plan" || ui.animating;
   if ($("mTurnLabel")) $("mTurnLabel").textContent = menu ? "FragO — Гостомель" : "Ход " + turnShown + "/" + s.maxTurns + " · " + clock(turnShown);
   if ($("mSideLabel")) $("mSideLabel").textContent = phase;
+  updateTacHud();
   if ($("mEndTurn")) $("mEndTurn").disabled = s.phase !== "plan" || ui.animating;
 
   const sel = ui.orders.selectedId ? s.units.find((u) => u.id === ui.orders.selectedId) : null;
@@ -1262,6 +1549,7 @@ function handleClick(cell, button, shift) {
     if (!res.ok) {
       flash(res.reason || "Запрос ОВгП отклонён.", 4500);
     } else {
+      setRadialPrompt(null);
       const ffNote = res.friendlyFire && res.friendlyFire.warning
         ? ` ⚠ Опасное удаление: свои ближе ${res.request.safeDistDugIn || 3}–${res.request.safeDistOpen || 5} гексов!`
         : "";
@@ -1295,6 +1583,13 @@ function handleClick(cell, button, shift) {
     if (clicked && isOwn(s, clicked) && clicked.id !== sel0.id && !shift) { ui.orders.select(clicked.id); refresh(); return; }
     const r = ui.orders.proposeFire(x, y);
     if (!r.ok && r.reason) flash(FIRE_REASON_RU[r.reason] || r.reason);
+    else if (ui.radialAutoFire) {
+      const cf = ui.orders.confirmFire();
+      if (cf && !cf.ok && cf.reason) flash(FIRE_REASON_RU[cf.reason] || cf.reason);
+      else flash("Приказ огня назначен");
+      ui.radialAutoFire = false;
+      setRadialPrompt(null);
+    }
     refresh();
     return;
   }
@@ -1303,6 +1598,7 @@ function handleClick(cell, button, shift) {
     if (clicked && isOwn(s, clicked) && clicked.id !== sel0.id && !shift) { ui.orders.select(clicked.id); refresh(); return; }
     const r = ui.orders.setFirePrep(x, y);
     if (!r.ok) flash(r.reason);
+    else { setRadialPrompt(null); flash("Сектор готовности к огню задан"); }
     refresh();
     return;
   }
@@ -1317,7 +1613,14 @@ function handleClick(cell, button, shift) {
   if (clicked && !shift) {
     ui.orders.select(clicked.id);
     ui.detTarget = null;
+    ui.radialAutoFire = false;
+    setRadialPrompt(null);
+    closeTacPopovers();
     refresh();
+    if (isOwn(s, clicked) && ui.orders.canCommand(clicked) && ui.radial) {
+      const [sx, sy] = getUnitScreenPos(clicked);
+      ui.radial.open(clicked, sx, sy);
+    }
     return;
   }
   const sel = sel0;
@@ -1325,6 +1628,7 @@ function handleClick(cell, button, shift) {
     if (ui.orders.orderType === "observe") {
       const r = ui.orders.observe(x, y);
       if (!r.ok) flash(r.reason);
+      else { setRadialPrompt(null); flash("Направление фронта задано"); }
       refresh();
       return;
     }
@@ -1332,6 +1636,7 @@ function handleClick(cell, button, shift) {
       const cov = $("bcCoverSelect") && $("bcCoverSelect").value ? [$("bcCoverSelect").value] : [];
       const r = ui.orders.breakContact(x, y, cov);
       if (!r.ok) flash(r.reason);
+      else { setRadialPrompt(null); flash("Приказ: отход с прикрытием"); }
       refresh();
       return;
     }
@@ -1342,6 +1647,7 @@ function handleClick(cell, button, shift) {
     else if (p && p.ok) {
       const r = ui.orders.confirm();
       if (!r.ok) flash(r.reason);
+      else setRadialPrompt(null);
     }
   } else {
     showCellInfo(x, y);
@@ -1785,6 +2091,144 @@ async function main() {
     onOpenMdmp: () => { $("menu").style.display = "none"; if (ui.mdmpCtrl) ui.mdmpCtrl.open("hostomel_bucha_irpin", "counterattack"); },
     onOpenPlanningRef: () => { if (ui.mdmpCtrl) ui.mdmpCtrl.openPlanningRef("mdmp"); },
   });
+
+  ui.radial = createRadialMenu({
+    onAction: handleRadialAction,
+    onClose: () => {},
+  });
+  if ($("radialPromptCancel")) {
+    $("radialPromptCancel").addEventListener("click", () => {
+      setRadialPrompt(null);
+      ui.jfsEffectId = null;
+      ui.radialAutoFire = false;
+      if (ui.orders) ui.orders.setOrderType("move");
+      refresh();
+    });
+  }
+  if ($("tacBtnMenu")) {
+    $("tacBtnMenu").addEventListener("click", () => {
+      closeTacPopovers();
+      if (ui.radial) ui.radial.close(false);
+      if ($("tools")) $("tools").classList.toggle("tac-open");
+      $("tacBtnMenu").classList.toggle("active", !!($("tools") && $("tools").classList.contains("tac-open")));
+    });
+  }
+  if ($("tacBtn25d")) {
+    $("tacBtn25d").addEventListener("click", () => {
+      if (ui.radial) ui.radial.close(false);
+      setViewMode(ui.viewMode === "25d" ? "2d" : "25d");
+    });
+  }
+  if ($("tacBtnTopo")) {
+    $("tacBtnTopo").addEventListener("click", () => {
+      const on = ui.viewMode === "25d"
+        ? !(ui.geo25d && ui.geo25d.getTopoUnderlay())
+        : !(ui.map && ui.map.showTopoUnderlay);
+      setTopoUnderlay(on);
+      updateTacHud();
+    });
+  }
+  if ($("tacZoomIn")) {
+    $("tacZoomIn").addEventListener("click", () => {
+      if (ui.viewMode === "25d" && ui.geo25d) ui.geo25d.zoomBy(0.8);
+      else if (ui.map) ui.map.setZoom(ui.map.zoom + 1);
+      updateTacHud();
+    });
+  }
+  if ($("tacZoomOut")) {
+    $("tacZoomOut").addEventListener("click", () => {
+      if (ui.viewMode === "25d" && ui.geo25d) ui.geo25d.zoomBy(1.25);
+      else if (ui.map) ui.map.setZoom(ui.map.zoom - 1);
+      updateTacHud();
+    });
+  }
+  if ($("tacBtnCenter")) {
+    $("tacBtnCenter").addEventListener("click", () => {
+      const s = V();
+      const sel = ui.orders && ui.orders.selectedId ? s.units.find((u) => u.id === ui.orders.selectedId) : null;
+      const target = sel ? [sel.x, sel.y] : squareToHex(63, 25);
+      if (ui.viewMode === "25d" && ui.geo25d) ui.geo25d.centerOnHex(target[0], target[1], 105);
+      else if (ui.map) ui.map.centerOn(target[0], target[1], 15);
+    });
+  }
+  if ($("tacDockLayers")) {
+    $("tacDockLayers").addEventListener("click", () => {
+      const rail = $("tacLayersRail");
+      if (!rail) return;
+      const wasOpen = rail.classList.contains("open");
+      closeTacPopovers();
+      if (!wasOpen) {
+        rail.classList.add("open");
+        $("tacDockLayers").classList.add("active");
+        updateTacHud();
+      }
+    });
+  }
+  if ($("tacLayersRail")) {
+    $("tacLayersRail").querySelectorAll(".tac-layer-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const layer = btn.getAttribute("data-layer");
+        if (layer === "units") {
+          ui.showUnits = !ui.showUnits;
+          if ($("units")) $("units").checked = ui.showUnits;
+          if (ui.geo25d) ui.geo25d.setUnits(ui.showUnits);
+        } else if (layer === "grid" && ui.map) {
+          ui.map.showGrid = !ui.map.showGrid;
+          if ($("grid")) $("grid").checked = ui.map.showGrid;
+          if (ui.geo25d) ui.geo25d.setGrid(ui.map.showGrid);
+        } else if (layer === "passability" && ui.map) {
+          ui.map.showDebug = !ui.map.showDebug;
+          if ($("debug")) $("debug").checked = ui.map.showDebug;
+          if (ui.geo25d) ui.geo25d.setPassability(ui.map.showDebug);
+        } else if (layer === "topo") {
+          const on = ui.viewMode === "25d"
+            ? !(ui.geo25d && ui.geo25d.getTopoUnderlay())
+            : !(ui.map && ui.map.showTopoUnderlay);
+          setTopoUnderlay(on);
+        } else if (layer === "mode25d") {
+          setViewMode(ui.viewMode === "25d" ? "2d" : "25d");
+        } else if (layer === "weather" && $("weather")) {
+          $("weather").classList.toggle("mobile-open");
+        }
+        refresh();
+      });
+    });
+  }
+  if ($("tacDockJfs")) {
+    $("tacDockJfs").addEventListener("click", () => {
+      closeTacPopovers();
+      ui.jfsOpen = !ui.jfsOpen;
+      if (ui.jfsOpen && $("tools")) $("tools").classList.add("tac-open");
+      else if (!ui.jfsOpen) ui.jfsEffectId = null;
+      refresh();
+    });
+  }
+  if ($("tacDockLog")) {
+    $("tacDockLog").addEventListener("click", () => {
+      closeTacPopovers();
+      if ($("tools")) $("tools").classList.add("tac-open");
+      const det = $("logDetails");
+      if (det) {
+        det.open = true;
+        det.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      refresh();
+    });
+  }
+  if ($("tacDockUnits")) {
+    $("tacDockUnits").addEventListener("click", () => {
+      openUnitListDrawer();
+    });
+  }
+  if ($("tacDockEndTurn")) {
+    $("tacDockEndTurn").addEventListener("click", () => {
+      closeTacPopovers();
+      if (ui.radial) ui.radial.close(false);
+      setRadialPrompt(null);
+      endPlanning();
+    });
+  }
+
   bindInput();
   { const c = squareToHex(63, 25); ui.map.centerOn(c[0], c[1], 15); }
   $("menu").style.display = "flex";
@@ -1812,6 +2256,7 @@ async function main() {
     getViewMode: () => ui.viewMode || "2d",
     setTopoUnderlay,
     geo25d: () => ui.geo25d,
+    radial: () => ui.radial,
     screenOf(x, y) { return ui.map.center(x, y); },
     save: () => ui.game.save(),
     load: applySave,

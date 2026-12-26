@@ -1,0 +1,570 @@
+/* ui/radial_menu.css — Современный тактический HUD и 2-кольцевое радиальное меню приказов */
+
+:root {
+  --tac-bg: rgba(34, 38, 32, 0.84);
+  --tac-bg-strong: rgba(24, 27, 23, 0.92);
+  --tac-border: rgba(255, 255, 255, 0.14);
+  --tac-accent: #3b82f6;
+  --tac-accent-glow: rgba(59, 130, 246, 0.35);
+  --tac-text: #f1f5f9;
+  --tac-muted: rgba(226, 232, 240, 0.72);
+  --tac-radius: 14px;
+}
+
+/* ==================== 2-RING RADIAL PIE MENU ==================== */
+#radialMenuBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  display: none;
+  pointer-events: auto;
+  touch-action: none;
+  background: transparent;
+}
+#radialMenuBackdrop.open {
+  display: block;
+}
+
+#radialMenuHost {
+  position: fixed;
+  z-index: 47;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.92);
+  opacity: 0;
+  transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.12s ease;
+  will-change: transform, opacity;
+}
+#radialMenuHost.open {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}
+#radialMenuHost:not(.open),
+#radialMenuHost:not(.open) * {
+  pointer-events: none !important;
+}
+
+.radial-svg {
+  display: block;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.48));
+}
+
+.radial-sector {
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 0.1s ease;
+}
+.radial-sector path.sector-bg {
+  fill: rgba(28, 30, 34, 0.90);
+  stroke: rgba(255, 255, 255, 0.20);
+  stroke-width: 1.1;
+  transition: fill 0.12s ease;
+}
+.radial-sector:hover path.sector-bg,
+.radial-sector:active path.sector-bg {
+  fill: rgba(48, 54, 62, 0.95);
+}
+.radial-sector.active path.sector-bg {
+  fill: #3b82f6;
+  stroke: rgba(191, 219, 254, 0.65);
+}
+.radial-sector.outer path.sector-bg {
+  fill: rgba(24, 27, 31, 0.93);
+  stroke: rgba(255, 255, 255, 0.22);
+}
+.radial-sector.outer:hover path.sector-bg,
+.radial-sector.outer:active path.sector-bg {
+  fill: #2563eb;
+}
+.radial-sector.disabled {
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.radial-label {
+  fill: #f8fafc;
+  font: 600 9.5px/1 system-ui, -apple-system, sans-serif;
+  text-anchor: middle;
+  pointer-events: none;
+  letter-spacing: 0.01em;
+}
+.radial-sector.outer .radial-label {
+  font-size: 9px;
+}
+.radial-icon {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.radial-center-ring {
+  fill: rgba(20, 24, 22, 0.28);
+  stroke: rgba(255, 255, 255, 0.26);
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+.radial-reticle {
+  fill: none;
+  stroke: #ef4444;
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+/* ==================== TARGET PICKER TOP PROMPT ==================== */
+#radialPromptPill {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 48;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 116px);
+  padding: 7px 12px;
+  background: var(--tac-bg-strong);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(59, 130, 246, 0.55);
+  border-radius: 999px;
+  color: var(--tac-text);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+  white-space: nowrap;
+}
+#radialPromptPill.open {
+  display: inline-flex;
+}
+#radialPromptText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#radialPromptCancel {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fecaca;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* ==================== MODERN TACTICAL FLOATING HUD ==================== */
+.tac-hud {
+  display: none;
+}
+body.in-battle .tac-hud {
+  display: flex;
+}
+
+.tac-surface {
+  background: var(--tac-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--tac-border);
+  border-radius: var(--tac-radius);
+  color: var(--tac-text);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+}
+
+/* Top-left: 44x44 menu button + compact vertical mode pill */
+#tacTopLeft {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 10px;
+  z-index: 36;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+#tacTopLeft > * {
+  pointer-events: auto;
+}
+.tac-icon-btn {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  background: var(--tac-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--tac-border);
+  border-radius: var(--tac-radius);
+  color: var(--tac-text);
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+  touch-action: manipulation;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.tac-icon-btn:hover { background: rgba(46, 52, 44, 0.92); }
+.tac-icon-btn.active {
+  background: var(--tac-accent);
+  border-color: rgba(191, 219, 254, 0.65);
+  color: #fff;
+}
+.tac-icon-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tac-vpill {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: 44px;
+}
+.tac-vpill button {
+  width: 44px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  color: var(--tac-text);
+  font-size: 10.5px;
+  font-weight: 700;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tac-vpill button:last-child { border-bottom: none; }
+.tac-vpill button:hover { background: rgba(255, 255, 255, 0.08); }
+.tac-vpill button.active {
+  background: var(--tac-accent);
+  color: #fff;
+}
+.tac-vpill .tac-zoom-val {
+  height: 24px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--tac-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  user-select: none;
+}
+
+/* Top-right compact turn badge */
+#tacTurnBadge {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  right: 10px;
+  z-index: 36;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+#tacTurnBadge .tac-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3b82f6;
+  flex-shrink: 0;
+}
+#tacTurnBadge .tac-dot.rf { background: #ef4444; }
+#tacTurnSub {
+  color: var(--tac-muted);
+  font-weight: 500;
+  font-size: 11px;
+}
+
+/* Lower-right: floating vertical zoom pill + center button */
+#tacRightControls {
+  position: fixed;
+  right: 10px;
+  bottom: calc(74px + env(safe-area-inset-bottom));
+  z-index: 36;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Bottom-left above dock: slim coordinate / unit status pill */
+#tacStatusPill {
+  position: fixed;
+  left: 10px;
+  bottom: calc(74px + env(safe-area-inset-bottom));
+  z-index: 36;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 92px);
+  padding: 6px 11px;
+  font-size: 11.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#tacStatusPill .pill-strong {
+  font-weight: 700;
+  color: #ffffff;
+}
+#tacStatusPill .pill-sep {
+  color: rgba(255, 255, 255, 0.35);
+}
+#tacStatusPill .pill-order {
+  color: #93c5fd;
+  font-weight: 600;
+}
+
+/* Slim bottom icon dock (~56px) */
+#tacBottomDock {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 38;
+  height: 56px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 4px 6px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.tac-dock-btn {
+  flex: 1 1 0;
+  height: 46px;
+  margin: 0;
+  padding: 2px 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--tac-text);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.tac-dock-btn svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tac-dock-btn:hover { background: rgba(255, 255, 255, 0.08); }
+.tac-dock-btn.active {
+  background: rgba(59, 130, 246, 0.24);
+  border-color: rgba(96, 165, 250, 0.55);
+  color: #dbeafe;
+}
+.tac-dock-btn.primary {
+  background: #2563eb;
+  border-color: rgba(147, 197, 253, 0.5);
+  color: #ffffff;
+  font-weight: 700;
+}
+.tac-dock-btn.primary:hover { background: #1d4ed8; }
+.tac-dock-btn:disabled { opacity: 0.42; cursor: default; }
+
+/* Left-edge floating Layers popover rail */
+#tacLayersRail {
+  position: fixed;
+  left: 10px;
+  bottom: calc(122px + env(safe-area-inset-bottom));
+  z-index: 42;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  min-width: 162px;
+}
+#tacLayersRail.open {
+  display: flex;
+}
+.tac-layer-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--tac-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tac-layer-item svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  flex-shrink: 0;
+}
+.tac-layer-item .tac-chk {
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+.tac-layer-item.active {
+  background: rgba(59, 130, 246, 0.22);
+  border-color: rgba(96, 165, 250, 0.45);
+}
+.tac-layer-item.active .tac-chk {
+  background: #3b82f6;
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.8);
+}
+
+/* Compact unit drawer / info popover */
+#tacUnitDrawer {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(74px + env(safe-area-inset-bottom));
+  max-width: 420px;
+  max-height: 48vh;
+  margin: 0 auto;
+  z-index: 43;
+  display: none;
+  flex-direction: column;
+  padding: 10px 12px;
+  overflow-y: auto;
+}
+#tacUnitDrawer.open {
+  display: flex;
+}
+.tac-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.tac-drawer-close {
+  background: rgba(255, 255, 255, 0.10);
+  color: var(--tac-text);
+  border: 1px solid var(--tac-border);
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-size: 12px;
+  margin: 0;
+}
+.tac-u-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 12px;
+  border: 1px solid transparent;
+}
+.tac-u-row:hover { background: rgba(255, 255, 255, 0.08); }
+.tac-u-row.sel {
+  background: rgba(59, 130, 246, 0.25);
+  border-color: rgba(96, 165, 250, 0.5);
+}
+.tac-u-meta { color: var(--tac-muted); font-size: 11px; }
+.tac-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  font-size: 12px;
+}
+.tac-info-k { color: var(--tac-muted); font-size: 10.5px; display: block; }
+
+/* Hide bulky legacy chrome by default when using the clean tactical HUD;
+   #tools stays toggleable via the top-left ☰ button! */
+body.in-battle #mobileTopbar,
+body.in-battle #mobileMapControls,
+body.in-battle #mobileBar,
+body.in-battle #mobileTopBar,
+body.in-battle #mobileBottomBar,
+body.in-battle #mobileMapCtrls,
+body.in-battle #mobileFab,
+body.in-battle .mobile-bar,
+body.in-battle .mobile-fab {
+  display: none !important;
+}
+body.in-battle #tools {
+  display: none;
+  z-index: 44;
+  top: max(62px, calc(env(safe-area-inset-top) + 54px));
+  left: 10px;
+  max-height: calc(100vh - 144px);
+  background: rgba(248, 250, 252, 0.96);
+  border-radius: 12px;
+}
+body.in-battle #tools.tac-open,
+body.in-battle #tools.mobile-open {
+  display: block !important;
+}
+body.in-battle #weather {
+  display: none;
+  z-index: 44;
+  top: max(56px, calc(env(safe-area-inset-top) + 48px));
+  right: 10px;
+}
+body.in-battle #weather.mobile-open {
+  display: block !important;
+}
+body.in-battle #geo25dHud {
+  left: 62px !important;
+  top: max(10px, env(safe-area-inset-top)) !important;
+  max-width: calc(100vw - 180px);
+}
+@media (max-width: 760px) {
+  body.in-battle #geo25dHud {
+    display: none !important;
+  }
+  body.in-battle #attr {
+    display: none !important;
+  }
+  body.in-battle #tools {
+    width: calc(100vw - 20px) !important;
+    max-width: 360px;
+  }
+  #tacTurnBadge {
+    font-size: 11px;
+    padding: 5px 9px;
+  }
+  #tacStatusPill {
+    font-size: 11px;
+    padding: 5px 9px;
+  }
+}

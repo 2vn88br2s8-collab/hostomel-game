@@ -77,67 +77,37 @@ function makeUnitTexture(unit, isSelected, onReady) {
   const drawCard = (img) => {
     ctx.clearRect(0, 0, 256, 256);
     ctx.save();
-    if (faded) ctx.globalAlpha = 0.62;
+    if (faded) ctx.globalAlpha = 0.58;
 
-    // Selection glow ring
+    // Subtle selection halo ring (no dark backing card, no floating name label)
     if (isSelected) {
-      ctx.fillStyle = "rgba(255, 210, 76, 0.28)";
-      drawRoundRect(ctx, 18, 6, 220, 174, 22);
-      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(128, 128, 108, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(59, 130, 246, 0.92)";
+      ctx.lineWidth = 6;
+      ctx.stroke();
     }
 
-    // Symbol backing plate
-    ctx.fillStyle = "rgba(10, 16, 24, 0.86)";
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = isSelected ? 6 : 3.5;
-    drawRoundRect(ctx, 28, 14, 200, 158, 16);
-    ctx.fill();
-    ctx.stroke();
-
-    if (img) {
-      ctx.drawImage(img, 54, 24, 148, 136);
+    if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+      const maxBox = 196;
+      const aspect = img.naturalWidth / img.naturalHeight;
+      let drawW = maxBox;
+      let drawH = maxBox;
+      if (aspect >= 1) {
+        drawW = maxBox;
+        drawH = maxBox / aspect;
+      } else {
+        drawH = maxBox;
+        drawW = maxBox * aspect;
+      }
+      ctx.drawImage(img, Math.round(128 - drawW / 2), Math.round(128 - drawH / 2), Math.round(drawW), Math.round(drawH));
     }
 
-    // Side & strength badge
-    const pers = unit.personnel != null ? unit.personnel : null;
-    const maxP = unit.maxPersonnel != null ? unit.maxPersonnel : pers;
-    const badgeTxt = faded && unit.age != null
-      ? `−${unit.age} ход`
-      : pers != null
-        ? `${isZsu ? "ЗСУ" : "РФ"} · ${pers}/${maxP}`
-        : (isZsu ? "ЗСУ" : "РФ");
-
-    ctx.font = "700 18px system-ui, sans-serif";
-    const bw = Math.min(184, ctx.measureText(badgeTxt).width + 20);
-    const bx = (256 - bw) / 2;
-    ctx.fillStyle = isSelected ? "#ffd24c" : accent;
-    drawRoundRect(ctx, bx, 2, bw, 26, 8);
-    ctx.fill();
-    ctx.fillStyle = "#091017";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(badgeTxt, 128, 15, bw - 8);
-
-    // Bottom name pill
-    const name = (unit.name || unit.id || "").slice(0, 26);
-    ctx.fillStyle = "rgba(10, 15, 22, 0.90)";
-    ctx.strokeStyle = isSelected ? "rgba(255, 210, 76, 0.85)" : "rgba(255,255,255,0.22)";
-    ctx.lineWidth = 2;
-    drawRoundRect(ctx, 10, 182, 236, 48, 10);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = "#eef4fa";
-    ctx.font = "700 20px system-ui, -apple-system, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(name, 128, 206, 220);
-
-    // Suppression/morale bar if degraded
-    if (!faded && (unit.suppression > 0 || (unit.morale != null && unit.morale < 90))) {
+    // Minimal thin suppression bar only when suppressed
+    if (!faded && (unit.suppression || 0) > 0) {
       const sup = Math.min(1, (unit.suppression || 0) / 100);
-      ctx.fillStyle = "rgba(255, 160, 40, 0.9)";
-      ctx.fillRect(24, 234, Math.round(208 * Math.max(0.08, sup)), 6);
+      ctx.fillStyle = "rgba(255, 160, 40, 0.92)";
+      ctx.fillRect(58, 224, Math.round(140 * Math.max(0.08, sup)), 6);
     }
 
     ctx.restore();
@@ -896,6 +866,19 @@ export function createGeo25dView(container, callbacks = {}) {
     requestRender();
   }
 
+  function hexToScreen(col, row) {
+    if (!world || !camCtrl || !sceneCtx || !sceneCtx.renderer) return null;
+    const m = world.hexCenterM(Math.round(col), Math.round(row));
+    if (!m) return null;
+    const [wx, wy, wz] = world.mToWorld(m[0], m[1], 14, currentExag);
+    const v = new THREE.Vector3(wx, wy, wz).project(camCtrl.camera);
+    const rect = sceneCtx.renderer.domElement.getBoundingClientRect();
+    return [
+      rect.left + (v.x * 0.5 + 0.5) * rect.width,
+      rect.top + (-v.y * 0.5 + 0.5) * rect.height,
+    ];
+  }
+
   function getState() {
     return {
       active,
@@ -933,6 +916,7 @@ export function createGeo25dView(container, callbacks = {}) {
     setUnits,
     zoomBy,
     centerOnHex,
+    hexToScreen,
     fitAll,
     resize,
     getState,

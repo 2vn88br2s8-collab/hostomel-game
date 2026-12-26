@@ -51,10 +51,12 @@ export function createHexGrid(world) {
   const gridGeo = new THREE.BufferGeometry();
   gridGeo.setAttribute("position", new THREE.BufferAttribute(segVerts, 3));
 
-  const gridMat = new THREE.LineBasicMaterial({
+  const gridMat = new THREE.LineDashedMaterial({
     color: 0xe6f2ff,
     transparent: true,
-    opacity: world.isStrategic ? 0.34 : 0.22,
+    opacity: world.isStrategic ? 0.22 : 0.15,
+    dashSize: world.isStrategic ? 1.1 : 0.42,
+    gapSize: world.isStrategic ? 0.9 : 0.36,
     depthWrite: false,
   });
   const gridLines = new THREE.LineSegments(gridGeo, gridMat);
@@ -109,6 +111,7 @@ export function createHexGrid(world) {
       pos[p++] = x1; pos[p++] = y1; pos[p++] = z1;
     }
     gridGeo.attributes.position.needsUpdate = true;
+    gridLines.computeLineDistances();
     if (hoverRing.hex) updateRing(hoverRing, hoverRing.hex[0], hoverRing.hex[1]);
     if (selectRing.hex) updateRing(selectRing, selectRing.hex[0], selectRing.hex[1]);
   }

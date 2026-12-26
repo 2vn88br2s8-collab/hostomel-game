@@ -14,16 +14,16 @@ import { createCameraControls } from "../tools/geo_25d/src/controls/CameraContro
 const NORTH_FMAP_URL = "./tools/geo_25d/data/north_theater.fmap";
 
 const OWNER_FILL_TACTICAL = {
-  zsu: "rgba(52, 138, 246, 0.34)",
-  rf: "rgba(228, 62, 62, 0.34)",
-  contested: "rgba(245, 168, 36, 0.40)",
+  zsu: "rgba(52, 138, 246, 0.18)",
+  rf: "rgba(228, 62, 62, 0.18)",
+  contested: "rgba(245, 168, 36, 0.22)",
   neutral: "rgba(100, 116, 139, 0.06)",
 };
 
 const OWNER_FILL_TOPO = {
-  zsu: "rgba(37, 99, 235, 0.28)",
-  rf: "rgba(220, 38, 38, 0.28)",
-  contested: "rgba(234, 148, 18, 0.34)",
+  zsu: "rgba(37, 99, 235, 0.14)",
+  rf: "rgba(220, 38, 38, 0.14)",
+  contested: "rgba(234, 148, 18, 0.18)",
   neutral: "rgba(100, 116, 139, 0.04)",
 };
 
@@ -327,7 +327,7 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
           ctx.fill();
         }
         if (isSelSec) {
-          ctx.fillStyle = "rgba(251, 191, 36, 0.20)";
+          ctx.fillStyle = "rgba(251, 191, 36, 0.12)";
           ctx.fill();
           ctx.strokeStyle = "rgba(251, 191, 36, 0.72)";
           ctx.lineWidth = 1.2;

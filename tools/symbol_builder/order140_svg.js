@@ -61,7 +61,7 @@ export const COMBAT_EFFECTIVENESS = {
 /* Утиліти                                                             */
 /* ------------------------------------------------------------------ */
 
-const SW = 0.045; // товщина лінії в частках L
+const SW = 0.028; // товщина лінії в частках L
 const f = (v) => {
   const r = Math.round(v * 100) / 100;
   return Object.is(r, -0) ? "0" : String(r);
@@ -74,7 +74,7 @@ function path(d, o = {}) {
   const stroke = o.stroke === undefined ? "#000" : o.stroke;
   const fill = o.fill === undefined ? "none" : o.fill;
   let s = '<path d="' + d + '" fill="' + fill + '"';
-  if (stroke !== "none") s += ' stroke="' + stroke + '" stroke-width="' + f((o.w || 1.6) * SW) + '" stroke-linecap="round" stroke-linejoin="round"';
+  if (stroke !== "none") s += ' stroke="' + stroke + '" stroke-width="' + f((o.w || 1.32) * SW) + '" stroke-linecap="round" stroke-linejoin="round"';
   if (o.dash) s += ' stroke-dasharray="' + o.dash + '"';
   if (o.opacity !== undefined) s += ' opacity="' + o.opacity + '"';
   return s + "/>";
@@ -84,7 +84,7 @@ function circle(cx, cy, r, o = {}) {
   const stroke = o.stroke === undefined ? "#000" : o.stroke;
   const fill = o.fill === undefined ? "none" : o.fill;
   let s = '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(r) + '" fill="' + fill + '"';
-  if (stroke !== "none") s += ' stroke="' + stroke + '" stroke-width="' + f((o.w || 1.6) * SW) + '"';
+  if (stroke !== "none") s += ' stroke="' + stroke + '" stroke-width="' + f((o.w || 1.32) * SW) + '"';
   if (o.dash) s += ' stroke-dasharray="' + o.dash + '"';
   return s + "/>";
 }
@@ -92,7 +92,7 @@ function ellipse(cx, cy, rx, ry, o = {}) {
   const stroke = o.stroke === undefined ? "#000" : o.stroke;
   const fill = o.fill === undefined ? "none" : o.fill;
   let s = '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" fill="' + fill + '"';
-  if (stroke !== "none") s += ' stroke="' + stroke + '" stroke-width="' + f((o.w || 1.6) * SW) + '"';
+  if (stroke !== "none") s += ' stroke="' + stroke + '" stroke-width="' + f((o.w || 1.32) * SW) + '"';
   return s + "/>";
 }
 function text(x, y, str, o = {}) {
@@ -777,7 +777,7 @@ export function renderOrder140Svg(spec = {}, opts = {}) {
   const title = opts.title || spec.title;
   const meta = (title ? "<title>" + esc(title) + "</title>" : "") +
     (warnings.length ? "<desc>" + esc("warnings: " + warnings.join("; ")) + "</desc>" : "");
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="' + widthAttr + '" height="' + heightAttr + '" viewBox="' +
+  return '<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" width="' + widthAttr + '" height="' + heightAttr + '" viewBox="' +
     f(x0 * L) + " " + f(y0 * L) + " " + f(vbW) + " " + f(vbH) + '">' + meta + bg +
     '<g transform="scale(' + f(L) + ')">' + parts.join("") + "</g></svg>";
 }

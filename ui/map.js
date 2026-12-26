@@ -222,14 +222,14 @@ export function createMap(canvas, opts = {}) {
   function mult(m) { return m.multiplierByGround ? m.multiplierByGround[groundState] : m.multiplier; }
   function debugColor(c) {
     const v = c.vehicle;
-    if (!vPass(c)) return "rgba(200,30,30,.55)";
+    if (!vPass(c)) return "rgba(200,30,30,.24)";
     if (v.mode === "road") {
-      if (c.roadSurface === "dirt") return "rgba(150,110,50,.55)";
-      if (c.roadSurface === "firm") return "rgba(190,170,90,.55)";
-      return "rgba(40,160,60,.40)";
+      if (c.roadSurface === "dirt") return "rgba(150,110,50,.24)";
+      if (c.roadSurface === "firm") return "rgba(190,170,90,.24)";
+      return "rgba(40,160,60,.18)";
     }
-    if (mult(v) < 1) return "rgba(240,130,20,.55)";
-    return "rgba(230,200,40,.30)";
+    if (mult(v) < 1) return "rgba(240,130,20,.24)";
+    return "rgba(230,200,40,.14)";
   }
 
   function forEachVisible(fn) {
@@ -249,13 +249,17 @@ export function createMap(canvas, opts = {}) {
 
   function drawGrid() {
     ensureScaleCache();
-    ctx.strokeStyle = "rgba(20,20,20,.38)";
-    ctx.lineWidth = zoom >= 15 ? 1 : 0.7;
+    ctx.save();
+    ctx.strokeStyle = "rgba(24, 30, 26, 0.22)";
+    ctx.lineWidth = zoom >= 15 ? 0.75 : 0.55;
+    ctx.setLineDash([4, 4]);
     ctx.beginPath();
     forEachVisible((c, r) => {
       traceHex(ctx, c, r, 1);
     });
     ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
     const p0 = metersToScreen(0, 0), p1 = metersToScreen(EAST_M, SOUTH_M);
     ctx.strokeStyle = "rgba(180,0,0,.8)"; ctx.lineWidth = 2;
     ctx.strokeRect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]);
@@ -342,7 +346,7 @@ export function drawEngineeringOverlay(ctx, map, v) {
       ctx.strokeStyle = "rgba(37, 99, 235, 0.85)";
       ctx.setLineDash([3, 3]);
     } else {
-      ctx.fillStyle = mf.type === "at" ? "rgba(217, 119, 6, 0.22)" : "rgba(220, 38, 38, 0.20)";
+      ctx.fillStyle = mf.type === "at" ? "rgba(217, 119, 6, 0.13)" : "rgba(220, 38, 38, 0.11)";
       ctx.strokeStyle = mf.type === "at" ? "rgba(180, 83, 9, 0.90)" : "rgba(185, 28, 28, 0.90)";
     }
     ctx.lineWidth = 1.6;

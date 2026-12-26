@@ -8,7 +8,7 @@
 import * as THREE from "../../vendor/three.module.min.js";
 import { renderOrder140Svg, specFromGameKey } from "../../../symbol_builder/order140_svg.js";
 
-function svgToCanvasTexture(svgString, labelText, { width = 384, height = 256, accentColor = "#ffd24c", badge = "" } = {}) {
+function svgToCanvasTexture(svgString, _labelText, { width = 256, height = 256 } = {}) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -18,62 +18,22 @@ function svgToCanvasTexture(svgString, labelText, { width = 384, height = 256, a
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
 
-  function drawOverlay() {
-    if (badge) {
-      ctx.save();
-      ctx.font = "700 18px system-ui, -apple-system, sans-serif";
-      const bw = ctx.measureText(badge).width + 16;
-      const bx = (width - bw) / 2;
-      ctx.fillStyle = accentColor;
-      ctx.beginPath();
-      ctx.roundRect(bx, 6, bw, 24, 6);
-      ctx.fill();
-      ctx.fillStyle = "#0b1117";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(badge, width / 2, 18);
-      ctx.restore();
-    }
-    if (labelText) {
-      ctx.save();
-      ctx.font = "600 19px system-ui, -apple-system, sans-serif";
-      const text = labelText.length > 28 ? labelText.slice(0, 27) + "…" : labelText;
-      const tw = ctx.measureText(text).width + 20;
-      const tx = (width - tw) / 2;
-      const ty = height - 40;
-      ctx.fillStyle = "rgba(10, 16, 24, 0.84)";
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(tx, ty, tw, 32, 7);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#eef5ff";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(text, width / 2, ty + 16);
-      ctx.restore();
-    }
-    texture.needsUpdate = true;
-  }
-
   const img = new Image();
   const encoded = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgString);
   img.onload = () => {
     ctx.clearRect(0, 0, width, height);
-    // Subtle dark halo behind symbol for terrain contrast
-    const symSize = 156;
-    const sx = (width - symSize) / 2;
-    const sy = badge ? 34 : 24;
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.65)";
-    ctx.shadowBlur = 10;
-    ctx.drawImage(img, sx, sy, symSize, symSize * (img.height / Math.max(1, img.width)));
-    ctx.restore();
-    drawOverlay();
+    if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+      const maxBox = Math.min(width, height) * 0.78;
+      const aspect = img.naturalWidth / img.naturalHeight;
+      let drawW = maxBox;
+      let drawH = maxBox;
+      if (aspect >= 1) { drawW = maxBox; drawH = maxBox / aspect; }
+      else { drawH = maxBox; drawW = maxBox * aspect; }
+      ctx.drawImage(img, Math.round((width - drawW) / 2), Math.round((height - drawH) / 2), Math.round(drawW), Math.round(drawH));
+    }
+    texture.needsUpdate = true;
   };
   img.src = encoded;
-  drawOverlay();
   return texture;
 }
 
