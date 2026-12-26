@@ -2,259 +2,394 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FragO — Гибкий редактор ОШС батальона</title>
+  <link rel="icon" href="data:," />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FragO — Редактор батальона</title>
   <style>
     :root {
-      --bg: #0f1419;
-      --panel: #161d26;
-      --panel2: #1d2633;
-      --border: #2b3748;
-      --text: #e6edf3;
-      --muted: #8b9bb0;
-      --accent: #38bdf8;
-      --accent2: #22c55e;
+      --bg: #0f1411;
+      --panel: #171e19;
+      --panel2: #1f2822;
+      --panel3: #26312a;
+      --border: #33413a;
+      --text: #e8efe9;
+      --muted: #9aab9f;
+      --accent: #7cc4ff;
+      --accent-strong: #2b7fc4;
+      --ok: #4ade80;
       --warn: #f59e0b;
       --err: #ef4444;
-      --friendly: #80e0ff;
-      --hostile: #ff8080;
+      --tap: 44px;
+      --topbar-h: 56px;
+      --tabs-h: 60px;
     }
     * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-size: 13px;
-      line-height: 1.4;
-    }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 14px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-    }
-    header h1 {
-      margin: 0 12px 0 0;
       font-size: 15px;
-      font-weight: 700;
-      color: var(--accent);
+      line-height: 1.4;
+      -webkit-text-size-adjust: 100%;
     }
-    .banner {
-      background: #1a2433;
-      border-bottom: 1px solid var(--border);
-      padding: 6px 14px;
-      color: #cbd5e1;
-      font-size: 12px;
-    }
-    .banner strong { color: var(--warn); }
-    button, select, input, textarea {
-      background: var(--panel2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 5px 8px;
-      font-size: 12px;
-      font-family: inherit;
-    }
+    button, select, input, textarea { font-family: inherit; font-size: 15px; color: var(--text); }
     button {
-      cursor: pointer;
+      min-height: var(--tap);
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
       font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
     }
     button:hover { border-color: var(--accent); }
-    button.primary { background: #0284c7; border-color: #0369a1; color: #fff; }
-    button.primary:hover { background: #0369a1; }
-    button.success { background: #15803d; border-color: #166534; color: #fff; }
-    button.danger { background: #991b1b; border-color: #7f1d1d; color: #fff; }
-    .layout {
-      display: grid;
-      grid-template-columns: 330px 1fr 310px;
-      height: calc(100vh - 88px);
+    button:active { background: var(--panel3); }
+    button.primary { background: var(--accent-strong); border-color: #3b93d8; color: #fff; }
+    button.success { background: #1d6b3a; border-color: #25834a; color: #fff; }
+    button.danger { background: #7f1d1d; border-color: #991b1b; color: #fff; }
+    button.icon-btn { width: var(--tap); padding: 0; font-size: 22px; line-height: 1; }
+    input, select, textarea {
+      min-height: var(--tap);
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      max-width: 100%;
     }
-    @media (max-width: 1100px) {
-      .layout { grid-template-columns: 280px 1fr; height: auto; }
-      .right-col { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--border); }
+    input[type="checkbox"] { min-height: 0; width: 24px; height: 24px; accent-color: var(--accent-strong); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* ---------- Top bar ---------- */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; gap: 10px;
+      min-height: var(--topbar-h);
+      padding: 6px 12px;
+      padding-top: calc(6px + env(safe-area-inset-top, 0px));
+      background: rgba(23, 30, 25, 0.96);
+      border-bottom: 1px solid var(--border);
     }
-    .col {
-      overflow-y: auto;
-      padding: 12px;
-      border-right: 1px solid var(--border);
+    .topbar h1 { margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; }
+    .topbar .orbat-name {
+      flex: 1; min-width: 0; color: var(--muted); font-size: 13px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .col:last-child { border-right: none; }
-    h2 {
-      margin: 0 0 8px 0;
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
+    .menu-wrap { position: relative; }
+    .menu-pop {
+      position: absolute; right: 0; top: calc(100% + 6px); z-index: 40;
+      width: min(320px, calc(100vw - 24px));
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+      display: flex; flex-direction: column; gap: 8px;
     }
-    .tree-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 6px;
-      border-radius: 5px;
-      cursor: pointer;
-      border: 1px solid transparent;
-      margin-bottom: 2px;
+    .menu-pop[hidden] { display: none; }
+    .menu-pop .menu-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .menu-pop button, .menu-pop select { width: 100%; text-align: left; }
+    .menu-pop hr { border: none; border-top: 1px solid var(--border); margin: 4px 0; width: 100%; }
+
+    /* ---------- Layout: mobile-first (tabs) ---------- */
+    .layout { display: block; padding-bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + 12px); }
+    .pane { display: none; padding: 12px; min-width: 0; }
+    .pane.active { display: block; }
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      background: rgba(23, 30, 25, 0.97);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
-    .tree-item:hover { background: var(--panel2); }
-    .tree-item.selected {
-      background: #172d44;
-      border-color: var(--accent);
+    .tabbar button {
+      border: none; border-radius: 0; background: transparent; min-height: var(--tabs-h);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-size: 12px; color: var(--muted); padding: 4px;
     }
-    .badge {
-      display: inline-block;
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-size: 10px;
-      font-weight: 600;
-      background: #253244;
-      color: #cbd5e1;
+    .tabbar button .ico { font-size: 18px; line-height: 1; }
+    .tabbar button.active { color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
+
+    h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .hint {
+      margin: 0 0 10px; padding: 8px 10px; border-radius: 10px;
+      background: #1a2420; border: 1px solid var(--border); color: #c9d6cc; font-size: 13px;
     }
-    .badge.attached { background: #3b2f13; color: #fbbf24; }
-    .badge.ad_hoc { background: #3b1d3e; color: #e879f9; }
-    .badge.opcon { background: #1e3a5f; color: #7dd3fc; }
-    .badge.deploy { background: #143322; color: #4ade80; }
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 10px;
-      margin-bottom: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; margin-bottom: 12px;
     }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); }
-    label input, label select, label textarea { width: 100%; }
-    .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .list-row {
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .grid2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    label.fld { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); min-width: 0; }
+    label.fld > input, label.fld > select { width: 100%; }
+    label.check { display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: var(--tap); color: var(--text); font-size: 15px; }
+
+    /* ---------- Tree ---------- */
+    .tree-toolbar { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; margin-bottom: 10px; }
+    .tree-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+    .tree { list-style: none; margin: 0; padding: 0; }
+    .tree ul { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 1px dashed #3a4a40; margin-left: 14px; }
+    .tree li { margin: 0 0 6px; }
+    .node {
       display: grid;
-      grid-template-columns: 1.5fr 64px 1fr auto;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 6px;
+      grid-template-columns: 32px 52px minmax(0, 1fr) auto;
+      align-items: center; gap: 6px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 4px 6px 4px 2px; min-height: 60px;
     }
-    .eq-row {
-      display: grid;
-      grid-template-columns: 1.4fr 60px 60px 80px auto;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 6px;
+    .node.selected { border-color: var(--accent); background: #1a2a33; box-shadow: 0 0 0 1px var(--accent) inset; }
+    .toggle {
+      width: 32px; min-height: var(--tap); padding: 0; border: none; background: transparent;
+      color: var(--muted); font-size: 16px;
     }
-    .stat-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 8px;
+    .toggle.leaf { visibility: hidden; }
+    .sym-btn {
+      position: relative; width: 52px; height: 52px; min-height: 52px; padding: 3px;
+      border-radius: 10px; background: #222c26; display: flex; align-items: center; justify-content: center;
     }
-    .stat-box {
-      background: var(--panel2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 7px 9px;
+    .sym-btn svg { max-width: 100%; max-height: 100%; display: block; }
+    .sym-btn .edit-badge {
+      position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--accent-strong); color: #fff; font-size: 11px; line-height: 18px; text-align: center;
+      border: 1px solid #0f1411;
     }
-    .stat-box .k { font-size: 11px; color: var(--muted); }
-    .stat-box .v { font-size: 16px; font-weight: 700; color: var(--text); }
-    .warn-item {
-      padding: 5px 7px;
-      border-radius: 5px;
-      margin-bottom: 4px;
-      font-size: 11px;
-      background: #2b2313;
-      border-left: 3px solid var(--warn);
+    .node-main {
+      min-width: 0; min-height: var(--tap); border: none; background: transparent; text-align: left;
+      padding: 4px 2px; display: flex; flex-direction: column; justify-content: center; gap: 2px; border-radius: 8px;
     }
-    .err-item {
-      padding: 5px 7px;
-      border-radius: 5px;
-      margin-bottom: 4px;
-      font-size: 11px;
-      background: #2e1518;
-      border-left: 3px solid var(--err);
+    .node-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+    .node-sub { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    .ech-chip {
+      min-height: var(--tap); padding: 6px 10px; border-radius: 999px; font-size: 13px;
+      background: #243244; border-color: #3a4f66; color: #d6e6f5; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 4px;
     }
-    .ok-item {
-      padding: 6px 8px;
-      border-radius: 5px;
-      font-size: 12px;
-      background: #132a1d;
-      border-left: 3px solid var(--accent2);
+    .ech-chip::after { content: "▾"; font-size: 11px; opacity: .8; }
+    .badge { display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 11px; font-weight: 600; background: #253244; color: #cbd5e1; }
+    .badge.attached, .badge.opcon { background: #3b2f13; color: #fbbf24; }
+    .badge.ad_hoc { background: #3b1d3e; color: #e879f9; }
+    .badge.deploy { background: #143322; color: #4ade80; }
+
+    /* ---------- Inspector ---------- */
+    .crumbs { font-size: 13px; color: var(--muted); margin-bottom: 8px; overflow-wrap: anywhere; }
+    .unit-head { display: flex; gap: 12px; align-items: center; }
+    .unit-head .sym-btn { width: 84px; height: 84px; min-height: 84px; flex: none; }
+    .unit-head .sym-btn .edit-badge { width: 24px; height: 24px; line-height: 24px; font-size: 13px; }
+    .unit-head .info { flex: 1; min-width: 0; }
+    .unit-head .title { font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+    .sym-tip { font-size: 12px; color: var(--accent); margin-top: 4px; }
+    .rank-box { margin-top: 12px; padding: 10px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--border); }
+    .rank-box .rank-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .rank-box .rank-now { font-weight: 700; color: var(--accent); }
+    .children-list { display: flex; flex-direction: column; gap: 6px; }
+    .child-row {
+      display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 8px; align-items: center;
+      padding: 4px 6px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--border);
     }
-    .sym-preview {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--panel2);
-      padding: 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
+    .child-row .sym-btn { width: 48px; height: 48px; min-height: 48px; }
+    .child-row .nm { min-width: 0; border: none; background: transparent; text-align: left; padding: 4px; min-height: var(--tap); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    details.more { margin-top: 4px; }
+    details.more > summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; color: var(--muted); font-weight: 600; }
+    .list-row { display: grid; grid-template-columns: minmax(0, 1.4fr) 72px minmax(0, 1fr) var(--tap); gap: 6px; align-items: center; margin-bottom: 6px; }
+    .eq-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px 64px; gap: 6px; align-items: center; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed var(--border); }
+    .eq-row .eq-name { grid-column: 1 / -1; }
+    .eq-row .eq-cat { grid-column: 1 / 3; }
+    .list-row input, .eq-row input { width: 100%; min-width: 0; }
+
+    /* ---------- Rank slider (shared) ---------- */
+    .rank-slider { width: 100%; height: 44px; margin: 4px 0 0; accent-color: var(--accent); cursor: pointer; touch-action: pan-y; }
+    .rank-slider::-webkit-slider-thumb { width: 32px; height: 32px; }
+    .rank-ticks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+    .rank-ticks button {
+      min-height: var(--tap); padding: 4px 2px; font-size: 13px; line-height: 1.15; border-radius: 8px;
+      background: transparent; border-color: transparent; color: var(--muted); font-weight: 600;
+      overflow-wrap: anywhere;
     }
-    .muted { color: var(--muted); font-size: 11px; }
-    .load-ok { color: var(--accent2); font-weight: 700; }
+    .rank-ticks button.on { color: #fff; background: var(--accent-strong); border-color: #3b93d8; }
+
+    /* ---------- Summary ---------- */
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .stat-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .stat-box .k { font-size: 12px; color: var(--muted); }
+    .stat-box .v { font-size: 18px; font-weight: 700; }
+    .warn-item, .err-item, .ok-item { padding: 7px 9px; border-radius: 8px; margin-bottom: 6px; font-size: 13px; }
+    .warn-item { background: #2b2313; border-left: 3px solid var(--warn); }
+    .err-item { background: #2e1518; border-left: 3px solid var(--err); }
+    .ok-item { background: #132a1d; border-left: 3px solid var(--ok); }
+    .load-ok { color: var(--ok); font-weight: 700; }
     .load-warn { color: var(--warn); font-weight: 700; }
     .load-err { color: var(--err); font-weight: 700; }
-    @media (max-width: 640px) {
-      header { padding: 8px 10px; gap: 6px; }
-      header h1 { width: 100%; margin: 0 0 4px; }
-      .layout { grid-template-columns: 1fr !important; height: auto !important; }
-      .left-col, .mid-col, .right-col { grid-column: auto !important; max-height: none !important; overflow: visible !important; }
-      button, select, input { min-height: 36px; max-width: 100%; }
-      body { overflow-x: hidden; }
+
+    /* ---------- Echelon popover / bottom sheet ---------- */
+    .sheet-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.45); }
+    .sheet-backdrop[hidden] { display: none; }
+    .ech-sheet {
+      position: fixed; z-index: 51; left: 0; right: 0; bottom: 0;
+      background: var(--panel); border-top: 1px solid var(--border); border-radius: 18px 18px 0 0;
+      padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.5);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .ech-sheet[hidden] { display: none; }
+    .ech-sheet .grip { width: 44px; height: 5px; border-radius: 3px; background: #46564c; margin: 0 auto 8px; }
+    .ech-sheet .sheet-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .ech-sheet .sheet-head .sym-btn { width: 60px; height: 60px; min-height: 60px; pointer-events: none; }
+    .ech-sheet .sheet-head .nm { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+    .ech-sheet .rank-big { font-size: 20px; font-weight: 800; color: var(--accent); text-align: center; margin: 6px 0 2px; }
+    .ech-sheet .rank-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .ech-sheet .rank-list button { text-align: left; display: flex; align-items: center; gap: 8px; }
+    .ech-sheet .rank-list button.on { background: var(--accent-strong); border-color: #3b93d8; color: #fff; }
+    .ech-sheet .rank-list .mini { width: 40px; height: 34px; flex: none; display: flex; align-items: center; justify-content: center; }
+    .ech-sheet .rank-list .mini svg { max-width: 100%; max-height: 100%; }
+    .ech-sheet .sheet-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
+    .ech-sheet .other { margin-top: 8px; font-size: 13px; color: var(--warn); }
+
+    /* ---------- Symbol builder modal ---------- */
+    .modal { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; }
+    .modal[hidden] { display: none; }
+    .modal-head {
+      display: flex; align-items: center; gap: 10px; padding: 6px 10px;
+      padding-top: calc(6px + env(safe-area-inset-top, 0px));
+      background: var(--panel); border-bottom: 1px solid var(--border);
+    }
+    .modal-head .mt { flex: 1; min-width: 0; }
+    .modal-head .mt .t { font-weight: 700; }
+    .modal-head .mt .s { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .modal iframe { flex: 1; width: 100%; border: none; background: #fff; min-height: 0; }
+    .modal-fallback {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 10px;
+      padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      background: var(--panel); border-top: 1px solid var(--border); font-size: 13px;
+    }
+    .modal-fallback[hidden] { display: none; }
+    .modal-fallback .txt { flex: 1 1 200px; color: #c9d6cc; }
+    body.modal-open { overflow: hidden; }
+
+    .toast {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabs-h) + 16px); z-index: 70;
+      background: #1d6b3a; color: #fff; padding: 10px 16px; border-radius: 12px; font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4); max-width: calc(100vw - 24px);
+    }
+    .toast[hidden] { display: none; }
+
+    /* ---------- Wider phones ---------- */
+    @media (min-width: 560px) {
+      .grid2 { grid-template-columns: 1fr 1fr; }
+      .grid3 { grid-template-columns: 1fr 1fr 1fr; }
+      .eq-row { grid-template-columns: minmax(0, 1.6fr) 72px 72px minmax(0, 1fr) var(--tap); border-bottom: none; padding-bottom: 0; }
+      .eq-row .eq-name, .eq-row .eq-cat { grid-column: auto; }
+    }
+
+    /* ---------- Desktop ---------- */
+    @media (min-width: 1000px) {
+      body { font-size: 14px; }
+      button, select, input, textarea { font-size: 14px; }
+      .layout {
+        display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr) 320px;
+        height: calc(100vh - var(--topbar-h)); padding-bottom: 0;
+      }
+      .pane { display: block; overflow-y: auto; border-right: 1px solid var(--border); }
+      .pane:last-of-type { border-right: none; }
+      .tabbar { display: none; }
+      .toast { bottom: 20px; }
+      .ech-sheet {
+        left: auto; right: auto; bottom: auto; width: 380px; border-radius: 14px; border: 1px solid var(--border);
+        box-shadow: 0 12px 32px rgba(0,0,0,0.55); padding: 12px 14px 14px;
+      }
+      .ech-sheet .grip { display: none; }
+      .sheet-backdrop { background: transparent; }
+      .modal { background: rgba(0,0,0,0.6); padding: 24px; }
+      .modal-inner, .modal { }
+      .modal { align-items: stretch; }
+      .modal-head { border-radius: 14px 14px 0 0; }
+      .modal iframe { border-radius: 0; }
+      .modal-fallback { border-radius: 0 0 14px 14px; }
+      .modal > .modal-head, .modal > iframe, .modal > .modal-fallback { width: min(1280px, 100%); margin: 0 auto; }
+      .modal > iframe { border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
     }
   </style>
 </head>
 <body>
-  <header>
-    <h1>FragO • Редактор батальона (ORBAT)</h1>
-    <select id="presetSelect" title="Выбрать опциональный стартовый пресет"></select>
-    <button id="btnLoadPreset" class="primary">Загрузить пресет (как копию)</button>
-    <button id="btnNewBlank">Создать с нуля</button>
-    <button id="btnImportJson">Импорт JSON</button>
-    <input id="fileImport" type="file" accept=".json" style="display:none" />
-    <button id="btnExportTree" class="success">Экспорт ОШС (.json)</button>
-    <button id="btnExportFrago" class="success">Экспорт в движок FragO</button>
+  <header class="topbar">
+    <h1>Редактор батальона</h1>
+    <div class="orbat-name" id="orbatName"></div>
+    <div class="menu-wrap">
+      <button id="btnMenu" class="icon-btn" aria-label="Меню файла" aria-haspopup="true" aria-expanded="false">☰</button>
+      <div class="menu-pop" id="menuPop" hidden>
+        <div class="menu-title">Стартовый вариант (необязательно)</div>
+        <select id="presetSelect" aria-label="Стартовый вариант ОШС"></select>
+        <button id="btnLoadPreset" class="primary">Загрузить вариант как копию</button>
+        <button id="btnNewBlank">Создать батальон с нуля</button>
+        <hr />
+        <button id="btnImportJson">Импорт из JSON</button>
+        <input id="fileImport" type="file" accept=".json,application/json" hidden />
+        <button id="btnExportTree" class="success">Сохранить ОШС (.json)</button>
+        <button id="btnExportFrago" class="success">Экспорт в движок FragO</button>
+      </div>
+    </div>
   </header>
-  <div class="banner">
-    <strong>Важно:</strong> загружаемые ОШС — это <strong>только стартовые варианты (пресеты)</strong>, а не жёсткая структура. Реальные батальоны могут кардинально отличаться: добавляйте/удаляйте любые узлы, меняйте вложенность, создавайте нештатные и приданные подразделения.
-  </div>
 
-  <div class="layout">
-    <!-- LEFT: TREE -->
-    <div class="col">
-      <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-        <h2 style="margin:0;">Иерархия подразделения</h2>
+  <main class="layout">
+    <section class="pane active" id="paneTree" data-pane="tree">
+      <div class="tree-head">
+        <h2>Состав батальона</h2>
         <span id="treeMeta" class="muted"></span>
       </div>
-      <div class="row" style="margin-bottom:8px;">
-        <button id="btnAddChild">+ Дочерний узел</button>
-        <button id="btnDupNode">Дублировать</button>
-        <button id="btnDelNode" class="danger">Удалить</button>
+      <p class="hint">Нажмите на <b>знак</b>, чтобы изменить его в конструкторе. Нажмите на <b>эшелон</b> справа, чтобы выбрать ранг подразделения.</p>
+      <div class="tree-toolbar">
+        <button id="btnAddChild" class="primary">+ Подчинённый</button>
+        <button id="btnDupNode" title="Дублировать выбранное подразделение">Копия</button>
+        <button id="btnDelNode" class="danger" title="Удалить выбранное подразделение">Удалить</button>
       </div>
-      <div id="treeContainer"></div>
-    </div>
+      <ul class="tree" id="treeContainer"></ul>
+    </section>
 
-    <!-- CENTER: NODE EDITOR -->
-    <div class="col" id="editorCol">
-      <h2>Параметры выбранного узла</h2>
+    <section class="pane" id="paneEditor" data-pane="editor">
+      <h2>Подразделение</h2>
       <div id="nodeEditor"></div>
-    </div>
+    </section>
 
-    <!-- RIGHT: ROLLUP & VALIDATION -->
-    <div class="col right-col">
+    <section class="pane" id="paneSummary" data-pane="summary">
       <h2>Сводка батальона</h2>
       <div id="rollupPanel"></div>
-      <h2 style="margin-top:12px;">Проверка (мягкие предупреждения)</h2>
+      <h2 style="margin-top:12px;">Проверка</h2>
       <div id="validationPanel"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Разделы редактора">
+    <button data-tab="tree" class="active"><span class="ico">☰</span>Состав</button>
+    <button data-tab="editor"><span class="ico">✎</span>Подразделение</button>
+    <button data-tab="summary"><span class="ico">Σ</span>Сводка</button>
+  </nav>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <div class="ech-sheet" id="echSheet" role="dialog" aria-modal="true" aria-labelledby="echSheetTitle" hidden></div>
+
+  <div class="modal" id="symModal" role="dialog" aria-modal="true" aria-labelledby="symModalTitle" hidden>
+    <div class="modal-head">
+      <div class="mt">
+        <div class="t" id="symModalTitle">Конструктор значков</div>
+        <div class="s" id="symModalSub"></div>
+      </div>
+      <button id="symModalClose" class="icon-btn" aria-label="Закрыть конструктор">×</button>
+    </div>
+    <iframe id="symFrame" title="Конструктор значков"></iframe>
+    <div class="modal-fallback" id="symFallback" hidden>
+      <div class="txt">Настройте знак в конструкторе и нажмите «Применить знак», чтобы сохранить его для подразделения.</div>
+      <button id="symFallbackApply" class="primary">Применить знак</button>
     </div>
   </div>
+
+  <div class="toast" id="toast" hidden></div>
 
   <script type="module">
     import {
-      STANDARD_ECHELONS,
       ATTACHMENT_STATUSES,
       MOBILITY_MODES,
+      RANK_ECHELONS,
       createBlankOrbat,
       clonePresetAsCustom,
       findNode,
@@ -269,76 +404,60 @@
       computeRollup,
       validateOrbat,
       exportToFragoUnits,
+      normalizeEchelonCode,
+      rankIndexOf,
+      echelonLabelRu,
+      setNodeEchelon,
+      childEchelonFor,
+      symbolSpecForRender,
+      applySymbolSpecToNode,
     } from "./model.js";
 
-    // Optional integration with Nakaz 140 SVG renderer if present
-    let externalSymbolRenderer = null;
+    let renderOrder140 = null;
     try {
       const mod = await import("../symbol_builder/order140_svg.js");
-      externalSymbolRenderer = mod.renderSymbolSvg || mod.renderOrder140Svg || mod.default || null;
+      renderOrder140 = typeof mod.renderOrder140Svg === "function" ? mod.renderOrder140Svg : null;
     } catch {
-      // Graceful built-in fallback below
+      renderOrder140 = null;
     }
 
-    function renderFallbackSymbolSvg(spec = {}, size = 56) {
-      if (typeof externalSymbolRenderer === "function") {
+    const ATTACH_RU = { organic: "Штатное", attached: "Приданное", detached: "Откомандировано", opcon: "В оперативном подчинении", tacon: "В тактическом подчинении", ad_hoc: "Сводное (нештатное)" };
+    const MOBILITY_RU = { foot: "Пешком", wheeled: "Колёсная", tracked: "Гусеничная", mixed: "Смешанная", air: "Воздушная", ugv: "Наземный робот", static: "Стационарное" };
+    const LOAD_RU = { normal: "норма", encumbered: "перегружен", overloaded: "движение невозможно" };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const isDesktop = () => window.matchMedia("(min-width: 1000px)").matches;
+
+    function symbolSvg(node, size = 64) {
+      const spec = symbolSpecForRender(node);
+      if (renderOrder140) {
         try {
-          const out = externalSymbolRenderer(spec, size);
+          const out = renderOrder140(spec, { size });
           if (typeof out === "string" && out.includes("<svg")) return out;
         } catch {}
       }
-      const isHostile = spec.affiliation === "hostile";
-      const fill = isHostile ? "#ff8080" : "#80e0ff";
-      const echelonMarks = {
-        fireteam: "Ø",
-        squad: "●",
-        section: "●●",
-        platoon: "●●●",
-        company: "I",
-        battalion: "II",
-        regiment: "III",
-        brigade: "X",
-        task_force: "TF",
-      };
-      const ech = echelonMarks[spec.echelon] || "";
-      const iconMap = {
-        infantry: '<line x1="10" y1="18" x2="54" y2="46" stroke="#000" stroke-width="2"/><line x1="54" y1="18" x2="10" y2="46" stroke="#000" stroke-width="2"/>',
-        mechanized: '<line x1="10" y1="18" x2="54" y2="46" stroke="#000" stroke-width="1.8"/><line x1="54" y1="18" x2="10" y2="46" stroke="#000" stroke-width="1.8"/><rect x="18" y="25" width="28" height="14" rx="7" fill="none" stroke="#000" stroke-width="2"/>',
-        armor: '<rect x="16" y="24" width="32" height="16" rx="8" fill="none" stroke="#000" stroke-width="2.2"/>',
-        mortar: '<circle cx="32" cy="36" r="4.5" fill="none" stroke="#000" stroke-width="2"/><line x1="32" y1="31" x2="32" y2="21" stroke="#000" stroke-width="2"/><polyline points="28,25 32,20 36,25" fill="none" stroke="#000" stroke-width="2"/>',
-        antitank: '<polyline points="12,45 32,19 52,45" fill="none" stroke="#000" stroke-width="2.2"/>',
-        air_defense: '<path d="M12,45 Q32,20 52,45" fill="none" stroke="#000" stroke-width="2.2"/>',
-        recon: '<line x1="10" y1="46" x2="54" y2="18" stroke="#000" stroke-width="2.2"/>',
-        uav: '<polyline points="16,28 32,36 48,28" fill="none" stroke="#000" stroke-width="2.4"/><circle cx="32" cy="36" r="2.5" fill="#000"/>',
-        ugv: '<rect x="20" y="26" width="24" height="12" rx="3" fill="none" stroke="#000" stroke-width="2"/><circle cx="25" cy="41" r="2.5" fill="#000"/><circle cx="39" cy="41" r="2.5" fill="#000"/>',
-        engineer: '<path d="M18,38 L18,26 L46,26 L46,38 M32,26 L32,36" fill="none" stroke="#000" stroke-width="2.2"/>',
-        signal: '<polyline points="14,22 34,34 30,28 50,42" fill="none" stroke="#000" stroke-width="2.2"/>',
-        supply: '<line x1="10" y1="39" x2="54" y2="39" stroke="#000" stroke-width="2"/>',
-        medical: '<line x1="32" y1="20" x2="32" y2="44" stroke="#000" stroke-width="2.5"/><line x1="20" y1="32" x2="44" y2="32" stroke="#000" stroke-width="2.5"/>',
-        hq: '<text x="32" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#000">HQ</text>',
-      };
-      const frameSvg = isHostile
-        ? `<polygon points="32,12 56,32 32,52 8,32" fill="${fill}" stroke="#000" stroke-width="2"/>`
-        : `<rect x="10" y="18" width="44" height="28" fill="${fill}" stroke="#000" stroke-width="2"/>`;
-      const hqStaff = spec.hq ? '<line x1="10" y1="46" x2="10" y2="58" stroke="#e6edf3" stroke-width="2"/>' : "";
-      const tfBracket = spec.taskForce ? '<polyline points="18,16 18,9 46,9 46,16" fill="none" stroke="#e6edf3" stroke-width="1.8"/>' : "";
-      const inner = iconMap[spec.icon] || iconMap.infantry;
-      return `<svg width="${size}" height="${size}" viewBox="0 0 64 60" xmlns="http://www.w3.org/2000/svg">
-        ${tfBracket}
-        <text x="32" y="14" text-anchor="middle" font-size="10" font-weight="700" fill="#e6edf3">${ech}</text>
-        ${frameSvg}
-        ${inner}
-        ${hqStaff}
-      </svg>`;
+      const hostile = spec.affiliation === "hostile";
+      const fill = hostile ? "#ff8080" : "#80e0ff";
+      const frame = hostile
+        ? '<polygon points="32,12 56,32 32,52 8,32" fill="' + fill + '" stroke="#000" stroke-width="2"/>'
+        : '<rect x="10" y="18" width="44" height="28" fill="' + fill + '" stroke="#000" stroke-width="2"/>';
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 60" xmlns="http://www.w3.org/2000/svg">' + frame +
+        '<line x1="10" y1="18" x2="54" y2="46" stroke="#000" stroke-width="2"/><line x1="54" y1="18" x2="10" y2="46" stroke="#000" stroke-width="2"/></svg>';
     }
 
-    // State
+    function symButton(node, extraClass = "") {
+      return '<button type="button" class="sym-btn ' + extraClass + '" data-sym="' + esc(node.id) + '" title="Нажмите на знак, чтобы изменить" aria-label="Изменить знак: ' + esc(node.name) + '">' +
+        symbolSvg(node) + '<span class="edit-badge" aria-hidden="true">✎</span></button>';
+    }
+
+    // ---------- State ----------
     let weaponCatalog = buildWeaponCatalog();
     let presetsIndex = [];
     let currentOrbat = createBlankOrbat();
     let selectedId = currentOrbat.root.id;
+    const collapsed = new Set();
 
-    // Load weapon catalogs & presets manifest
     async function loadJsonSafe(url) {
       try {
         const r = await fetch(url);
@@ -354,25 +473,36 @@
       loadJsonSafe("../../data/orbat/extra_weapons.json"),
       loadJsonSafe("../../data/orbat/presets/index.json"),
     ]);
-
     weaponCatalog = buildWeaponCatalog(mainWeapons, extraWeapons);
     presetsIndex = manifest?.presets || [];
 
-    const presetSelect = document.getElementById("presetSelect");
+    const presetSelect = $("presetSelect");
+    if (presetsIndex.length === 0) {
+      const opt = document.createElement("option");
+      opt.textContent = "Варианты не найдены";
+      presetSelect.appendChild(opt);
+    }
     for (const p of presetsIndex) {
       const opt = document.createElement("option");
       opt.value = p.file;
-      opt.textContent = `${p.name} — ${p.variantLabel}`;
+      opt.textContent = p.name + (p.variantLabel ? " — " + p.variantLabel : "");
       presetSelect.appendChild(opt);
     }
-
-    // Auto-load first preset as an editable copy on startup if available
     if (presetsIndex.length > 0) {
-      const first = await loadJsonSafe(`../../data/orbat/presets/${presetsIndex[0].file}`);
+      const first = await loadJsonSafe("../../data/orbat/presets/" + presetsIndex[0].file);
       if (first) {
         currentOrbat = clonePresetAsCustom(first, { newName: first.name + " (рабочая копия)", reseedIds: false });
         selectedId = currentOrbat.root.id;
       }
+    }
+
+    let toastTimer = null;
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.hidden = true; }, 1800);
     }
 
     function downloadJson(obj, filename) {
@@ -385,224 +515,402 @@
       URL.revokeObjectURL(url);
     }
 
-    function getAllNodesList() {
+    function pathTo(nodeId) {
+      const path = [];
+      let cur = findNode(currentOrbat.root, nodeId);
+      while (cur) {
+        path.unshift(cur);
+        cur = findParent(currentOrbat.root, cur.id);
+      }
+      return path;
+    }
+
+    function allNodes() {
       const arr = [];
       walkTree(currentOrbat.root, (n, { depth }) => arr.push({ node: n, depth }));
       return arr;
     }
 
-    function renderTree() {
-      const container = document.getElementById("treeContainer");
-      container.innerHTML = "";
-      const items = getAllNodesList();
-      document.getElementById("treeMeta").textContent = `Узлов: ${items.length}`;
+    // ---------- Tabs ----------
+    function showTab(name) {
+      document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("active", p.dataset.pane === name));
+      document.querySelectorAll(".tabbar button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+      if (!isDesktop()) window.scrollTo({ top: 0 });
+    }
+    document.querySelectorAll(".tabbar button").forEach((b) => { b.onclick = () => showTab(b.dataset.tab); });
 
-      for (const { node, depth } of items) {
-        const roll = computeRollup(node, weaponCatalog);
-        const div = document.createElement("div");
-        div.className = "tree-item" + (node.id === selectedId ? " selected" : "");
-        div.style.paddingLeft = `${6 + depth * 14}px`;
-        div.onclick = () => {
-          selectedId = node.id;
-          renderAll();
-        };
-
-        const attBadge = node.attachmentStatus && node.attachmentStatus !== "organic"
-          ? `<span class="badge ${node.attachmentStatus}">${node.attachmentStatus}</span>`
-          : "";
-        const depBadge = node.deployable ? '<span class="badge deploy">на карту</span>' : "";
-
-        div.innerHTML = `
-          <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-            <strong>${node.name}</strong>
-          </span>
-          ${attBadge}
-          ${depBadge}
-          <span class="badge">${roll.personnelCurrent}/${roll.personnelAuthorized}</span>
-        `;
-        container.appendChild(div);
+    // ---------- Tree ----------
+    function renderTreeLevel(node, depth) {
+      const li = document.createElement("li");
+      const kids = node.children || [];
+      const isCollapsed = collapsed.has(node.id);
+      const roll = computeRollup(node, weaponCatalog);
+      const att = node.attachmentStatus && node.attachmentStatus !== "organic"
+        ? '<span class="badge ' + esc(node.attachmentStatus) + '">' + esc(ATTACH_RU[node.attachmentStatus] || node.attachmentStatus) + "</span>" : "";
+      const dep = node.deployable ? '<span class="badge deploy">на карту</span>' : "";
+      const row = document.createElement("div");
+      row.className = "node" + (node.id === selectedId ? " selected" : "");
+      row.dataset.id = node.id;
+      row.innerHTML =
+        '<button type="button" class="toggle' + (kids.length ? "" : " leaf") + '" data-toggle="' + esc(node.id) + '" aria-label="' + (isCollapsed ? "Развернуть" : "Свернуть") + '">' + (isCollapsed ? "▶" : "▼") + "</button>" +
+        symButton(node) +
+        '<button type="button" class="node-main" data-select="' + esc(node.id) + '">' +
+          '<span class="node-name">' + esc(node.name) + "</span>" +
+          '<span class="node-sub"><span>' + roll.personnelCurrent + "/" + roll.personnelAuthorized + " чел.</span>" +
+          (kids.length ? "<span>· " + kids.length + " подч.</span>" : "") + att + dep + "</span>" +
+        "</button>" +
+        '<button type="button" class="ech-chip" data-ech="' + esc(node.id) + '" aria-haspopup="dialog" title="Выбрать эшелон">' + esc(echelonLabelRu(node.echelon)) + "</button>";
+      li.appendChild(row);
+      if (kids.length && !isCollapsed) {
+        const ul = document.createElement("ul");
+        for (const c of kids) ul.appendChild(renderTreeLevel(c, depth + 1));
+        li.appendChild(ul);
       }
+      return li;
     }
 
+    function renderTree() {
+      const host = $("treeContainer");
+      host.innerHTML = "";
+      host.appendChild(renderTreeLevel(currentOrbat.root, 0));
+      $("treeMeta").textContent = "Подразделений: " + allNodes().length;
+      $("orbatName").textContent = currentOrbat.name || "";
+
+      host.querySelectorAll("[data-toggle]").forEach((b) => {
+        b.onclick = (ev) => {
+          ev.stopPropagation();
+          const id = b.dataset.toggle;
+          if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
+          renderTree();
+        };
+      });
+      host.querySelectorAll("[data-select]").forEach((b) => {
+        b.onclick = () => { selectedId = b.dataset.select; renderAll(); };
+      });
+      bindSymbolAndEchelon(host);
+      bindLongPress(host);
+    }
+
+    function bindSymbolAndEchelon(scope) {
+      scope.querySelectorAll("[data-sym]").forEach((b) => {
+        b.onclick = (ev) => {
+          ev.stopPropagation();
+          selectedId = b.dataset.sym;
+          renderAll();
+          openSymbolModal(b.dataset.sym);
+        };
+      });
+      scope.querySelectorAll("[data-ech]").forEach((b) => {
+        b.onclick = (ev) => {
+          ev.stopPropagation();
+          openEchelonSheet(b.dataset.ech, b);
+        };
+      });
+    }
+
+    // Long-press / right click on a tree node opens the echelon sheet (context menu).
+    function bindLongPress(scope) {
+      scope.querySelectorAll(".node").forEach((row) => {
+        const id = row.dataset.id;
+        row.oncontextmenu = (ev) => { ev.preventDefault(); openEchelonSheet(id, row); };
+        let timer = null;
+        let sx = 0, sy = 0;
+        row.addEventListener("touchstart", (ev) => {
+          if (ev.target.closest("[data-sym],[data-ech],[data-toggle]")) return;
+          const t = ev.touches[0]; sx = t.clientX; sy = t.clientY;
+          timer = setTimeout(() => { timer = null; openEchelonSheet(id, row); }, 550);
+        }, { passive: true });
+        row.addEventListener("touchmove", (ev) => {
+          const t = ev.touches[0];
+          if (timer && (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10)) { clearTimeout(timer); timer = null; }
+        }, { passive: true });
+        const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+        row.addEventListener("touchend", cancel);
+        row.addEventListener("touchcancel", cancel);
+      });
+    }
+
+    // ---------- Echelon sheet / popover ----------
+    let sheetNodeId = null;
+    let sheetAnchorRect = null;
+
+    function rankSliderHtml(node, prefix) {
+      const idx = rankIndexOf(node.echelon);
+      const val = idx < 0 ? 0 : idx;
+      return '<input type="range" class="rank-slider" id="' + prefix + 'Slider" min="0" max="' + (RANK_ECHELONS.length - 1) + '" step="1" value="' + val + '" aria-label="Эшелон подразделения" />' +
+        '<div class="rank-ticks" id="' + prefix + 'Ticks">' +
+        RANK_ECHELONS.map((r, i) => '<button type="button" data-rank="' + i + '" class="' + (i === idx ? "on" : "") + '" title="' + esc(r.label) + '" aria-label="' + esc(r.label) + '">' + esc(r.short) + "</button>").join("") +
+        "</div>";
+    }
+
+    // Changes the echelon and refreshes views WITHOUT recreating the slider being dragged.
+    function changeEchelon(nodeId, code) {
+      const node = findNode(currentOrbat.root, nodeId);
+      if (!node) return;
+      setNodeEchelon(node, code);
+      renderAll();
+      syncRankControls();
+    }
+
+    function syncRankControls() {
+      const insp = findNode(currentOrbat.root, selectedId);
+      const inspSlider = $("inspSlider");
+      if (insp && inspSlider) {
+        const idx = rankIndexOf(insp.echelon);
+        if (idx >= 0) inspSlider.value = String(idx);
+        document.querySelectorAll("#inspTicks [data-rank]").forEach((b) => b.classList.toggle("on", Number(b.dataset.rank) === idx));
+        const now = $("inspRankNow");
+        if (now) now.textContent = echelonLabelRu(insp.echelon);
+      }
+      if (sheetNodeId && !$("echSheet").hidden) refreshEchelonSheet();
+    }
+
+    function bindRankSlider(scope, prefix, nodeId) {
+      const slider = scope.querySelector("#" + prefix + "Slider");
+      if (!slider) return;
+      const apply = (i) => changeEchelon(nodeId, RANK_ECHELONS[i].code);
+      slider.oninput = () => apply(Number(slider.value));
+      scope.querySelectorAll("#" + prefix + "Ticks [data-rank]").forEach((b) => {
+        b.onclick = () => apply(Number(b.dataset.rank));
+      });
+    }
+
+    function openEchelonSheet(nodeId, anchor) {
+      const node = findNode(currentOrbat.root, nodeId);
+      if (!node) return;
+      sheetNodeId = nodeId;
+      sheetAnchorRect = anchor && document.contains(anchor) ? anchor.getBoundingClientRect() : null;
+      selectedId = nodeId;
+      renderAll();
+      $("sheetBackdrop").hidden = false;
+      $("echSheet").hidden = false;
+      renderEchelonSheet();
+    }
+
+    // Updates the open sheet in place (keeps the slider element so dragging is not interrupted).
+    function refreshEchelonSheet() {
+      const sheet = $("echSheet");
+      const node = findNode(currentOrbat.root, sheetNodeId);
+      if (!node || !sheet.querySelector("#sheetSlider")) { renderEchelonSheet(); return; }
+      const idx = rankIndexOf(node.echelon);
+      const slider = sheet.querySelector("#sheetSlider");
+      if (idx >= 0 && document.activeElement !== slider) slider.value = String(idx);
+      if (idx >= 0) slider.value = String(idx);
+      sheet.querySelectorAll("#sheetTicks [data-rank]").forEach((b) => b.classList.toggle("on", Number(b.dataset.rank) === idx));
+      sheet.querySelectorAll("[data-rank-pick]").forEach((b) => b.classList.toggle("on", Number(b.dataset.rankPick) === idx));
+      const big = sheet.querySelector(".rank-big");
+      if (big) big.textContent = echelonLabelRu(node.echelon);
+      const sym = sheet.querySelector(".sheet-head .sym-btn");
+      if (sym) sym.innerHTML = symbolSvg(node);
+      const other = sheet.querySelector(".other");
+      if (other && idx >= 0) other.remove();
+      const title = $("echSheetTitle");
+      if (title) title.textContent = "Эшелон: " + node.name;
+    }
+
+    function renderEchelonSheet() {
+      const node = findNode(currentOrbat.root, sheetNodeId);
+      const sheet = $("echSheet");
+      if (!node) { closeEchelonSheet(); return; }
+      const idx = rankIndexOf(node.echelon);
+      sheet.innerHTML =
+        '<div class="grip" aria-hidden="true"></div>' +
+        '<div class="sheet-head">' +
+          '<span class="sym-btn">' + symbolSvg(node) + "</span>" +
+          '<div class="nm" id="echSheetTitle">Эшелон: ' + esc(node.name) + "</div>" +
+          '<button type="button" class="icon-btn" id="echSheetClose" aria-label="Закрыть">×</button>' +
+        "</div>" +
+        '<div class="rank-big">' + esc(echelonLabelRu(node.echelon)) + "</div>" +
+        (idx < 0 ? '<div class="other">Сейчас задан эшелон вне основной шкалы. Передвиньте ползунок, чтобы выбрать один из шести рангов.</div>' : "") +
+        rankSliderHtml(node, "sheet") +
+        '<div class="rank-list">' +
+          RANK_ECHELONS.map((r, i) => {
+            const probe = { symbolSpec: { ...(node.symbolSpec || {}), echelon: r.code }, echelon: r.code };
+            return '<button type="button" data-rank-pick="' + i + '" class="' + (i === idx ? "on" : "") + '"><span class="mini">' + symbolSvg(probe, 40) + "</span><span>" + esc(r.label) + "</span></button>";
+          }).join("") +
+        "</div>" +
+        '<div class="sheet-foot"><button type="button" class="primary" id="echSheetDone">Готово</button></div>';
+      bindRankSlider(sheet, "sheet", node.id);
+      sheet.querySelectorAll("[data-rank-pick]").forEach((b) => {
+        b.onclick = () => {
+          changeEchelon(node.id, RANK_ECHELONS[Number(b.dataset.rankPick)].code);
+        };
+      });
+      $("echSheetClose").onclick = closeEchelonSheet;
+      $("echSheetDone").onclick = closeEchelonSheet;
+      positionSheet();
+    }
+
+    function positionSheet() {
+      const sheet = $("echSheet");
+      if (!isDesktop()) {
+        sheet.style.left = ""; sheet.style.top = "";
+        return;
+      }
+      const w = 380;
+      let left = Math.max(12, (window.innerWidth - w) / 2);
+      let top = 80;
+      if (sheetAnchorRect) {
+        const r = sheetAnchorRect;
+        left = Math.min(Math.max(12, r.right - w), window.innerWidth - w - 12);
+        top = r.bottom + 6;
+        const h = sheet.offsetHeight;
+        if (top + h > window.innerHeight - 12) top = Math.max(12, r.top - h - 6);
+      }
+      sheet.style.left = left + "px";
+      sheet.style.top = top + "px";
+    }
+
+    function closeEchelonSheet() {
+      sheetNodeId = null;
+      $("echSheet").hidden = true;
+      $("sheetBackdrop").hidden = true;
+    }
+    $("sheetBackdrop").onclick = closeEchelonSheet;
+    window.addEventListener("resize", () => { if (sheetNodeId) positionSheet(); });
+
+    // ---------- Inspector ----------
     function renderNodeEditor() {
-      const host = document.getElementById("nodeEditor");
+      const host = $("nodeEditor");
       const node = findNode(currentOrbat.root, selectedId);
       if (!node) {
-        host.innerHTML = '<div class="muted">Выберите узел в дереве слева.</div>';
+        host.innerHTML = '<div class="muted">Выберите подразделение во вкладке «Состав».</div>';
         return;
       }
       const parent = findParent(currentOrbat.root, node.id);
-      const allNodes = getAllNodesList();
+      const path = pathTo(node.id);
       const load = computeInfantryLoad(node, weaponCatalog);
       const loadClass = load.status === "overloaded" ? "load-err" : load.status === "encumbered" ? "load-warn" : "load-ok";
+      const kids = node.children || [];
 
       const weaponOptions = Object.values(weaponCatalog)
-        .map((w) => `<option value="${w.id}">${w.id} — ${w.name || w.id}</option>`)
+        .map((w) => '<option value="' + esc(w.id) + '">' + esc(w.name && w.name !== w.id ? w.name + " (" + w.id + ")" : w.id) + "</option>")
         .join("");
-
-      const parentOptions = allNodes
+      const parentOptions = allNodes()
         .filter(({ node: cand }) => cand.id !== node.id && !findNode(node, cand.id))
-        .map(({ node: cand, depth }) => `<option value="${cand.id}" ${parent && parent.id === cand.id ? "selected" : ""}>${"— ".repeat(depth)}${cand.name}</option>`)
+        .map(({ node: cand, depth }) => '<option value="' + esc(cand.id) + '" ' + (parent && parent.id === cand.id ? "selected" : "") + ">" + "— ".repeat(depth) + esc(cand.name) + "</option>")
         .join("");
+      const attachList = ATTACHMENT_STATUSES.includes(node.attachmentStatus) || !node.attachmentStatus ? ATTACHMENT_STATUSES : [...ATTACHMENT_STATUSES, node.attachmentStatus];
+      const mobList = MOBILITY_MODES.includes(node.mobility) || !node.mobility ? MOBILITY_MODES : [...MOBILITY_MODES, node.mobility];
 
-      host.innerHTML = `
-        <div class="card">
-          <div class="sym-preview" style="margin-bottom:8px;">
-            <div id="symBox">${renderFallbackSymbolSvg(node.symbolSpec, 56)}</div>
-            <div style="flex:1;">
-              <div style="font-weight:700; font-size:14px;">${node.name}</div>
-              <div class="muted">ID: ${node.id} • Эшелон: ${node.echelon} • Подчинённость: ${node.attachmentStatus || "organic"}</div>
-            </div>
-          </div>
+      host.innerHTML =
+        '<div class="crumbs">' + path.map((p) => esc(p.name)).join(" › ") + "</div>" +
+        '<div class="card">' +
+          '<div class="unit-head">' +
+            symButton(node) +
+            '<div class="info">' +
+              '<div class="title">' + esc(node.name) + "</div>" +
+              '<div class="muted">' + esc(echelonLabelRu(node.echelon)) + " · " + esc(ATTACH_RU[node.attachmentStatus] || node.attachmentStatus || "Штатное") + "</div>" +
+              '<div class="sym-tip">Нажмите на знак, чтобы изменить</div>' +
+            "</div>" +
+          "</div>" +
+          '<div class="rank-box">' +
+            '<div class="rank-title"><span class="muted">Эшелон</span><span class="rank-now" id="inspRankNow">' + esc(echelonLabelRu(node.echelon)) + "</span></div>" +
+            rankSliderHtml(node, "insp") +
+          "</div>" +
+          '<div class="grid2" style="margin-top:12px;">' +
+            '<label class="fld">Название<input id="fName" value="' + esc(node.name) + '" /></label>' +
+            '<label class="fld">Короткое обозначение<input id="fShort" value="' + esc(node.shortName || "") + '" /></label>' +
+          "</div>" +
+        "</div>" +
 
-          <div class="grid2">
-            <label>Название
-              <input id="fName" value="${node.name.replace(/"/g, "&quot;")}" />
-            </label>
-            <label>Короткое обозначение
-              <input id="fShort" value="${(node.shortName || "").replace(/"/g, "&quot;")}" />
-            </label>
-          </div>
+        '<div class="card">' +
+          '<div class="row" style="justify-content:space-between; margin-bottom:8px;">' +
+            "<h2 style=\"margin:0;\">Подчинённые подразделения (" + kids.length + ")</h2>" +
+            '<button id="btnAddChildHere" class="primary">+ Подчинённый</button>' +
+          "</div>" +
+          '<div class="children-list" id="childrenList">' +
+            (kids.length ? kids.map((c) =>
+              '<div class="child-row">' + symButton(c) +
+              '<button type="button" class="nm" data-goto="' + esc(c.id) + '">' + esc(c.name) + "</button>" +
+              '<button type="button" class="ech-chip" data-ech="' + esc(c.id) + '" aria-haspopup="dialog" title="Выбрать эшелон">' + esc(echelonLabelRu(c.echelon)) + "</button>" +
+              "</div>").join("")
+              : '<div class="muted">Подчинённых нет. Нажмите «+ Подчинённый», чтобы добавить роту, взвод, отделение или экипаж.</div>') +
+          "</div>" +
+        "</div>" +
 
-          <div class="grid3" style="margin-top:8px;">
-            <label>Эшелон (можно свой)
-              <input id="fEchelon" list="echelonList" value="${node.echelon || ""}" />
-              <datalist id="echelonList">
-                ${STANDARD_ECHELONS.map((e) => `<option value="${e}"></option>`).join("")}
-              </datalist>
-            </label>
-            <label>Статус подчинённости
-              <select id="fAttach">
-                ${ATTACHMENT_STATUSES.map((s) => `<option value="${s}" ${node.attachmentStatus === s ? "selected" : ""}>${s}</option>`).join("")}
-              </select>
-            </label>
-            <label>Подвижность
-              <select id="fMobility">
-                ${MOBILITY_MODES.map((m) => `<option value="${m}" ${node.mobility === m ? "selected" : ""}>${m}</option>`).join("")}
-              </select>
-            </label>
-          </div>
+        '<div class="card">' +
+          "<h2>Личный состав</h2>" +
+          '<div class="grid2">' +
+            '<label class="fld">По штату<input id="fPersAuth" type="number" inputmode="numeric" min="0" value="' + (node.personnel?.authorized ?? 0) + '" /></label>' +
+            '<label class="fld">В наличии<input id="fPersCurr" type="number" inputmode="numeric" min="0" value="' + (node.personnel?.current ?? 0) + '" /></label>' +
+          "</div>" +
+          '<div class="muted" style="margin-top:8px;">Нагрузка на бойца: <span class="' + loadClass + '">' + load.kgPerSoldier + " кг (" + (LOAD_RU[load.status] || load.status) + ")</span> · скорость ×" + load.speedMultiplier + " · усталость ×" + load.fatigueMultiplier + "</div>" +
+          '<details class="more"><summary>Снаряжение и запасы бойца</summary>' +
+            '<div class="grid3" style="margin-top:6px;">' +
+              '<label class="fld">Базовая выкладка, кг<input id="fBaseKit" type="number" inputmode="decimal" min="0" step="0.5" value="' + (node.supply?.baseKitKg ?? 17) + '" /></label>' +
+              '<label class="fld">Вода на бойца, л<input id="fWater" type="number" inputmode="decimal" min="0" step="0.5" value="' + (node.supply?.waterLPerSoldier ?? 1.5) + '" /></label>' +
+              '<label class="fld">Еда на бойца, кг<input id="fFood" type="number" inputmode="decimal" min="0" step="0.5" value="' + (node.supply?.foodKgPerSoldier ?? 2.0) + '" /></label>' +
+              '<label class="fld">Доп. груз отряда, кг<input id="fExtraCargo" type="number" inputmode="decimal" min="0" step="1" value="' + (node.supply?.extraCargoKg ?? 0) + '" /></label>' +
+            "</div>" +
+          "</details>" +
+        "</div>" +
 
-          <div class="grid3" style="margin-top:8px;">
-            <label>Роль / тип (свободно)
-              <input id="fRole" value="${node.role || ""}" />
-            </label>
-            <label>Ссылка на unit_types.json
-              <select id="fUnitType">
-                <option value="">(авто)</option>
-                ${["hq", "infantry", "mech", "airassault", "mortar", "atgm", "manpads", "recon"].map((t) => `<option value="${t}" ${node.unitTypeRef === t ? "selected" : ""}>${t}</option>`).join("")}
-              </select>
-            </label>
-            <label>Очки стоимости (пусто = авто)
-              <input id="fPoints" type="number" min="0" value="${node.costPoints ?? ""}" placeholder="авто" />
-            </label>
-          </div>
+        '<div class="card">' +
+          '<div class="row" style="justify-content:space-between; margin-bottom:8px;">' +
+            '<h2 style="margin:0;">Вооружение</h2>' +
+            '<button id="btnAddCustomWeapon">+ Своё</button>' +
+          "</div>" +
+          '<div class="row" style="margin-bottom:8px;">' +
+            '<select id="addWeaponSelect" style="flex:1; min-width:0;">' + weaponOptions + "</select>" +
+            '<button id="btnAddWeapon">+ Добавить</button>' +
+          "</div>" +
+          '<div id="weaponsList"></div>' +
+        "</div>" +
 
-          <div class="row" style="margin-top:8px; justify-content:space-between;">
-            <label style="flex-direction:row; align-items:center; gap:6px; color:var(--text);">
-              <input id="fDeployable" type="checkbox" style="width:auto;" ${node.deployable ? "checked" : ""} />
-              Развёртывать на карте как отдельный отряд (deployable)
-            </label>
-            ${parent ? `
-              <label style="flex-direction:row; align-items:center; gap:6px;">
-                Родитель:
-                <select id="fReparent" style="width:180px;">${parentOptions}</select>
-              </label>
-            ` : ""}
-          </div>
-        </div>
+        '<div class="card">' +
+          '<div class="row" style="justify-content:space-between; margin-bottom:8px;">' +
+            '<h2 style="margin:0;">Техника и транспорт</h2>' +
+            '<button id="btnAddEquip">+ Добавить</button>' +
+          "</div>" +
+          '<div id="equipList"></div>' +
+        "</div>" +
 
-        <div class="card">
-          <h2>Личный состав и нагрузка пехотинца (v4: 20–50 кг)</h2>
-          <div class="grid3">
-            <label>По штату (authorized)
-              <input id="fPersAuth" type="number" min="0" value="${node.personnel?.authorized ?? 0}" />
-            </label>
-            <label>В наличии (current)
-              <input id="fPersCurr" type="number" min="0" value="${node.personnel?.current ?? 0}" />
-            </label>
-            <label>Базовая выкладка (baseKitKg)
-              <input id="fBaseKit" type="number" min="0" step="0.5" value="${node.supply?.baseKitKg ?? 17}" />
-            </label>
-          </div>
-          <div class="grid3" style="margin-top:8px;">
-            <label>Вода на бойца (л)
-              <input id="fWater" type="number" min="0" step="0.5" value="${node.supply?.waterLPerSoldier ?? 1.5}" />
-            </label>
-            <label>Еда на бойца (кг)
-              <input id="fFood" type="number" min="0" step="0.5" value="${node.supply?.foodKgPerSoldier ?? 2.0}" />
-            </label>
-            <label>Доп. груз отряда (кг)
-              <input id="fExtraCargo" type="number" min="0" step="1" value="${node.supply?.extraCargoKg ?? 0}" />
-            </label>
-          </div>
-          <div style="margin-top:8px;" class="muted">
-            Расчётная нагрузка: <span class="${loadClass}">${load.kgPerSoldier} кг/бойца (${load.status})</span> • Скорость ×${load.speedMultiplier} • Усталость ×${load.fatigueMultiplier}
-          </div>
-        </div>
+        '<div class="card">' +
+          "<h2>Подчинение и свойства</h2>" +
+          '<div class="grid2">' +
+            '<label class="fld">Статус подчинённости<select id="fAttach">' +
+              attachList.map((s) => '<option value="' + esc(s) + '" ' + ((node.attachmentStatus || "organic") === s ? "selected" : "") + ">" + esc(ATTACH_RU[s] || s) + "</option>").join("") +
+            "</select></label>" +
+            '<label class="fld">Подвижность<select id="fMobility">' +
+              mobList.map((m) => '<option value="' + esc(m) + '" ' + ((node.mobility || "foot") === m ? "selected" : "") + ">" + esc(MOBILITY_RU[m] || m) + "</option>").join("") +
+            "</select></label>" +
+          "</div>" +
+          '<label class="check" style="margin-top:6px;"><input id="fDeployable" type="checkbox" ' + (node.deployable ? "checked" : "") + " /> Выводить на карту как отдельный отряд</label>" +
+          (parent
+            ? '<label class="fld" style="margin-top:6px;">Входит в состав<select id="fReparent">' + parentOptions + "</select></label>"
+            : "") +
+          '<details class="more"><summary>Дополнительно</summary>' +
+            '<div class="grid2" style="margin-top:6px;">' +
+              '<label class="fld">Роль / тип<input id="fRole" value="' + esc(node.role || "") + '" /></label>' +
+              '<label class="fld">Тип для движка<select id="fUnitType"><option value="">(авто)</option>' +
+                [["hq", "Штаб"], ["infantry", "Пехота"], ["mech", "Механизированный"], ["airassault", "Десантно-штурмовой"], ["mortar", "Миномётный"], ["atgm", "Противотанковый"], ["manpads", "ПВО"], ["recon", "Разведка"]]
+                  .map(([t, l]) => '<option value="' + t + '" ' + (node.unitTypeRef === t ? "selected" : "") + ">" + l + "</option>").join("") +
+              "</select></label>" +
+              '<label class="fld">Очки стоимости (пусто — авто)<input id="fPoints" type="number" inputmode="numeric" min="0" value="' + (node.costPoints ?? "") + '" placeholder="авто" /></label>' +
+              '<label class="fld">Эшелон (произвольный код)<input id="fEchelon" value="' + esc(node.echelon || "") + '" /></label>' +
+            "</div>" +
+            '<div class="muted" style="margin-top:6px;">ID: ' + esc(node.id) + "</div>" +
+          "</details>" +
+        "</div>" +
 
-        <div class="card">
-          <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-            <h2 style="margin:0;">Вооружение узла</h2>
-            <div class="row">
-              <select id="addWeaponSelect" style="max-width:210px;">${weaponOptions}</select>
-              <button id="btnAddWeapon">+ Добавить</button>
-              <button id="btnAddCustomWeapon">+ Своё</button>
-            </div>
-          </div>
-          <div id="weaponsList"></div>
-        </div>
+        '<div class="card">' +
+          "<h2>Состояние личного состава</h2>" +
+          '<div class="grid3">' +
+            '<label class="fld">Усталость (0–100)<input id="cFatigue" type="number" inputmode="numeric" min="0" max="100" value="' + (node.condition?.fatigue ?? 0) + '" /></label>' +
+            '<label class="fld">Недосып (0–100)<input id="cSleep" type="number" inputmode="numeric" min="0" max="100" value="' + (node.condition?.sleepDeprivation ?? 0) + '" /></label>' +
+            '<label class="fld">Холод (0–100)<input id="cCold" type="number" inputmode="numeric" min="0" max="100" value="' + (node.condition?.cold ?? 0) + '" /></label>' +
+          "</div>" +
+        "</div>";
 
-        <div class="card">
-          <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-            <h2 style="margin:0;">Техника и транспорт</h2>
-            <button id="btnAddEquip">+ Добавить технику</button>
-          </div>
-          <div id="equipList"></div>
-        </div>
-
-        <div class="card">
-          <h2>Тактический знак (Наказ № 140) и состояние (v4)</h2>
-          <div class="grid3">
-            <label>Принадлежность
-              <select id="fSymAff">
-                ${["friendly", "hostile", "neutral", "unknown"].map((a) => `<option value="${a}" ${node.symbolSpec?.affiliation === a ? "selected" : ""}>${a}</option>`).join("")}
-              </select>
-            </label>
-            <label>Иконка рода войск
-              <select id="fSymIcon">
-                ${["infantry", "mechanized", "armor", "mortar", "antitank", "air_defense", "recon", "uav", "ugv", "engineer", "signal", "supply", "medical", "hq"].map((ic) => `<option value="${ic}" ${node.symbolSpec?.icon === ic ? "selected" : ""}>${ic}</option>`).join("")}
-              </select>
-            </label>
-            <label>Подпись знака
-              <input id="fSymLabel" value="${(node.symbolSpec?.label || "").replace(/"/g, "&quot;")}" />
-            </label>
-          </div>
-          <div class="row" style="margin-top:8px;">
-            <label style="flex-direction:row; align-items:center; gap:5px; color:var(--text);">
-              <input id="fSymHq" type="checkbox" style="width:auto;" ${node.symbolSpec?.hq ? "checked" : ""} /> Штаб (HQ)
-            </label>
-            <label style="flex-direction:row; align-items:center; gap:5px; color:var(--text);">
-              <input id="fSymTf" type="checkbox" style="width:auto;" ${node.symbolSpec?.taskForce ? "checked" : ""} /> Тактическая группа (TF)
-            </label>
-          </div>
-          <div class="grid3" style="margin-top:8px;">
-            <label>Усталость (0–100) <input id="cFatigue" type="number" min="0" max="100" value="${node.condition?.fatigue ?? 0}" /></label>
-            <label>Недосып (0–100) <input id="cSleep" type="number" min="0" max="100" value="${node.condition?.sleepDeprivation ?? 0}" /></label>
-            <label>Холод (0–100) <input id="cCold" type="number" min="0" max="100" value="${node.condition?.cold ?? 0}" /></label>
-          </div>
-        </div>
-      `;
-
-      // Bind fields
       const bind = (id, fn) => {
-        const el = document.getElementById(id);
+        const el = $(id);
         if (!el) return;
         el.onchange = () => { fn(el); renderAll(); };
       };
       bind("fName", (el) => { node.name = el.value; });
       bind("fShort", (el) => { node.shortName = el.value; });
-      bind("fEchelon", (el) => { node.echelon = el.value; node.symbolSpec = { ...(node.symbolSpec || {}), echelon: el.value }; });
+      bind("fEchelon", (el) => { setNodeEchelon(node, el.value); });
       bind("fAttach", (el) => { node.attachmentStatus = el.value; });
       bind("fMobility", (el) => { node.mobility = el.value; });
       bind("fRole", (el) => { node.role = el.value; });
@@ -610,39 +918,37 @@
       bind("fPoints", (el) => { node.costPoints = el.value === "" ? null : Number(el.value); });
       bind("fDeployable", (el) => { node.deployable = el.checked; });
       bind("fReparent", (el) => { reparentNode(currentOrbat.root, node.id, el.value); });
-
-      bind("fPersAuth", (el) => { node.personnel.authorized = Math.max(0, Number(el.value || 0)); });
-      bind("fPersCurr", (el) => { node.personnel.current = Math.max(0, Number(el.value || 0)); });
+      bind("fPersAuth", (el) => { node.personnel = { ...(node.personnel || {}), authorized: Math.max(0, Number(el.value || 0)) }; });
+      bind("fPersCurr", (el) => { node.personnel = { ...(node.personnel || {}), current: Math.max(0, Number(el.value || 0)) }; });
       bind("fBaseKit", (el) => { node.supply = { ...(node.supply || {}), baseKitKg: Math.max(0, Number(el.value || 0)) }; });
       bind("fWater", (el) => { node.supply = { ...(node.supply || {}), waterLPerSoldier: Math.max(0, Number(el.value || 0)) }; });
       bind("fFood", (el) => { node.supply = { ...(node.supply || {}), foodKgPerSoldier: Math.max(0, Number(el.value || 0)) }; });
       bind("fExtraCargo", (el) => { node.supply = { ...(node.supply || {}), extraCargoKg: Math.max(0, Number(el.value || 0)) }; });
-
-      bind("fSymAff", (el) => { node.symbolSpec = { ...(node.symbolSpec || {}), affiliation: el.value }; });
-      bind("fSymIcon", (el) => { node.symbolSpec = { ...(node.symbolSpec || {}), icon: el.value }; });
-      bind("fSymLabel", (el) => { node.symbolSpec = { ...(node.symbolSpec || {}), label: el.value }; });
-      bind("fSymHq", (el) => { node.symbolSpec = { ...(node.symbolSpec || {}), hq: el.checked }; });
-      bind("fSymTf", (el) => { node.symbolSpec = { ...(node.symbolSpec || {}), taskForce: el.checked }; });
-
       bind("cFatigue", (el) => { node.condition = { ...(node.condition || {}), fatigue: Number(el.value || 0) }; });
       bind("cSleep", (el) => { node.condition = { ...(node.condition || {}), sleepDeprivation: Number(el.value || 0) }; });
       bind("cCold", (el) => { node.condition = { ...(node.condition || {}), cold: Number(el.value || 0) }; });
 
-      // Weapons list
-      const wList = document.getElementById("weaponsList");
+      bindRankSlider(host, "insp", node.id);
+      bindSymbolAndEchelon(host);
+      host.querySelectorAll("[data-goto]").forEach((b) => {
+        b.onclick = () => { selectedId = b.dataset.goto; renderAll(); if (!isDesktop()) window.scrollTo({ top: 0 }); };
+      });
+      $("btnAddChildHere").onclick = () => addChildTo(node.id);
+
+      // Weapons
+      const wList = $("weaponsList");
       node.weapons = node.weapons || [];
       if (node.weapons.length === 0) {
-        wList.innerHTML = '<div class="muted">Нет вооружения на этом узле.</div>';
+        wList.innerHTML = '<div class="muted">Вооружения нет.</div>';
       } else {
         node.weapons.forEach((w, idx) => {
           const row = document.createElement("div");
           row.className = "list-row";
-          row.innerHTML = `
-            <input value="${w.id}" title="ID оружия" />
-            <input type="number" min="0" value="${w.count ?? 0}" title="Количество" />
-            <input value="${w.role || "primary"}" title="Роль (primary/support/anti_armor/...)" />
-            <button class="danger">×</button>
-          `;
+          row.innerHTML =
+            '<input value="' + esc(w.id) + '" aria-label="Оружие" />' +
+            '<input type="number" inputmode="numeric" min="0" value="' + (w.count ?? 0) + '" aria-label="Количество" />' +
+            '<input value="' + esc(w.role || "primary") + '" aria-label="Роль" />' +
+            '<button class="danger icon-btn" aria-label="Удалить оружие">×</button>';
           const inputs = row.querySelectorAll("input");
           inputs[0].onchange = () => { w.id = inputs[0].value.trim(); renderAll(); };
           inputs[1].onchange = () => { w.count = Math.max(0, Number(inputs[1].value || 0)); renderAll(); };
@@ -651,35 +957,34 @@
           wList.appendChild(row);
         });
       }
-
-      document.getElementById("btnAddWeapon").onclick = () => {
-        const wid = document.getElementById("addWeaponSelect").value;
+      $("btnAddWeapon").onclick = () => {
+        const wid = $("addWeaponSelect").value;
+        if (!wid) return;
         node.weapons.push({ id: wid, count: 1, role: "primary" });
         renderAll();
       };
-      document.getElementById("btnAddCustomWeapon").onclick = () => {
-        const cid = prompt("Введите ID пользовательского оружия (например, custom_drone_mk2):");
+      $("btnAddCustomWeapon").onclick = () => {
+        const cid = prompt("Введите код своего оружия (например, custom_drone_mk2):");
         if (!cid) return;
         node.weapons.push({ id: cid.trim(), count: 1, role: "custom" });
         renderAll();
       };
 
-      // Equipment list
-      const eList = document.getElementById("equipList");
+      // Equipment
+      const eList = $("equipList");
       node.equipment = node.equipment || [];
       if (node.equipment.length === 0) {
-        eList.innerHTML = '<div class="muted">Нет техники на этом узле.</div>';
+        eList.innerHTML = '<div class="muted">Техники нет.</div>';
       } else {
         node.equipment.forEach((eq, idx) => {
           const row = document.createElement("div");
           row.className = "eq-row";
-          row.innerHTML = `
-            <input value="${(eq.name || eq.id).replace(/"/g, "&quot;")}" title="Название" />
-            <input type="number" min="0" value="${eq.authorized ?? 0}" title="Штат" />
-            <input type="number" min="0" value="${eq.current ?? 0}" title="В наличии" />
-            <input value="${eq.category || "custom"}" title="Категория (apc/ifv/tank/truck/pickup/ugv)" />
-            <button class="danger">×</button>
-          `;
+          row.innerHTML =
+            '<input class="eq-name" value="' + esc(eq.name || eq.id) + '" aria-label="Название техники" />' +
+            '<input type="number" inputmode="numeric" min="0" value="' + (eq.authorized ?? 0) + '" aria-label="По штату" title="По штату" />' +
+            '<input type="number" inputmode="numeric" min="0" value="' + (eq.current ?? 0) + '" aria-label="В наличии" title="В наличии" />' +
+            '<input class="eq-cat" value="' + esc(eq.category || "custom") + '" aria-label="Категория" title="Категория" />' +
+            '<button class="danger icon-btn" aria-label="Удалить технику">×</button>';
           const inputs = row.querySelectorAll("input");
           inputs[0].onchange = () => { eq.name = inputs[0].value; renderAll(); };
           inputs[1].onchange = () => { eq.authorized = Math.max(0, Number(inputs[1].value || 0)); renderAll(); };
@@ -689,8 +994,7 @@
           eList.appendChild(row);
         });
       }
-
-      document.getElementById("btnAddEquip").onclick = () => {
+      $("btnAddEquip").onclick = () => {
         node.equipment.push({
           id: "custom_veh_" + (node.equipment.length + 1),
           name: "Новая техника / транспорт",
@@ -706,113 +1010,252 @@
       };
     }
 
+    // ---------- Summary ----------
     function renderRollupAndValidation() {
       const roll = computeRollup(currentOrbat.root, weaponCatalog);
       const val = validateOrbat(currentOrbat, weaponCatalog);
-
       const eqLines = Object.values(roll.equipmentById)
-        .map((e) => `<div>${e.name}: <strong>${e.current}</strong>/${e.authorized}</div>`)
-        .join("") || '<div class="muted">Нет техники</div>';
-
+        .map((e) => "<div>" + esc(e.name) + ": <strong>" + e.current + "</strong>/" + e.authorized + "</div>")
+        .join("") || '<div class="muted">Техники нет</div>';
       const wLines = Object.values(roll.weaponsById)
         .sort((a, b) => b.count - a.count)
         .slice(0, 12)
-        .map((w) => `<div>${w.id}: <strong>${w.count}</strong></div>`)
-        .join("") || '<div class="muted">Нет вооружения</div>';
+        .map((w) => "<div>" + esc(w.name || w.id) + ": <strong>" + w.count + "</strong></div>")
+        .join("") || '<div class="muted">Вооружения нет</div>';
 
-      document.getElementById("rollupPanel").innerHTML = `
-        <div class="stat-grid">
-          <div class="stat-box"><div class="k">Личный состав</div><div class="v">${roll.personnelCurrent} / ${roll.personnelAuthorized}</div><div class="muted">${roll.manningPct}% укомпл.</div></div>
-          <div class="stat-box"><div class="k">Очки (Cost Points)</div><div class="v">${roll.costPoints}</div><div class="muted">На карту: ${roll.deployableCount} отр.</div></div>
-          <div class="stat-box"><div class="k">Техника</div><div class="v">${roll.vehiclesCurrent} / ${roll.vehiclesAuthorized}</div><div class="muted">Баки: ${roll.totalFuelTankL} л</div></div>
-          <div class="stat-box"><div class="k">Грузоподъёмность</div><div class="v">${roll.totalCargoKg} кг</div><div class="muted">Узлов всего: ${roll.nodeCount}</div></div>
-        </div>
-        <div class="card">
-          <h2>Техника (итого)</h2>
-          <div style="font-size:12px;">${eqLines}</div>
-        </div>
-        <div class="card">
-          <h2>Вооружение (топ-12)</h2>
-          <div style="font-size:12px;">${wLines}</div>
-        </div>
-      `;
+      $("rollupPanel").innerHTML =
+        '<div class="stat-grid">' +
+          '<div class="stat-box"><div class="k">Личный состав</div><div class="v">' + roll.personnelCurrent + " / " + roll.personnelAuthorized + '</div><div class="muted">' + roll.manningPct + "% укомпл.</div></div>" +
+          '<div class="stat-box"><div class="k">Очки стоимости</div><div class="v">' + roll.costPoints + '</div><div class="muted">На карту: ' + roll.deployableCount + " отр.</div></div>" +
+          '<div class="stat-box"><div class="k">Техника</div><div class="v">' + roll.vehiclesCurrent + " / " + roll.vehiclesAuthorized + '</div><div class="muted">Баки: ' + roll.totalFuelTankL + " л</div></div>" +
+          '<div class="stat-box"><div class="k">Грузоподъёмность</div><div class="v">' + roll.totalCargoKg + ' кг</div><div class="muted">Подразделений: ' + roll.nodeCount + "</div></div>" +
+        "</div>" +
+        '<div class="card"><h2>Техника (итого)</h2><div>' + eqLines + "</div></div>" +
+        '<div class="card"><h2>Вооружение (топ-12)</h2><div>' + wLines + "</div></div>";
 
-      const vHost = document.getElementById("validationPanel");
+      const vHost = $("validationPanel");
       if (val.errors.length === 0 && val.warnings.length === 0) {
         vHost.innerHTML = '<div class="ok-item">Ошибок и предупреждений нет. Структура готова к экспорту.</div>';
       } else {
         vHost.innerHTML = [
-          ...val.errors.map((e) => `<div class="err-item"><strong>[ОШИБКА]</strong> ${e.message}</div>`),
-          ...val.warnings.slice(0, 15).map((w) => `<div class="warn-item"><strong>[Инфо]</strong> ${w.message}</div>`),
-          val.warnings.length > 15 ? `<div class="muted">… и ещё ${val.warnings.length - 15} мягких предупреждений</div>` : "",
+          ...val.errors.map((e) => '<div class="err-item"><strong>Ошибка:</strong> ' + esc(e.message) + "</div>"),
+          ...val.warnings.slice(0, 15).map((w) => '<div class="warn-item">' + esc(w.message) + "</div>"),
+          val.warnings.length > 15 ? '<div class="muted">… и ещё ' + (val.warnings.length - 15) + " предупреждений</div>" : "",
         ].join("");
       }
     }
 
     function renderAll() {
+      if (!findNode(currentOrbat.root, selectedId)) selectedId = currentOrbat.root.id;
       renderTree();
       renderNodeEditor();
       renderRollupAndValidation();
     }
 
-    // Header & tree buttons
-    document.getElementById("btnLoadPreset").onclick = async () => {
+    // ---------- Symbol builder modal ----------
+    let symTargetId = null;
+    let pickerReady = false;
+    let fallbackTimer = null;
+    const symFrame = $("symFrame");
+
+    function builderSpecFor(node) {
+      const spec = symbolSpecForRender(node);
+      delete spec.fallbackSymbol;
+      return spec;
+    }
+
+    function sendSymbolInit() {
+      const node = findNode(currentOrbat.root, symTargetId);
+      if (!node || !symFrame.contentWindow) return;
+      symFrame.contentWindow.postMessage({ type: "frago:symbol-init", symbol: builderSpecFor(node) }, "*");
+    }
+
+    // Fallback for a symbol builder without picker mode: load the spec through its JSON field.
+    function pushSpecIntoLegacyBuilder() {
+      const node = findNode(currentOrbat.root, symTargetId);
+      if (!node) return false;
+      try {
+        const doc = symFrame.contentDocument;
+        const ta = doc && doc.getElementById("spec");
+        const btn = doc && doc.getElementById("applyJson");
+        if (!ta || !btn) return false;
+        ta.value = JSON.stringify(builderSpecFor(node), null, 2);
+        btn.click();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function readSpecFromLegacyBuilder() {
+      try {
+        const doc = symFrame.contentDocument;
+        const ta = doc && doc.getElementById("spec");
+        if (!ta) return null;
+        return JSON.parse(ta.value);
+      } catch {
+        return null;
+      }
+    }
+
+    function openSymbolModal(nodeId) {
+      const node = findNode(currentOrbat.root, nodeId);
+      if (!node) return;
+      closeEchelonSheet();
+      symTargetId = nodeId;
+      pickerReady = false;
+      $("symModalSub").textContent = node.name + " · " + echelonLabelRu(node.echelon);
+      $("symFallback").hidden = true;
+      $("symModal").hidden = false;
+      document.body.classList.add("modal-open");
+      symFrame.src = "../symbol_builder/index.html?picker=1";
+      $("symModalClose").focus();
+    }
+
+    function closeSymbolModal() {
+      symTargetId = null;
+      clearTimeout(fallbackTimer);
+      $("symModal").hidden = true;
+      $("symFallback").hidden = true;
+      document.body.classList.remove("modal-open");
+      symFrame.removeAttribute("src");
+    }
+
+    function applySymbolFromBuilder(symbol) {
+      const node = findNode(currentOrbat.root, symTargetId);
+      if (node && symbol && typeof symbol === "object") {
+        applySymbolSpecToNode(node, symbol);
+        renderAll();
+        toast("Знак подразделения обновлён");
+      }
+      closeSymbolModal();
+    }
+
+    symFrame.addEventListener("load", () => {
+      if (!symTargetId) return;
+      sendSymbolInit();
+      clearTimeout(fallbackTimer);
+      fallbackTimer = setTimeout(() => {
+        if (!symTargetId || pickerReady) return;
+        pushSpecIntoLegacyBuilder();
+        $("symFallback").hidden = false;
+      }, 900);
+    });
+
+    window.addEventListener("message", (ev) => {
+      const data = ev.data;
+      if (!data || typeof data !== "object" || typeof data.type !== "string") return;
+      if (!symTargetId || ev.source !== symFrame.contentWindow) return;
+      if (data.type === "frago:symbol-ready") {
+        pickerReady = true;
+        clearTimeout(fallbackTimer);
+        $("symFallback").hidden = true;
+        sendSymbolInit();
+      } else if (data.type === "frago:symbol-apply") {
+        applySymbolFromBuilder(data.symbol);
+      } else if (data.type === "frago:symbol-cancel") {
+        closeSymbolModal();
+      }
+    });
+
+    $("symFallbackApply").onclick = () => {
+      const spec = readSpecFromLegacyBuilder();
+      if (!spec) { toast("Не удалось прочитать знак из конструктора"); return; }
+      applySymbolFromBuilder(spec);
+    };
+    $("symModalClose").onclick = closeSymbolModal;
+
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape") return;
+      if (symTargetId) closeSymbolModal();
+      else if (sheetNodeId) closeEchelonSheet();
+      else if (!$("menuPop").hidden) toggleMenu(false);
+    });
+
+    // ---------- File menu ----------
+    function toggleMenu(open) {
+      const pop = $("menuPop");
+      const next = open === undefined ? pop.hidden : open;
+      pop.hidden = !next;
+      $("btnMenu").setAttribute("aria-expanded", String(next));
+    }
+    $("btnMenu").onclick = (ev) => { ev.stopPropagation(); toggleMenu(); };
+    document.addEventListener("click", (ev) => {
+      if (!$("menuPop").hidden && !ev.target.closest(".menu-wrap")) toggleMenu(false);
+    });
+
+    $("btnLoadPreset").onclick = async () => {
       const file = presetSelect.value;
       if (!file) return;
-      const data = await loadJsonSafe(`../../data/orbat/presets/${file}`);
-      if (!data) { alert("Не удалось загрузить пресет: " + file); return; }
+      const data = await loadJsonSafe("../../data/orbat/presets/" + file);
+      if (!data) { alert("Не удалось загрузить вариант: " + file); return; }
       currentOrbat = clonePresetAsCustom(data, { newName: data.name + " (копия)", reseedIds: false });
       selectedId = currentOrbat.root.id;
+      collapsed.clear();
       renderAll();
+      toggleMenu(false);
+      showTab("tree");
     };
 
-    document.getElementById("btnNewBlank").onclick = () => {
+    $("btnNewBlank").onclick = () => {
       currentOrbat = createBlankOrbat();
       selectedId = currentOrbat.root.id;
+      collapsed.clear();
       renderAll();
+      toggleMenu(false);
+      showTab("tree");
     };
 
-    document.getElementById("btnAddChild").onclick = () => {
-      const child = addChildNode(currentOrbat.root, selectedId, {
+    function addChildTo(parentId) {
+      const parent = findNode(currentOrbat.root, parentId);
+      if (!parent) return;
+      const ech = childEchelonFor(parent.echelon);
+      const child = addChildNode(currentOrbat.root, parentId, {
         name: "Новое подразделение",
-        echelon: "squad",
+        echelon: ech,
         deployable: true,
         personnel: { authorized: 8, current: 8 },
         weapons: [{ id: "ak74", count: 8, role: "primary" }],
+        symbolSpec: { affiliation: parent.symbolSpec?.affiliation || (currentOrbat.side === "rf" ? "hostile" : "friendly"), echelon: ech },
       });
+      collapsed.delete(parentId);
       selectedId = child.id;
       renderAll();
-    };
+      const chip = document.querySelector('#treeContainer [data-ech="' + CSS.escape(child.id) + '"]');
+      openEchelonSheet(child.id, chip);
+    }
 
-    document.getElementById("btnDupNode").onclick = () => {
-      if (selectedId === currentOrbat.root.id) { alert("Нельзя дублировать корневой узел."); return; }
+    $("btnAddChild").onclick = () => addChildTo(selectedId);
+
+    $("btnDupNode").onclick = () => {
+      if (selectedId === currentOrbat.root.id) { alert("Батальон целиком дублировать нельзя."); return; }
       const copy = duplicateNode(currentOrbat.root, selectedId);
       selectedId = copy.id;
       renderAll();
     };
 
-    document.getElementById("btnDelNode").onclick = () => {
-      if (selectedId === currentOrbat.root.id) { alert("Нельзя удалить корневой узел — используйте «Создать с нуля»."); return; }
+    $("btnDelNode").onclick = () => {
+      if (selectedId === currentOrbat.root.id) { alert("Сам батальон удалить нельзя — создайте новый через меню ☰."); return; }
+      const node = findNode(currentOrbat.root, selectedId);
+      const kids = (node.children || []).length;
+      if (!confirm("Удалить «" + node.name + "»" + (kids ? " вместе с подчинёнными (" + kids + ")" : "") + "?")) return;
       const parent = findParent(currentOrbat.root, selectedId);
       removeNode(currentOrbat.root, selectedId);
       selectedId = parent ? parent.id : currentOrbat.root.id;
       renderAll();
     };
 
-    document.getElementById("btnExportTree").onclick = () => {
-      downloadJson(currentOrbat, `${currentOrbat.id || "orbat"}.json`);
+    $("btnExportTree").onclick = () => {
+      downloadJson(currentOrbat, (currentOrbat.id || "orbat") + ".json");
+      toggleMenu(false);
     };
-
-    document.getElementById("btnExportFrago").onclick = () => {
+    $("btnExportFrago").onclick = () => {
       const flat = exportToFragoUnits(currentOrbat, { weaponCatalog });
-      downloadJson(flat, `${currentOrbat.id || "orbat"}_frago_units.json`);
+      downloadJson(flat, (currentOrbat.id || "orbat") + "_frago_units.json");
+      toggleMenu(false);
     };
-
-    document.getElementById("btnImportJson").onclick = () => {
-      document.getElementById("fileImport").click();
-    };
-
-    document.getElementById("fileImport").onchange = async (ev) => {
+    $("btnImportJson").onclick = () => $("fileImport").click();
+    $("fileImport").onchange = async (ev) => {
       const file = ev.target.files?.[0];
       if (!file) return;
       try {
@@ -820,13 +1263,21 @@
         if (!parsed.root) throw new Error("В JSON отсутствует поле root.");
         currentOrbat = parsed;
         selectedId = currentOrbat.root.id;
+        collapsed.clear();
         renderAll();
+        toggleMenu(false);
+        showTab("tree");
       } catch (e) {
         alert("Ошибка импорта JSON: " + e.message);
       }
+      ev.target.value = "";
     };
 
     renderAll();
+    window.__unitEditor = {
+      get orbat() { return currentOrbat; },
+      get selectedId() { return selectedId; },
+    };
   </script>
 </body>
 </html>

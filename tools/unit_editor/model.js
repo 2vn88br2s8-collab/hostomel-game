@@ -819,3 +819,106 @@ export function splitExportedUnit(unit, parts) {
     return sub;
   });
 }
+
+// --- Echelon ranks for the editor UI (экипаж/подгруппа → батальон) ---
+// Stored ORBAT codes stay backwards compatible: the crew/subgroup rank is stored as "fireteam"
+// (as in existing presets), while the Order 140 renderer (tools/symbol_builder/order140_svg.js)
+// knows this rank as "team".
+export const RANK_ECHELONS = [
+  { code: "fireteam", symbolCode: "team", label: "Экипаж / подгруппа", short: "Эк." },
+  { code: "squad", symbolCode: "squad", label: "Отделение", short: "Отд." },
+  { code: "section", symbolCode: "section", label: "Секция", short: "Секц." },
+  { code: "platoon", symbolCode: "platoon", label: "Взвод", short: "Взв." },
+  { code: "company", symbolCode: "company", label: "Рота", short: "Рота" },
+  { code: "battalion", symbolCode: "battalion", label: "Батальон", short: "Бат." },
+];
+
+const ECHELON_ALIASES = { team: "fireteam", crew: "fireteam", subgroup: "fireteam" };
+
+const OTHER_ECHELON_LABELS = {
+  individual: "Отдельный боец",
+  regiment: "Полк",
+  brigade: "Бригада",
+  division: "Дивизия",
+  task_force: "Тактическая группа",
+  custom: "Особый",
+};
+
+export function normalizeEchelonCode(code) {
+  if (code === undefined || code === null) return "";
+  const c = String(code).trim();
+  return ECHELON_ALIASES[c] || c;
+}
+
+export function rankIndexOf(code) {
+  const c = normalizeEchelonCode(code);
+  return RANK_ECHELONS.findIndex((r) => r.code === c);
+}
+
+export function echelonLabelRu(code) {
+  const c = normalizeEchelonCode(code);
+  if (!c) return "Без эшелона";
+  const r = RANK_ECHELONS.find((x) => x.code === c);
+  if (r) return r.label;
+  return OTHER_ECHELON_LABELS[c] || c;
+}
+
+// Code understood by the Order 140 renderer.
+export function symbolEchelonCode(code) {
+  const c = normalizeEchelonCode(code);
+  return c === "fireteam" ? "team" : c;
+}
+
+// Sets echelon on the node and keeps symbolSpec.echelon in sync.
+export function setNodeEchelon(node, code) {
+  const c = normalizeEchelonCode(code);
+  node.echelon = c;
+  node.symbolSpec = { ...(node.symbolSpec || {}), echelon: c };
+  return node;
+}
+
+// Default echelon for a newly added subordinate: one rank below its parent.
+export function childEchelonFor(parentEchelon) {
+  const i = rankIndexOf(parentEchelon);
+  if (i < 0) return "squad";
+  return RANK_ECHELONS[Math.max(0, i - 1)].code;
+}
+
+// Icon keys used by older ORBAT presets → keys known by order140_svg.js (display only).
+export const SYMBOL_ICON_ALIASES = {
+  air_defense: "air_defence",
+  hq: "headquarters",
+  machine_gun: "infantry",
+  grenade_launcher: "infantry",
+};
+
+// Builds a spec for the Order 140 renderer / symbol builder without mutating the stored spec.
+export function symbolSpecForRender(node) {
+  const src = (node && node.symbolSpec) || {};
+  const spec = { ...src };
+  const ech = src.echelon || (node && node.echelon) || "";
+  if (ech) spec.echelon = symbolEchelonCode(ech);
+  if (spec.icon && SYMBOL_ICON_ALIASES[spec.icon]) spec.icon = SYMBOL_ICON_ALIASES[spec.icon];
+  if (spec.hq && spec.hqStaff === undefined) spec.hqStaff = true;
+  if (!spec.affiliation) spec.affiliation = "friendly";
+  return spec;
+}
+
+// Stores a symbolSpec received from the symbol builder on the node.
+// Keeps editor-only keys (fallbackSymbol) and syncs node.echelon with the symbol echelon.
+export function applySymbolSpecToNode(node, symbol) {
+  if (!node || !symbol || typeof symbol !== "object" || Array.isArray(symbol)) return node;
+  const prev = node.symbolSpec || {};
+  const next = { ...symbol };
+  if (prev.fallbackSymbol !== undefined && next.fallbackSymbol === undefined) next.fallbackSymbol = prev.fallbackSymbol;
+  if (next.echelon) {
+    next.echelon = normalizeEchelonCode(next.echelon);
+    node.echelon = next.echelon;
+  } else if (next.echelon === "" || next.echelon === null) {
+    delete next.echelon;
+  }
+  if (typeof next.hqStaff === "boolean") next.hq = next.hqStaff;
+  else if (prev.hq !== undefined && next.hq === undefined && next.hqStaff === undefined) next.hq = prev.hq;
+  node.symbolSpec = next;
+  return node;
+}
