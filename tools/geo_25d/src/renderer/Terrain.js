@@ -523,6 +523,43 @@ function buildClassicTopoTexture(world) {
       const y = toPxY(my);
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(texW, y); ctx.stroke();
     }
+  } else {
+    // Strategic classic paper topo underlay: lakes, rivers, cased highways, 25 km grid, FLOT
+    for (const l of vec.lakes || []) {
+      drawPoly(l.pts, "rgba(130, 192, 236, 0.92)", "rgba(56, 124, 188, 0.85)", 1.8);
+    }
+    for (const r of vec.rivers || []) {
+      const lw = r.scalerank <= 3 ? 5.2 : r.scalerank <= 5 ? 3.4 : 2.2;
+      drawLine(r.pts, "rgba(52, 124, 190, 0.92)", lw);
+    }
+    for (const r of vec.campaignRivers || []) {
+      drawLine(r.pts, "rgba(74, 146, 206, 0.78)", 2.6);
+    }
+    for (const rd of vec.roads || []) {
+      const isMajor = /Major|Express|Highway/i.test(rd.cls);
+      drawLine(rd.pts, "rgba(148, 86, 28, 0.72)", isMajor ? 4.4 : 2.4);
+      drawLine(rd.pts, isMajor ? "rgba(250, 178, 84, 0.95)" : "rgba(255, 240, 168, 0.88)", isMajor ? 2.6 : 1.3);
+    }
+    // 25 km topographic coordinate grid
+    ctx.strokeStyle = "rgba(74, 108, 142, 0.20)";
+    ctx.lineWidth = 1;
+    for (let mx = 25000; mx < widthM; mx += 25000) {
+      const x = toPxX(mx);
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, texH); ctx.stroke();
+    }
+    for (let my = 25000; my < heightM; my += 25000) {
+      const y = toPxY(my);
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(texW, y); ctx.stroke();
+    }
+    // DeepStateMap FLOT frontline
+    for (const seg of vec.flotSegments || []) {
+      drawLine(seg, "rgba(70, 12, 12, 0.75)", 6.4);
+      drawLine(seg, "rgba(218, 42, 36, 0.95)", 3.4, [14, 8]);
+    }
+    const inset = fmap.campaign?.tacticalInset;
+    if (inset?.pts) {
+      drawPoly(inset.pts, "rgba(245, 185, 24, 0.16)", "rgba(180, 96, 12, 0.95)", 3.0);
+    }
   }
 
   ctx.strokeStyle = "rgba(90, 74, 52, 0.35)";

@@ -283,6 +283,7 @@ export function createMap(canvas, opts = {}) {
 
   function drawNow() {
     pending = false;
+    if (canvas.style.display === "none") return;
     ctx.fillStyle = "#d8d4c8";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (showTopoUnderlay) drawTiles();

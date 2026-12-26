@@ -558,3 +558,82 @@
   .flot-canvas-wrap { min-height: 380px; }
   .camp-map-controls { top: 30px; right: 6px; }
 }
+
+/* 2.5D-карта ТВД (гексы 5 км) внутри окна Кампании / ЛБЗ */
+.camp-25d-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #141d28;
+  touch-action: none;
+  z-index: 1;
+}
+.camp-25d-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.camp-map-toolbar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  background: rgba(15, 23, 36, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  padding: 4px 6px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+.camp-map-toolbar button {
+  min-height: 32px;
+  padding: 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.10);
+  color: #f1f5f9;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.camp-map-toolbar button:hover { background: rgba(255, 255, 255, 0.20); }
+.camp-map-toolbar button.active {
+  background: #2563eb;
+  border-color: #60a5fa;
+  color: #fff;
+}
+.camp-hex-info {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  right: 64px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: rgba(15, 23, 36, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  line-height: 1.3;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+}
+@media (max-width: 900px) {
+  .camp-map-toolbar button {
+    min-height: 36px;
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  .camp-hex-info {
+    font-size: 10.5px;
+    right: 58px;
+    padding: 4px 7px;
+  }
+}

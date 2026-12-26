@@ -9,7 +9,7 @@ import { hexDistM } from "../engine/hex.js";
 // Интерфейс не содержит игровых правил: приказы, достижимость, выполнение хода, столкновения и победа — в движке.
 
 import { createGame } from "../engine/index.js";
-import { createMap, COLS, ROWS } from "./map.js";
+import { createMap, drawEngineeringOverlay, COLS, ROWS } from "./map.js";
 import { createGeo25dView } from "./geo25d_view.js";
 import { hexAzimuth, hexDistTiles, squareToHex } from "../engine/hex.js";
 import { createOrders, ORDER_RU } from "./orders.js";
@@ -794,12 +794,21 @@ function syncGeo25d() {
   if (!ui.geo25d || ui.viewMode !== "25d" || !ui.game) return;
   const v = V();
   const hideForHandover = !ui.viewSide || v.phase === "menu" || (v.phase === "handover" && !ui.animating);
+  const fowActive = !hideForHandover && !!v.fogOfWar;
+  const mask = fowActive ? visibleMask(v) : null;
+  const visSet = fowActive && !mask ? visibleCellSet(v) : null;
   ui.geo25d.syncState({
     view: hideForHandover ? null : v,
     selectedId: ui.orders ? ui.orders.selectedId : null,
     pendingOrder: ui.orders ? ui.orders.pending : null,
     showUnits: ui.showUnits,
     showGrid: ui.map ? ui.map.showGrid : true,
+    showPassability: ui.map ? ui.map.showDebug : false,
+    cells: ui.data?.cells || null,
+    groundState: (v && v.groundState) || ui.data?.scenario?.groundState || "dry",
+    fogOfWar: fowActive,
+    visibleMask: mask,
+    visibleSet: visSet,
   });
 }
 
@@ -829,11 +838,14 @@ async function setViewMode(mode) {
       });
     }
     if (ui.geo25d) {
+      window.__geo25d = ui.geo25d;
       ui.geo25d.setGrid(ui.map ? ui.map.showGrid : true);
+      ui.geo25d.setPassability(ui.map ? ui.map.showDebug : false);
       ui.geo25d.setUnits(ui.showUnits);
       await ui.geo25d.show();
       syncGeo25d();
       syncTopoUnderlayUi();
+      if ($("g25PassBtn")) $("g25PassBtn").classList.toggle("active", !!(ui.map && ui.map.showDebug));
     }
   } else {
     if (ui.geo25d) ui.geo25d.hide();
@@ -1482,7 +1494,15 @@ function bindInput() {
   $("zout").onclick = doZoomOut;
   if ($("topoUnderlay")) $("topoUnderlay").onchange = (e) => setTopoUnderlay(e.target.checked);
   $("grid").onchange = (e) => { ui.map.setGrid(e.target.checked); if (ui.geo25d) ui.geo25d.setGrid(e.target.checked); };
-  $("debug").onchange = (e) => { ui.map.setDebug(e.target.checked); $("legend").style.display = e.target.checked ? "block" : "none"; };
+  const setPassability = (enabled) => {
+    const on = !!enabled;
+    if (ui.map) ui.map.setDebug(on);
+    if ($("debug")) $("debug").checked = on;
+    if ($("legend")) $("legend").style.display = on ? "block" : "none";
+    if (ui.geo25d) ui.geo25d.setPassability(on);
+    if ($("g25PassBtn")) $("g25PassBtn").classList.toggle("active", on);
+  };
+  $("debug").onchange = (e) => setPassability(e.target.checked);
   $("units").onchange = (e) => { ui.showUnits = e.target.checked; ui.map.draw(); if (ui.geo25d) ui.geo25d.setUnits(e.target.checked); };
   $("airport").onclick = () => { const c = squareToHex(63, 25); centerMapOn(c[0], c[1], 15); };
   $("hostomel").onclick = () => { const c = squareToHex(111, 42); centerMapOn(c[0], c[1], 15); };
@@ -1492,6 +1512,7 @@ function bindInput() {
   if ($("btnToggle25d")) $("btnToggle25d").onclick = () => setViewMode(ui.viewMode === "25d" ? "2d" : "25d");
   if ($("mToggle25d")) $("mToggle25d").onclick = () => setViewMode(ui.viewMode === "25d" ? "2d" : "25d");
   if ($("g25TopoBtn")) $("g25TopoBtn").onclick = () => { if (ui.geo25d) setTopoUnderlay(!ui.geo25d.getTopoUnderlay()); };
+  if ($("g25PassBtn")) $("g25PassBtn").onclick = () => setPassability(!(ui.map ? ui.map.showDebug : false));
   if ($("g25Cam25d")) $("g25Cam25d").onclick = () => {
     if (!ui.geo25d) return;
     ui.geo25d.setPreset("25d");

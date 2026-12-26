@@ -9,6 +9,7 @@ import {
   resetCampaignState,
   detectSalients,
 } from "../engine/campaign.js";
+import { createGeo25dCampaignView } from "./geo25d_campaign_view.js";
 
 const OWNER_FILL = {
   zsu: "rgba(37, 99, 235, 0.30)",
@@ -101,6 +102,10 @@ export function initCampaignScreen({
   let hoverSectorId = null;
   let map = null; // { canvas, ctx, wrap, w, h, dpr, ro, sectorShapes, labelBoxes }
   let rafId = 0;
+  let mapMode = "25d";
+  let geo25d = null;
+  let selectedHexInfo = null;
+  let shellMounted = false;
 
   const dataSectorById = new Map((campaignData.sectors || []).map((s) => [s.id, s]));
 
@@ -135,14 +140,29 @@ export function initCampaignScreen({
     render();
   }
 
+  function destroyGeo25d() {
+    if (geo25d) {
+      geo25d.dispose();
+      geo25d = null;
+    }
+    if (window.__campGeo25d) window.__campGeo25d = null;
+  }
+
   function close() {
     container.classList.remove("open");
     container.setAttribute("aria-hidden", "true");
     destroyMap();
+    destroyGeo25d();
+    shellMounted = false;
+    container.innerHTML = "";
   }
 
   function destroyMap() {
     if (map && map.ro) map.ro.disconnect();
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
     map = null;
   }
 
@@ -663,17 +683,106 @@ export function initCampaignScreen({
       zoomAt(view.zoom + 0.8, x, y);
     });
 
-    container.querySelector("#campZoomIn")?.addEventListener("click", () => map && zoomAt(view.zoom + 0.5, map.w / 2, map.h / 2));
-    container.querySelector("#campZoomOut")?.addEventListener("click", () => map && zoomAt(view.zoom - 0.5, map.w / 2, map.h / 2));
-    container.querySelector("#campViewReset")?.addEventListener("click", () => {
-      if (!map) return;
-      view.userMoved = false;
-      fitView(map.w, map.h);
-      scheduleDraw();
-    });
   }
 
-  function render() {
+  function updateHexInfoStrip() {
+    const el = container.querySelector("#campHexInfo");
+    if (!el) return;
+    if (mapMode !== "25d") {
+      el.style.display = "none";
+      return;
+    }
+    el.style.display = "flex";
+    if (!selectedHexInfo) {
+      el.innerHTML = `<span><b>Сетка 5 км (83×47)</b> · нажмите на гекс или сектор на 2.5D-карте</span>`;
+      return;
+    }
+    const h = selectedHexInfo;
+    const ownerTxt = OWNER_LABEL[h.owner] || (h.owner === "neutral" ? "Нейтральная зона" : h.owner);
+    const secTxt = h.liveSector?.name || h.sector?.name || h.oblast || "—";
+    const cityTxt = h.nearestCity ? ` · р-н ${esc(h.nearestCity.name)} (${h.nearestCity.distKm.toFixed(1)} км)` : "";
+    el.innerHTML = `<span><b>Гекс [${h.col}, ${h.row}]</b> · ${h.lat.toFixed(2)}°N, ${h.lon.toFixed(2)}°E · ${h.elevM} м · <b>${esc(secTxt)}</b> (${esc(ownerTxt)})${cityTxt}</span>`;
+  }
+
+  function syncMapModeUi() {
+    const is25d = mapMode === "25d";
+    const host25d = container.querySelector("#campMap25dHost");
+    const canvas2d = container.querySelector("#campMapCanvas");
+    const attr2d = container.querySelector(".camp-map-attr");
+    const btnMode = container.querySelector("#campToggle25d");
+    const btnTopo = container.querySelector("#campTopoBtn");
+    const btnAngle = container.querySelector("#campCamAngle");
+    const hintEl = container.querySelector("#campMapHint");
+
+    if (host25d) host25d.style.display = is25d ? "block" : "none";
+    if (canvas2d) canvas2d.style.display = is25d ? "none" : "block";
+    if (attr2d) attr2d.style.display = is25d ? "none" : "block";
+    if (btnMode) {
+      btnMode.textContent = is25d ? "2D" : "2.5D";
+      btnMode.title = is25d ? "Переключить на плоскую 2D-карту" : "Переключить на 2.5D-рельеф (гексы 5 км)";
+      btnMode.classList.toggle("active", is25d);
+    }
+    if (btnTopo) {
+      btnTopo.style.display = is25d ? "" : "none";
+      btnTopo.classList.toggle("active", !!(geo25d && geo25d.getTopoUnderlay()));
+    }
+    if (btnAngle) {
+      btnAngle.style.display = is25d ? "" : "none";
+      const isTop = geo25d && geo25d.getPreset() === "top";
+      btnAngle.textContent = isTop ? "2.5D" : "Сверху";
+      btnAngle.classList.toggle("active", !!isTop);
+    }
+    if (hintEl) {
+      hintEl.textContent = is25d
+        ? "Сетка 5 км (83×47) · нажмите на гекс/сектор · тяните/щипок — камера"
+        : "Нажмите на сектор для приказов · тяните карту, колесо/щипок — масштаб";
+    }
+    updateHexInfoStrip();
+  }
+
+  async function ensureGeo25dReady() {
+    const host = container.querySelector("#campMap25dHost");
+    if (!host) return;
+    if (!geo25d) {
+      geo25d = createGeo25dCampaignView(host, {
+        onSectorSelect(secId) {
+          if (secId && secId !== selectedSectorId) {
+            selectedSectorId = secId;
+            statusNotice = "";
+            updatePanels();
+          }
+        },
+        onHexSelect(info) {
+          selectedHexInfo = info;
+          updateHexInfoStrip();
+        },
+      });
+      window.__campGeo25d = geo25d;
+    }
+    geo25d.setActive(true);
+    await geo25d.init();
+    if (geo25d) {
+      geo25d.syncCampaignState(getState(), selectedSectorId);
+      syncMapModeUi();
+    }
+  }
+
+  function setMapMode(next) {
+    const target = next === "2d" ? "2d" : "25d";
+    mapMode = target;
+    if (target === "25d") {
+      destroyMap();
+      syncMapModeUi();
+      ensureGeo25dReady();
+    } else {
+      if (geo25d) geo25d.setActive(false);
+      syncMapModeUi();
+      attachMap();
+      scheduleDraw();
+    }
+  }
+
+  function updatePanels() {
     const state = getState();
     detectSalients(state);
     const tier = computeTrustTier(state.trust);
@@ -681,10 +790,116 @@ export function initCampaignScreen({
     const selSector = state.sectors.find((s) => s.id === selectedSectorId) || state.sectors[0];
     if (selSector) selectedSectorId = selSector.id;
     const allowed = selSector ? getAllowedActions(state, selSector.id) : { actions: [] };
-
     const trustClass = state.trust >= 55 ? "trust-high" : state.trust < 30 ? "trust-low" : "";
-    destroyMap();
 
+    const statStrip = container.querySelector("#campStatStrip");
+    if (statStrip) {
+      statStrip.innerHTML = `
+        <span class="stat-pill">Ход кампании: <b>${state.turn}</b></span>
+        <span class="stat-pill">Очки победы (ОП): <b>${state.vp}</b></span>
+        <span class="stat-pill ${trustClass}">Доверие: <b>${state.trust}/100</b> (${esc(tier.label)})</span>
+        <button id="campOpenRef" class="stage-btn dark" type="button">Справочник MDMP/TLP</button>
+        <button id="campReset" class="stage-btn dark" type="button" title="Сбросить тестовую кампанию">Сброс</button>
+      `;
+      statStrip.querySelector("#campOpenRef")?.addEventListener("click", () => {
+        if (onOpenReference) onOpenReference();
+      });
+      statStrip.querySelector("#campReset")?.addEventListener("click", () => {
+        const fresh = resetCampaignState(campaignData);
+        setState(fresh);
+        statusNotice = "Кампания сброшена к исходной архивной ЛБЗ марта 2022.";
+        selectedHexInfo = null;
+        render();
+      });
+    }
+
+    const side = container.querySelector("#campSidePanel");
+    if (side && selSector) {
+      side.innerHTML = `
+        ${statusNotice ? `<div class="paper-card" style="border-top-color:#16a34a;background:#f0fdf4;font-size:12px;">${esc(statusNotice)}</div>` : ""}
+
+        <div class="paper-card">
+          <h3>${esc(selSector.name)}</h3>
+          <div class="paper-meta">
+            <span class="meta-tag ${esc(selSector.owner)}">${esc(OWNER_LABEL[selSector.owner] || selSector.owner)}</span>
+            <span class="meta-tag">ОП: ${selSector.importance}${selSector.vpClaimed ? " (получены)" : ""}</span>
+            <span class="meta-tag">Разведка: ${selSector.intelLevel}/2</span>
+          </div>
+          <div style="font-size:12px;color:#334155;line-height:1.4">
+            <div><b>Полоса:</b> ${esc(LANE_NAMES[selSector.lane] || selSector.lane)}</div>
+            <div><b>Область:</b> ${esc(selSector.oblast || "")}</div>
+            <div><b>Местность:</b> ${esc(selSector.terrainTag)}</div>
+            <div><b>Оценка противника:</b> ${esc(selSector.enemyStrengthEst)}</div>
+            ${selSector.enemyCoaHint ? `<div style="color:#1e40af;margin-top:3px"><b>Разведсводка:</b> ${esc(selSector.enemyCoaHint)}</div>` : ""}
+          </div>
+          ${allowed.flankWarning ? `<div class="salient-alert">⚠ ${esc(allowed.flankWarning)}</div>` : ""}
+          <div class="action-stack">
+            ${allowed.actions
+              .map(
+                (act) => `<button class="stage-btn ${act.isCombat ? "primary" : ""}" data-action="${esc(act.id)}" ${act.enabled ? "" : "disabled"}>
+                  <span>${esc(act.label)}</span>
+                  <small>${esc(act.reason)}</small>
+                </button>`
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <div class="paper-card">
+          <h3>Доверие старшего штаба: ${state.trust}/100</h3>
+          <div class="trust-bar-track"><div class="trust-bar-fill" style="width:${state.trust}%"></div></div>
+          <div style="font-size:12px;font-weight:600;color:#1e3a5f">${esc(tier.label)} (${esc(tier.range)})</div>
+          <ul class="trust-benefits">
+            <li><b>Приданные силы:</b> до ${tier.maxAttachments} (${tier.attachments.map((a) => esc(a.role)).join(", ")})</li>
+            <li><b>Приоритет снабжения:</b> ×${tier.resupplyMultiplier}</li>
+            <li><b>Запросы ОВгП старшего штаба:</b> ${tier.fireSupportRequests} за бой</li>
+            <li><b>Свобода решений:</b> ${esc(tier.commandFreedomLabel)}</li>
+          </ul>
+          <div class="trust-log">
+            ${state.trustLog
+              .slice(0, 5)
+              .map((e) => `<div>Ход ${e.turn}: <b>${e.delta >= 0 ? "+" : ""}${e.delta}</b> → ${e.trustAfter} (${esc(e.reason)})</div>`)
+              .join("")}
+          </div>
+        </div>
+
+        <div class="paper-card">
+          <h3>Состояние батальона (перенос между боями)</h3>
+          <div class="carryover-grid">
+            <div class="co-cell">Л/с<b>${co.personnelPct}%</b></div>
+            <div class="co-cell">Усталость<b>${co.fatigue}/100</b></div>
+            <div class="co-cell">БК<b>${co.ammoPct}%</b></div>
+            <div class="co-cell">Топливо<b>${co.fuelPct}%</b></div>
+            <div class="co-cell">Техника<b>${co.vehiclesPct}%</b></div>
+            <div class="co-cell">Опыт<b>${co.experience}/100</b></div>
+          </div>
+        </div>
+      `;
+
+      side.querySelectorAll("[data-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const actId = btn.getAttribute("data-action");
+          if (actId === "recon" || actId === "rest_resupply") {
+            const res = resolveNonCombatAction(state, selSector.id, actId);
+            statusNotice = res.message;
+            render();
+          } else {
+            close();
+            if (onOpenMdmp) onOpenMdmp(selSector.id, actId);
+          }
+        });
+      });
+    }
+
+    if (mapMode === "25d" && geo25d) {
+      geo25d.syncCampaignState(state, selectedSectorId);
+    } else if (mapMode === "2d" && map) {
+      scheduleDraw();
+    }
+    updateHexInfoStrip();
+  }
+
+  function mountShell() {
     container.innerHTML = `
       <header class="stage-topbar">
         <button id="campBackMenu" class="stage-btn dark" type="button">← На доску</button>
@@ -692,13 +907,7 @@ export function initCampaignScreen({
           <h2>Уровень 1 · Кампания / ЛБЗ (Північ, березень 2022)</h2>
           <small>Житомирська · Київська · Чернігівська обл. · ${esc(campaignData.source?.status || "")}</small>
         </div>
-        <div class="stage-stat-strip">
-          <span class="stat-pill">Ход кампании: <b>${state.turn}</b></span>
-          <span class="stat-pill">Очки победы (ОП): <b>${state.vp}</b></span>
-          <span class="stat-pill ${trustClass}">Доверие: <b>${state.trust}/100</b> (${esc(tier.label)})</span>
-          <button id="campOpenRef" class="stage-btn dark" type="button">Справочник MDMP/TLP</button>
-          <button id="campReset" class="stage-btn dark" type="button" title="Сбросить тестовую кампанию">Сброс</button>
-        </div>
+        <div class="stage-stat-strip" id="campStatStrip"></div>
       </header>
 
       <div class="campaign-body">
@@ -710,79 +919,27 @@ export function initCampaignScreen({
               <span><i style="background:#fca5a5"></i>РФ</span>
               <span><b style="color:#7f1d1d">---</b> Архивная ЛБЗ DeepStateMap (03.2022)</span>
             </div>
-            <span>Нажмите на сектор для приказов · тяните карту, колесо/щипок — масштаб</span>
+            <span id="campMapHint">Сетка 5 км (83×47) · нажмите на гекс/сектор</span>
           </div>
           <div class="flot-svg-wrap flot-canvas-wrap" id="campMapWrap">
+            <div id="campMap25dHost" class="camp-25d-host" aria-label="2.5D-карта Північного ТВД с гексами 5 км"></div>
             <canvas id="campMapCanvas" role="img" aria-label="Карта ЛБЗ Північного театру (березень 2022), топооснова OpenTopoMap"></canvas>
+            <div class="camp-map-toolbar" aria-label="Режимы карты ТВД">
+              <button id="campToggle25d" type="button" class="active" title="Переключить 2.5D / 2D">2D</button>
+              <button id="campTopoBtn" type="button" title="Включить классическую топоподложку (офлайн)">Топокарта</button>
+              <button id="campCamAngle" type="button" title="Переключить угол камеры 2.5D / Сверху">Сверху</button>
+            </div>
             <div class="camp-map-controls" aria-label="Управление картой">
               <button id="campZoomIn" type="button" title="Приблизить" aria-label="Приблизить">+</button>
               <button id="campZoomOut" type="button" title="Отдалить" aria-label="Отдалить">−</button>
-              <button id="campViewReset" type="button" class="wide" title="Сброс вида">Сброс вида</button>
+              <button id="campViewReset" type="button" class="wide" title="Сброс вида">Сброс</button>
             </div>
+            <div id="campHexInfo" class="camp-hex-info"></div>
             <div class="camp-map-attr" title="Map data © OpenStreetMap contributors, SRTM | Map style © OpenTopoMap (CC-BY-SA)">© <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA) · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
           </div>
         </section>
 
-        <aside class="campaign-side">
-          ${statusNotice ? `<div class="paper-card" style="border-top-color:#16a34a;background:#f0fdf4;font-size:12px;">${esc(statusNotice)}</div>` : ""}
-
-          <div class="paper-card">
-            <h3>${esc(selSector.name)}</h3>
-            <div class="paper-meta">
-              <span class="meta-tag ${esc(selSector.owner)}">${esc(OWNER_LABEL[selSector.owner] || selSector.owner)}</span>
-              <span class="meta-tag">ОП: ${selSector.importance}${selSector.vpClaimed ? " (получены)" : ""}</span>
-              <span class="meta-tag">Разведка: ${selSector.intelLevel}/2</span>
-            </div>
-            <div style="font-size:12px;color:#334155;line-height:1.4">
-              <div><b>Полоса:</b> ${esc(LANE_NAMES[selSector.lane] || selSector.lane)}</div>
-              <div><b>Область:</b> ${esc(selSector.oblast || "")}</div>
-              <div><b>Местность:</b> ${esc(selSector.terrainTag)}</div>
-              <div><b>Оценка противника:</b> ${esc(selSector.enemyStrengthEst)}</div>
-              ${selSector.enemyCoaHint ? `<div style="color:#1e40af;margin-top:3px"><b>Разведсводка:</b> ${esc(selSector.enemyCoaHint)}</div>` : ""}
-            </div>
-            ${allowed.flankWarning ? `<div class="salient-alert">⚠ ${esc(allowed.flankWarning)}</div>` : ""}
-            <div class="action-stack">
-              ${allowed.actions
-                .map(
-                  (act) => `<button class="stage-btn ${act.isCombat ? "primary" : ""}" data-action="${esc(act.id)}" ${act.enabled ? "" : "disabled"}>
-                    <span>${esc(act.label)}</span>
-                    <small>${esc(act.reason)}</small>
-                  </button>`
-                )
-                .join("")}
-            </div>
-          </div>
-
-          <div class="paper-card">
-            <h3>Доверие старшего штаба: ${state.trust}/100</h3>
-            <div class="trust-bar-track"><div class="trust-bar-fill" style="width:${state.trust}%"></div></div>
-            <div style="font-size:12px;font-weight:600;color:#1e3a5f">${esc(tier.label)} (${esc(tier.range)})</div>
-            <ul class="trust-benefits">
-              <li><b>Приданные силы:</b> до ${tier.maxAttachments} (${tier.attachments.map((a) => esc(a.role)).join(", ")})</li>
-              <li><b>Приоритет снабжения:</b> ×${tier.resupplyMultiplier}</li>
-              <li><b>Запросы ОВгП старшего штаба:</b> ${tier.fireSupportRequests} за бой</li>
-              <li><b>Свобода решений:</b> ${esc(tier.commandFreedomLabel)}</li>
-            </ul>
-            <div class="trust-log">
-              ${state.trustLog
-                .slice(0, 5)
-                .map((e) => `<div>Ход ${e.turn}: <b>${e.delta >= 0 ? "+" : ""}${e.delta}</b> → ${e.trustAfter} (${esc(e.reason)})</div>`)
-                .join("")}
-            </div>
-          </div>
-
-          <div class="paper-card">
-            <h3>Состояние батальона (перенос между боями)</h3>
-            <div class="carryover-grid">
-              <div class="co-cell">Л/с<b>${co.personnelPct}%</b></div>
-              <div class="co-cell">Усталость<b>${co.fatigue}/100</b></div>
-              <div class="co-cell">БК<b>${co.ammoPct}%</b></div>
-              <div class="co-cell">Топливо<b>${co.fuelPct}%</b></div>
-              <div class="co-cell">Техника<b>${co.vehiclesPct}%</b></div>
-              <div class="co-cell">Опыт<b>${co.experience}/100</b></div>
-            </div>
-          </div>
-        </aside>
+        <aside class="campaign-side" id="campSidePanel"></aside>
       </div>
     `;
 
@@ -790,31 +947,48 @@ export function initCampaignScreen({
       close();
       if (onBackToMenu) onBackToMenu();
     });
-    container.querySelector("#campOpenRef")?.addEventListener("click", () => {
-      if (onOpenReference) onOpenReference();
+    container.querySelector("#campToggle25d")?.addEventListener("click", () => {
+      setMapMode(mapMode === "25d" ? "2d" : "25d");
     });
-    container.querySelector("#campReset")?.addEventListener("click", () => {
-      const fresh = resetCampaignState(campaignData);
-      setState(fresh);
-      statusNotice = "Кампания сброшена к исходной архивной ЛБЗ марта 2022.";
-      render();
+    container.querySelector("#campTopoBtn")?.addEventListener("click", () => {
+      if (!geo25d) return;
+      geo25d.setTopoUnderlay(!geo25d.getTopoUnderlay());
+      syncMapModeUi();
+    });
+    container.querySelector("#campCamAngle")?.addEventListener("click", () => {
+      if (!geo25d) return;
+      geo25d.setPreset(geo25d.getPreset() === "top" ? "25d" : "top");
+      syncMapModeUi();
+    });
+    container.querySelector("#campZoomIn")?.addEventListener("click", () => {
+      if (mapMode === "25d" && geo25d) geo25d.zoomBy(0.76);
+      else if (map) zoomAt(view.zoom + 0.5, map.w / 2, map.h / 2);
+    });
+    container.querySelector("#campZoomOut")?.addEventListener("click", () => {
+      if (mapMode === "25d" && geo25d) geo25d.zoomBy(1.32);
+      else if (map) zoomAt(view.zoom - 0.5, map.w / 2, map.h / 2);
+    });
+    container.querySelector("#campViewReset")?.addEventListener("click", () => {
+      if (mapMode === "25d" && geo25d) {
+        geo25d.resetView();
+      } else if (map) {
+        view.userMoved = false;
+        fitView(map.w, map.h);
+        scheduleDraw();
+      }
     });
 
-    container.querySelectorAll("[data-action]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const actId = btn.getAttribute("data-action");
-        if (actId === "recon" || actId === "rest_resupply") {
-          const res = resolveNonCombatAction(state, selSector.id, actId);
-          statusNotice = res.message;
-          render();
-        } else {
-          close();
-          if (onOpenMdmp) onOpenMdmp(selSector.id, actId);
-        }
-      });
-    });
+    shellMounted = true;
+  }
 
-    attachMap();
+  function render() {
+    if (!shellMounted) {
+      mountShell();
+      updatePanels();
+      setMapMode(mapMode);
+    } else {
+      updatePanels();
+    }
   }
 
   return { open, close, render };

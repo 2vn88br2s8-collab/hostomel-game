@@ -192,6 +192,13 @@ export function createGeo25dView(container, callbacks = {}) {
   let topoUnderlay = false;
   let showGrid = true;
   let showUnits = true;
+  let showPassability = false;
+  let fogOfWarActive = false;
+  let visibleHexCount = 0;
+  let passabilityOverlay = null;
+  let fowOverlay = null;
+  let lastPassKey = "";
+  let lastFowKey = "";
   let lightingMode = "day";
   let cameraPreset = "25d";
 
@@ -434,6 +441,221 @@ export function createGeo25dView(container, callbacks = {}) {
     }
   }
 
+  function makeDrapedOverlay(name, renderOrder, polyFactor) {
+    const texW = 1024;
+    const texH = Math.round((texW * world.heightM) / world.widthM);
+    const canvas = document.createElement("canvas");
+    canvas.width = texW;
+    canvas.height = texH;
+    const ctx = canvas.getContext("2d");
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.needsUpdate = true;
+
+    const material = new THREE.MeshBasicMaterial({
+      map: texture,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: polyFactor,
+      polygonOffsetUnits: polyFactor,
+    });
+
+    const mesh = new THREE.Mesh(terrain.mesh.geometry, material);
+    mesh.name = name;
+    mesh.renderOrder = renderOrder;
+    mesh.visible = false;
+    sceneCtx.worldRoot.add(mesh);
+
+    return { canvas, ctx, texture, material, mesh, texW, texH };
+  }
+
+  function hexVerticesPx(texW, texH) {
+    const hg = world.fmap.hexGrid;
+    const sx = texW / world.widthM;
+    const sy = texH / world.heightM;
+    const dx = [];
+    const dy = [];
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i;
+      dx.push(hg.hexS * 1.03 * Math.cos(a) * sx);
+      dy.push(hg.hexS * 1.03 * Math.sin(a) * sy);
+    }
+    return { dx, dy, sx, sy };
+  }
+
+  function passabilityColor(cell, groundState) {
+    if (!cell || !cell.vehicle) return null;
+    const v = cell.vehicle;
+    const pMap = v.passableByGround;
+    const pass = pMap ? pMap[groundState] : v.passable;
+    if (!pass) return "rgba(215, 32, 32, 0.56)";
+    if (v.mode === "road") {
+      if (cell.roadSurface === "dirt") return "rgba(155, 110, 48, 0.56)";
+      if (cell.roadSurface === "firm") return "rgba(198, 174, 82, 0.54)";
+      return "rgba(38, 175, 68, 0.45)";
+    }
+    const mult = v.multiplierByGround ? v.multiplierByGround[groundState] : v.multiplier;
+    if (mult < 1) return "rgba(242, 132, 20, 0.54)";
+    return "rgba(232, 206, 48, 0.30)";
+  }
+
+  function updatePassabilityOverlay(state) {
+    if (!passabilityOverlay || !world?.fmap?.hexGrid) return;
+    passabilityOverlay.mesh.visible = showPassability;
+    if (!showPassability) return;
+
+    const cells = state?.cells;
+    if (!cells || !cells.length) return;
+    const groundState = state.groundState || "dry";
+    const eng = state?.view?.engineering || null;
+    const mfList = eng?.minefields || [];
+    const fortList = eng?.fortifications || [];
+    const key = [
+      groundState,
+      cells.length,
+      mfList.map((m) => `${m.q},${m.r},${m.type},${m.armed ? 1 : 0},${m.breached ? 1 : 0}`).join(";"),
+      fortList.map((f) => `${f.q},${f.r},${f.shortRu || ""}`).join(";"),
+    ].join("|");
+    if (key === lastPassKey) return;
+    lastPassKey = key;
+
+    const { ctx, texW, texH, texture } = passabilityOverlay;
+    const hg = world.fmap.hexGrid;
+    const { dx, dy, sx, sy } = hexVerticesPx(texW, texH);
+
+    ctx.clearRect(0, 0, texW, texH);
+
+    const rows = Math.min(hg.rows, cells.length);
+    for (let r = 0; r < rows; r++) {
+      const rowArr = cells[r];
+      if (!rowArr) continue;
+      const cols = Math.min(hg.cols, rowArr.length);
+      for (let c = 0; c < cols; c++) {
+        const fill = passabilityColor(rowArr[c], groundState);
+        if (!fill) continue;
+        const [mx, my] = world.hexCenterM(c, r);
+        const cx = mx * sx;
+        const cy = my * sy;
+        ctx.beginPath();
+        ctx.moveTo(cx + dx[0], cy + dy[0]);
+        for (let i = 1; i < 6; i++) ctx.lineTo(cx + dx[i], cy + dy[i]);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+    }
+
+    // Draw friendly / spotted minefields on top of passability
+    for (const mf of mfList) {
+      const m = world.hexCenterM(mf.q, mf.r);
+      if (!m) continue;
+      const cx = m[0] * sx;
+      const cy = m[1] * sy;
+      ctx.beginPath();
+      ctx.moveTo(cx + dx[0] * 0.92, cy + dy[0] * 0.92);
+      for (let i = 1; i < 6; i++) ctx.lineTo(cx + dx[i] * 0.92, cy + dy[i] * 0.92);
+      ctx.closePath();
+      if (mf.breached) {
+        ctx.fillStyle = "rgba(34, 197, 94, 0.34)";
+        ctx.strokeStyle = "rgba(21, 128, 61, 0.95)";
+      } else if (!mf.armed) {
+        ctx.fillStyle = "rgba(59, 130, 246, 0.30)";
+        ctx.strokeStyle = "rgba(37, 99, 235, 0.95)";
+      } else {
+        ctx.fillStyle = mf.type === "at" ? "rgba(217, 119, 6, 0.45)" : "rgba(220, 38, 38, 0.48)";
+        ctx.strokeStyle = "#7f1d1d";
+      }
+      ctx.lineWidth = 1.6;
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Draw fortifications subtle rim
+    for (const f of fortList) {
+      const m = world.hexCenterM(f.q, f.r);
+      if (!m) continue;
+      const cx = m[0] * sx;
+      const cy = m[1] * sy;
+      ctx.beginPath();
+      ctx.moveTo(cx + dx[0] * 0.86, cy + dy[0] * 0.86);
+      for (let i = 1; i < 6; i++) ctx.lineTo(cx + dx[i] * 0.86, cy + dy[i] * 0.86);
+      ctx.closePath();
+      ctx.strokeStyle = "rgba(77, 124, 15, 0.92)";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
+
+    texture.needsUpdate = true;
+  }
+
+  function hashMask(mask) {
+    let h = 2166136261 >>> 0;
+    let vis = 0;
+    for (let i = 0; i < mask.length; i++) {
+      const v = mask[i] ? 1 : 0;
+      if (v) vis++;
+      h ^= v;
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return { hash: h, vis };
+  }
+
+  function updateFowOverlay(state) {
+    if (!fowOverlay || !world?.fmap?.hexGrid) return;
+    const fowOn = !!(state?.fogOfWar && (state?.visibleMask || state?.visibleSet));
+    fogOfWarActive = fowOn;
+    fowOverlay.mesh.visible = fowOn;
+    if (!fowOn) {
+      visibleHexCount = 0;
+      lastFowKey = "off";
+      return;
+    }
+
+    const hg = world.fmap.hexGrid;
+    const mask = state.visibleMask || null;
+    const visSet = !mask ? (state.visibleSet || null) : null;
+
+    let key = "";
+    if (mask) {
+      const { hash, vis } = hashMask(mask);
+      visibleHexCount = vis;
+      key = `m:${mask.length}:${vis}:${hash}`;
+    } else if (visSet) {
+      visibleHexCount = visSet.size;
+      key = `s:${visSet.size}:${state.view?.turn ?? 0}:${state.view?.side ?? ""}`;
+    }
+    if (key === lastFowKey) return;
+    lastFowKey = key;
+
+    const { ctx, texW, texH, texture } = fowOverlay;
+    const { dx, dy, sx, sy } = hexVerticesPx(texW, texH);
+
+    ctx.clearRect(0, 0, texW, texH);
+    ctx.fillStyle = "rgba(10, 16, 28, 0.58)";
+    ctx.beginPath();
+
+    const cols = hg.cols;
+    const rows = hg.rows;
+    for (let r = 0; r < rows; r++) {
+      const rowOff = r * cols;
+      for (let c = 0; c < cols; c++) {
+        const idx = rowOff + c;
+        const isVis = mask ? !!mask[idx] : visSet.has(idx);
+        if (isVis) continue;
+        const [mx, my] = world.hexCenterM(c, r);
+        const cx = mx * sx;
+        const cy = my * sy;
+        ctx.moveTo(cx + dx[0], cy + dy[0]);
+        for (let i = 1; i < 6; i++) ctx.lineTo(cx + dx[i], cy + dy[i]);
+        ctx.closePath();
+      }
+    }
+    ctx.fill();
+    texture.needsUpdate = true;
+  }
+
   async function ensureInit() {
     if (initialized) return;
     if (loadingPromise) return loadingPromise;
@@ -449,6 +671,9 @@ export function createGeo25dView(container, callbacks = {}) {
       terrain = createTerrain(world);
       if (topoUnderlay) terrain.setTextureMode("topo");
       sceneCtx.worldRoot.add(terrain.group);
+
+      passabilityOverlay = makeDrapedOverlay("tacticalPassabilityOverlay", 4, -1);
+      fowOverlay = makeDrapedOverlay("tacticalFowOverlay", 5, -2);
 
       buildings = createBuildings(world);
       sceneCtx.worldRoot.add(buildings.group);
@@ -523,8 +748,13 @@ export function createGeo25dView(container, callbacks = {}) {
   function syncState(state) {
     lastState = state;
     if (!initialized || !world) return;
+    if (state && typeof state.showPassability === "boolean") {
+      showPassability = state.showPassability;
+    }
     rebuildLiveUnits(state);
     rebuildOrders(state);
+    updatePassabilityOverlay(state);
+    updateFowOverlay(state);
 
     // Highlight selected unit hex
     const selId = state?.selectedId;
@@ -613,6 +843,15 @@ export function createGeo25dView(container, callbacks = {}) {
     }
   }
 
+  function setPassability(v) {
+    showPassability = !!v;
+    if (initialized && passabilityOverlay) {
+      updatePassabilityOverlay(lastState);
+      requestRender();
+    }
+    return showPassability;
+  }
+
   function setUnits(v) {
     showUnits = !!v;
     if (liveUnitsGroup) {
@@ -671,6 +910,9 @@ export function createGeo25dView(container, callbacks = {}) {
       unitCount: unitEntries.length,
       showGrid,
       showUnits,
+      showPassability,
+      fogOfWarActive,
+      visibleHexCount,
     };
   }
 
@@ -686,6 +928,8 @@ export function createGeo25dView(container, callbacks = {}) {
     cycleLighting,
     setExaggeration,
     setGrid,
+    setPassability,
+    getPassability: () => showPassability,
     setUnits,
     zoomBy,
     centerOnHex,
