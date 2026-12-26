@@ -171,7 +171,7 @@ for (const spec of newScenarios) {
   const menuHtml = html.slice(menuStart, menuEnd > menuStart ? menuEnd : undefined);
 
   const tvdIdx = menuHtml.indexOf('id="tvdSection"');
-  const colsIdx = menuHtml.indexOf('class="board-col"');
+  const colsIdx = menuHtml.indexOf('class="menu-secondary"');
   assert(tvdIdx >= 0, "main menu has TVD section");
   assert(tvdIdx < colsIdx, "TVD section is at the top of the main menu");
   assert(menuHtml.includes("Кампания «Битва за Киев»") && menuHtml.includes('id="openCampaignBtn"'), "TVD section has campaign button");

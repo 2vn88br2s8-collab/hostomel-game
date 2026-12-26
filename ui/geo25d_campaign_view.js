@@ -81,46 +81,53 @@ function makeCityTexture(name, isAirfield) {
   return tex;
 }
 
+const BATTLE_SHORT_TAG = {
+  hostomel_2022_02_24: "⚔ Гостомель",
+  irpin_m07_bridge_2022: "⚔ Мост М-07",
+  moshchun_2022: "⚔ Мощун",
+};
+
 function makeSectorBadgeTexture(sec, isSelected) {
   const c = document.createElement("canvas");
-  c.width = 340;
-  c.height = 96;
+  c.width = 360;
+  c.height = 104;
   const ctx = c.getContext("2d");
 
   const shortName = String(sec.name || sec.id).split("(")[0].trim();
-  const sub = `${OWNER_SHORT[sec.owner] || sec.owner} · ОП ${sec.importance}${sec.salientVulnerable ? " · ⚠ ФЛАНГ" : ""}`;
-  const stroke = isSelected ? "#fbbf24" : (OWNER_BADGE_STROKE[sec.owner] || "#64748b");
+  const battleTag = sec.scenarioId && BATTLE_SHORT_TAG[sec.scenarioId] ? BATTLE_SHORT_TAG[sec.scenarioId] : "";
+  const sub = `${OWNER_SHORT[sec.owner] || sec.owner} · ОП ${sec.importance}${battleTag ? " · " + battleTag : ""}${sec.salientVulnerable ? " · ⚠" : ""}`;
+  const stroke = isSelected ? "#60a5fa" : (OWNER_BADGE_STROKE[sec.owner] || "#64748b");
 
-  ctx.font = "700 21px system-ui, -apple-system, sans-serif";
+  ctx.font = "700 20px system-ui, -apple-system, sans-serif";
   const w1 = ctx.measureText(shortName).width;
-  ctx.font = "600 16px system-ui, -apple-system, sans-serif";
+  ctx.font = "600 15px system-ui, -apple-system, sans-serif";
   const w2 = ctx.measureText(sub).width;
-  const pw = Math.min(324, Math.max(150, Math.max(w1, w2) + 34));
+  const pw = Math.min(344, Math.max(166, Math.max(w1, w2) + 38));
   const px = (c.width - pw) / 2;
 
-  ctx.fillStyle = isSelected ? "rgba(30, 24, 10, 0.94)" : "rgba(15, 23, 36, 0.88)";
+  ctx.fillStyle = isSelected ? "rgba(23, 37, 64, 0.94)" : "rgba(24, 28, 23, 0.90)";
   ctx.strokeStyle = stroke;
-  ctx.lineWidth = isSelected ? 4.5 : 2.6;
-  drawRoundRect(ctx, px, 10, pw, 72, 14);
+  ctx.lineWidth = isSelected ? 4.2 : 2.6;
+  drawRoundRect(ctx, px, 12, pw, 76, 15);
   ctx.fill();
   ctx.stroke();
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = "700 20px system-ui, -apple-system, sans-serif";
-  ctx.fillStyle = isSelected ? "#fef3c7" : "#f8fafc";
-  ctx.fillText(shortName, c.width / 2, 34, pw - 22);
+  ctx.fillStyle = isSelected ? "#ffffff" : "#f1f5f9";
+  ctx.fillText(shortName, c.width / 2, 37, pw - 24);
 
-  ctx.font = "600 15px system-ui, -apple-system, sans-serif";
+  ctx.font = "600 14.5px system-ui, -apple-system, sans-serif";
   ctx.fillStyle = sec.owner === "zsu" ? "#93c5fd" : sec.owner === "rf" ? "#fca5a5" : "#fcd34d";
-  ctx.fillText(sub, c.width / 2, 62, pw - 22);
+  ctx.fillText(sub, c.width / 2, 66, pw - 24);
 
   if (sec.salientVulnerable) {
     const bx = px + pw - 6;
-    const by = 14;
+    const by = 16;
     ctx.fillStyle = "#dc2626";
     ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.arc(bx, by, 13, 0, Math.PI * 2);
     ctx.fill();
@@ -811,6 +818,31 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
     requestRender();
   }
 
+  function focusSector(sectorId) {
+    if (!sectorId) return false;
+    selectedSectorId = sectorId;
+    if (!world || !camCtrl || disposed) return false;
+    const centroid = sectorCentroidsM.get(sectorId);
+    if (!centroid) return false;
+    const [wx, , wz] = world.mToWorld(centroid[0], centroid[1], 0, currentExag);
+    const isNarrow = (container.clientWidth || window.innerWidth) < 640;
+    camCtrl.setPreset({
+      target: [wx, 0, wz],
+      distance: isNarrow ? 155 : 128,
+      pitch: cameraPreset === "top" ? 1.46 : 0.78,
+      yaw: 0,
+    });
+    const hex = world.mToHex(centroid[0], centroid[1]);
+    if (hex) {
+      selectedHex = hex;
+      hexGrid?.setSelectedHex(hex);
+    }
+    redrawControlOverlay();
+    rebuildSectorBadges();
+    requestRender();
+    return true;
+  }
+
   function zoomBy(factor) {
     if (!controls || disposed) return;
     controls.zoomByFactor(factor);
@@ -902,6 +934,7 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
     setPreset,
     getPreset: () => cameraPreset,
     resetView,
+    focusSector,
     zoomBy,
     setActive,
     resize,

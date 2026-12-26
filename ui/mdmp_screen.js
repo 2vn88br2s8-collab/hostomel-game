@@ -472,9 +472,9 @@ export function initMdmpScreen({
         .map((att) => {
           const checked = selectedAttachments.includes(att.id);
           const disabled = !checked && selectedAttachments.length >= tier.maxAttachments;
-          return `<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:#fff;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:5px;cursor:pointer">
+          return `<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:6px;margin-bottom:5px;cursor:pointer">
             <input type="checkbox" class="att-check" value="${esc(att.id)}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""}>
-            <span><b>${esc(att.name)}</b> <small style="color:#475569">(${esc(att.role)})</small></span>
+            <span><b>${esc(att.name)}</b> <small style="color:rgba(203,213,225,0.78)">(${esc(att.role)})</small></span>
           </label>`;
         })
         .join("");
@@ -490,11 +490,11 @@ export function initMdmpScreen({
           <div class="mett-box"><b>C — Гражданская среда</b>${esc(session.mettTc.civil)}</div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px">
-          <div class="mett-box" style="background:#fff">
+          <div class="mett-box" >
             <b>Приданные силы по уровню доверия (${session.trust}/100 · выбрано ${selectedAttachments.length}/${tier.maxAttachments})</b>
             <div style="margin-top:6px">${attHtml}</div>
           </div>
-          <div class="mett-box" style="background:#fff">
+          <div class="mett-box" >
             <b>Состояние батальона перед боем (Carry-Over)</b>
             <div class="carryover-grid">
               <div class="co-cell">Л/с<b>${co.personnelPct}%</b></div>
@@ -512,7 +512,7 @@ export function initMdmpScreen({
     if (step === 1) {
       return `
         <h3 style="margin:0 0 8px">Шаг 2. Разработка и выбор вариантов действий (COA 1–3)</h3>
-        <p style="margin:0 0 10px;font-size:12px;color:#475569">Выберите вариант действий батальона (система боя, боевой порядок, распределение БК/топлива). Уровень свободы: <b>${esc(tier.commandFreedomLabel)}</b>.</p>
+        <p style="margin:0 0 10px;font-size:12px;color:rgba(203,213,225,0.78)">Выберите вариант действий батальона (система боя, боевой порядок, распределение БК/топлива). Уровень свободы: <b>${esc(tier.commandFreedomLabel)}</b>.</p>
         <div class="coa-grid">
           ${session.coas
             .map(
@@ -522,7 +522,7 @@ export function initMdmpScreen({
                 <div><b>Боевой порядок:</b> ${esc(c.formation)}</div>
                 <div><b>Главное усилие:</b> ${esc(c.mainEffort)}</div>
                 <div><b>Логистика:</b> 1-й эш. БК ${c.logisticsSplit.frontAmmoPct}% / резерв ${c.logisticsSplit.reserveAmmoPct}% · топливо ${c.logisticsSplit.fuelReservePct}%</div>
-                <div style="margin-top:auto;padding-top:6px;border-top:1px dashed #cbd5e1;color:#334155">
+                <div style="margin-top:auto;padding-top:6px;border-top:1px dashed rgba(255,255,255,0.16);color:rgba(226,232,240,0.84)">
                   Оценка: потери ~${c.estLossesPct}% · расход БК ~${c.estAmmoDrawPct}% · темп ${c.estTimeTurns} фаз
                 </div>
               </div>`
@@ -578,7 +578,7 @@ export function initMdmpScreen({
               .join("")}
           </tbody>
         </table>
-        <div style="margin-top:8px;font-size:12px;color:#334155">
+        <div style="margin-top:8px;font-size:12px;color:rgba(226,232,240,0.84)">
           <div><b>${esc(wg.branchTrigger)}</b></div>
           <div>${esc(wg.sequelNote)}</div>
         </div>
@@ -605,7 +605,7 @@ export function initMdmpScreen({
           <tbody>
             ${rows
               .map(
-                ({ c, wg }) => `<tr style="${c.id === selectedCoaId ? "background:#eff6ff;font-weight:600" : ""}">
+                ({ c, wg }) => `<tr style="${c.id === selectedCoaId ? "background:rgba(59,130,246,0.22);font-weight:600" : ""}">
                   <td><b>${esc(c.code)}</b>: ${esc(c.title)}</td>
                   <td>${wg.winChancePct}%</td>
                   <td>~${wg.expectedLossesPct}%</td>
@@ -617,7 +617,7 @@ export function initMdmpScreen({
           </tbody>
         </table>
 
-        <h4 style="margin:12px 0 6px;font-size:13px;color:#102a43">Глубина планирования (время vs качество подготовки):</h4>
+        <h4 style="margin:12px 0 6px;font-size:13px;color:#93c5fd">Глубина планирования (время vs качество подготовки):</h4>
         <div class="coa-grid">
           <div class="coa-card ${planningDepth === "hasty" ? "selected" : ""}" data-depth="hasty">
             <h4>⚡ Быстрый план (Hasty)</h4>
@@ -815,32 +815,32 @@ export function initMdmpScreen({
 
     let bodyHtml = "";
     if (activeRefTab === "mdmp") {
-      bodyHtml = `<p style="margin-top:0;color:#475569"><b>Упрощённый MDMP батальона (7 этапов).</b> Правило 1/3–2/3: штаб тратит не более трети времени, 2/3 отдаётся подчинённым (TLP).</p>` +
+      bodyHtml = `<p style="margin-top:0;color:rgba(203,213,225,0.78)"><b>Упрощённый MDMP батальона (7 этапов).</b> Правило 1/3–2/3: штаб тратит не более трети времени, 2/3 отдаётся подчинённым (TLP).</p>` +
         mdmpStages
           .map(
-            (st) => `<div class="mett-box" style="margin-bottom:7px;background:#fff">
+            (st) => `<div class="mett-box" style="margin-bottom:7px;">
               <b>${st.order}. ${esc(st.nameRu)} (${esc(st.nameEn || "")})</b>
-              <div style="font-size:11.5px;color:#334155">${(st.steps || st.keyActions || []).slice(0, 4).map((x) => "• " + esc(x)).join("<br>")}</div>
+              <div style="font-size:11.5px;color:rgba(226,232,240,0.84)">${(st.steps || st.keyActions || []).slice(0, 4).map((x) => "• " + esc(x)).join("<br>")}</div>
             </div>`
           )
           .join("");
     } else if (activeRefTab === "tlp") {
-      bodyHtml = `<p style="margin-top:0;color:#475569"><b>TLP (8 этапов управления войсками)</b> для ротной тактической группы, взвода и отделения (Уровень 3).</p>` +
+      bodyHtml = `<p style="margin-top:0;color:rgba(203,213,225,0.78)"><b>TLP (8 этапов управления войсками)</b> для ротной тактической группы, взвода и отделения (Уровень 3).</p>` +
         tlpSteps
           .map(
-            (st) => `<div class="mett-box" style="margin-bottom:7px;background:#fff">
+            (st) => `<div class="mett-box" style="margin-bottom:7px;">
               <b>${st.order}. ${esc(st.nameRu)} (${st.recommendedTimeSharePct ?? "—"}% времени)</b>
-              <div style="font-size:11.5px;color:#334155">${(st.keyActions || []).slice(0, 3).map((x) => "• " + esc(x)).join("<br>")}</div>
+              <div style="font-size:11.5px;color:rgba(226,232,240,0.84)">${(st.keyActions || []).slice(0, 3).map((x) => "• " + esc(x)).join("<br>")}</div>
             </div>`
           )
           .join("");
     } else {
       bodyHtml = cards
         .map(
-          (card) => `<div class="mett-box" style="margin-bottom:8px;background:#fff">
+          (card) => `<div class="mett-box" style="margin-bottom:8px;">
             <b>${esc(card.titleRu || card.id)}</b>
-            <div style="font-size:11.5px;color:#475569;margin-bottom:4px">${esc(card.summary || "")}</div>
-            <div style="font-size:11.5px;color:#1e293b">
+            <div style="font-size:11.5px;color:rgba(203,213,225,0.78);margin-bottom:4px">${esc(card.summary || "")}</div>
+            <div style="font-size:11.5px;color:#e2e8f0">
               ${(card.items || card.elements || [])
                 .slice(0, 6)
                 .map((it) => `• <b>${esc(it.code || it.letter || it.nameRu || "")}</b> ${esc(it.titleRu || it.meaningRu || it.description || "")}`)

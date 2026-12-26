@@ -110,6 +110,8 @@ export function initCampaignScreen({
   let geo25d = null;
   let selectedHexInfo = null;
   let shellMounted = false;
+  let activeSheet = null; // null | "sector" | "battles" | "hq"
+  let legendOpen = false;
 
   const dataSectorById = new Map((campaignData.sectors || []).map((s) => [s.id, s]));
 
@@ -158,6 +160,8 @@ export function initCampaignScreen({
     destroyMap();
     destroyGeo25d();
     shellMounted = false;
+    activeSheet = null;
+    legendOpen = false;
     container.innerHTML = "";
   }
 
@@ -566,9 +570,10 @@ export function initCampaignScreen({
   }
 
   function selectSector(id) {
-    if (!id || id === selectedSectorId) return;
+    if (!id) return;
     selectedSectorId = id;
     statusNotice = "";
+    activeSheet = "sector";
     render();
   }
 
@@ -689,23 +694,31 @@ export function initCampaignScreen({
 
   }
 
-  function updateHexInfoStrip() {
-    const el = container.querySelector("#campHexInfo");
-    if (!el) return;
-    if (mapMode !== "25d") {
-      el.style.display = "none";
-      return;
+  function setSheet(next) {
+    activeSheet = next || null;
+    if (activeSheet) legendOpen = false;
+    updatePanels();
+  }
+
+  function focusSectorOnMap(sectorId, openDrawer = true) {
+    if (!sectorId) return;
+    selectedSectorId = sectorId;
+    statusNotice = "";
+    if (mapMode === "25d" && geo25d) {
+      geo25d.focusSector(sectorId);
+    } else if (map) {
+      const sec = (getState().sectors || []).find((s) => s.id === sectorId);
+      if (sec) {
+        const [lon, lat] = sectorLabelGeo(sec);
+        view.lon = lon;
+        view.lat = lat;
+        view.zoom = Math.max(view.zoom, 8.6);
+        view.userMoved = true;
+        scheduleDraw();
+      }
     }
-    el.style.display = "flex";
-    if (!selectedHexInfo) {
-      el.innerHTML = `<span><b>Сетка 5 км (83×47)</b> · нажмите на гекс или сектор на 2.5D-карте</span>`;
-      return;
-    }
-    const h = selectedHexInfo;
-    const ownerTxt = OWNER_LABEL[h.owner] || (h.owner === "neutral" ? "Нейтральная зона" : h.owner);
-    const secTxt = h.liveSector?.name || h.sector?.name || h.oblast || "—";
-    const cityTxt = h.nearestCity ? ` · р-н ${esc(h.nearestCity.name)} (${h.nearestCity.distKm.toFixed(1)} км)` : "";
-    el.innerHTML = `<span><b>Гекс [${h.col}, ${h.row}]</b> · ${h.lat.toFixed(2)}°N, ${h.lon.toFixed(2)}°E · ${h.elevM} м · <b>${esc(secTxt)}</b> (${esc(ownerTxt)})${cityTxt}</span>`;
+    if (openDrawer) activeSheet = "sector";
+    updatePanels();
   }
 
   function syncMapModeUi() {
@@ -714,35 +727,22 @@ export function initCampaignScreen({
     const canvas2d = container.querySelector("#campMapCanvas");
     const attr2d = container.querySelector(".camp-map-attr");
     const btnMode = container.querySelector("#campToggle25d");
-    const btnTopo = container.querySelector("#campTopoBtn");
     const btnAngle = container.querySelector("#campCamAngle");
-    const hintEl = container.querySelector("#campMapHint");
 
     if (host25d) host25d.style.display = is25d ? "block" : "none";
     if (canvas2d) canvas2d.style.display = is25d ? "none" : "block";
     if (attr2d) attr2d.style.display = is25d ? "none" : "block";
     if (btnMode) {
       btnMode.textContent = is25d ? "2D" : "2.5D";
-      btnMode.title = is25d ? "Переключить на плоскую 2D-карту" : "Переключить на 2.5D-рельеф (гексы 5 км)";
+      btnMode.title = is25d ? "Переключить на 2D-карту" : "Переключить на 2.5D-рельеф";
       btnMode.classList.toggle("active", is25d);
     }
-    if (btnTopo) {
-      // Стратегическая 2.5D-карта ТВД рисуется без топоподложки (setTopoUnderlay — no-op), поэтому кнопка скрыта.
-      btnTopo.style.display = "none";
-      btnTopo.hidden = true;
-    }
     if (btnAngle) {
-      btnAngle.style.display = is25d ? "" : "none";
+      btnAngle.style.display = is25d ? "flex" : "none";
       const isTop = geo25d && geo25d.getPreset() === "top";
       btnAngle.textContent = isTop ? "2.5D" : "Сверху";
       btnAngle.classList.toggle("active", !!isTop);
     }
-    if (hintEl) {
-      hintEl.textContent = is25d
-        ? "Сетка 5 км (83×47) · нажмите на гекс/сектор · тяните/щипок — камера"
-        : "Нажмите на сектор для приказов · тяните карту, колесо/щипок — масштаб";
-    }
-    updateHexInfoStrip();
   }
 
   async function ensureGeo25dReady() {
@@ -751,15 +751,16 @@ export function initCampaignScreen({
     if (!geo25d) {
       geo25d = createGeo25dCampaignView(host, {
         onSectorSelect(secId) {
-          if (secId && secId !== selectedSectorId) {
-            selectedSectorId = secId;
-            statusNotice = "";
-            updatePanels();
-          }
+          if (!secId) return;
+          selectedSectorId = secId;
+          statusNotice = "";
+          activeSheet = "sector";
+          legendOpen = false;
+          updatePanels();
         },
         onHexSelect(info) {
           selectedHexInfo = info;
-          updateHexInfoStrip();
+          if (activeSheet === "sector") updatePanels();
         },
       });
       window.__campGeo25d = geo25d;
@@ -806,152 +807,256 @@ export function initCampaignScreen({
     else if (onOpenMdmp) onOpenMdmp(sectorId, missionType, { scenarioId: scenId, mission: m });
   }
 
-  function renderMissionList() {
-    const box = container.querySelector("#campMissionList");
-    if (!box) return;
-    if (!missionList.length) { box.innerHTML = ""; box.style.display = "none"; return; }
-    box.innerHTML = `
-      <div class="camp-missions-head">
-        <h3>Готовые миссии</h3>
-        <span>Выберите миссию — откроется планирование (MDMP)</span>
+  function renderMissionListHtml() {
+    if (!missionList.length) return '<p class="camp-sheet-muted">Нет доступных миссий.</p>';
+    return missionList.map((m) => {
+      const isTut = m.category === "tutorial";
+      const diffCls = isTut ? "tutorial" : (m.difficulty === "hard" ? "hard" : "medium");
+      const secName = (campaignData.sectors || []).find((s) => s.id === m.sectorId)?.name || "";
+      return `<article class="tvd-battle-item ${isTut ? "tutorial" : ""}" data-mission-card="${esc(m.id)}">
+        <div class="tvd-battle-item-top">
+          <div class="tvd-battle-item-title">${isTut ? "🎓 " : "⚔ "}${esc(m.shortTitle || m.title)}</div>
+          <span class="tvd-diff-pill ${diffCls}">${esc(m.difficultyLabel || "")}</span>
+        </div>
+        <div class="tvd-battle-item-meta">${esc(m.scaleLabel || "")}${secName ? " · " + esc(secName.split("(")[0].trim()) : ""}</div>
+        <p class="tvd-battle-item-desc">${esc(m.summary || "")}</p>
+        <div class="tvd-battle-item-actions">
+          ${m.sectorId ? `<button type="button" class="tvd-sheet-btn ghost" data-focus-sector="${esc(m.sectorId)}">На карте</button>` : ""}
+          <button type="button" class="tvd-sheet-btn primary" data-plan-mission="${esc(m.id)}">Планировать →</button>
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  function renderSectorSheetHtml(state, selSector) {
+    if (!selSector) return "";
+    const allowed = getAllowedActions(state, selSector.id);
+    const combatActions = allowed.actions.filter((a) => !a.nonCombat);
+    const nonCombatActions = allowed.actions.filter((a) => a.nonCombat);
+    const primaryCombat = combatActions[0] || null;
+    const secondaryCombat = combatActions.slice(1);
+    const secData = dataSectorById.get(selSector.id) || selSector;
+    const linkedMission = secData.scenarioId ? missionList.find((m) => m.id === secData.scenarioId) : null;
+    const sectorMissions = missionList.filter((m) => m.sectorId === selSector.id && (!linkedMission || m.id !== linkedMission.id));
+
+    const hexBit = selectedHexInfo && selectedHexInfo.sector?.id === selSector.id
+      ? `<span class="tvd-meta-tag">Гекс [${selectedHexInfo.col},${selectedHexInfo.row}] · ${selectedHexInfo.elevM} м</span>`
+      : "";
+
+    return `
+      <div class="tvd-sheet-head">
+        <div>
+          <span class="tvd-sheet-kicker">${esc(selSector.oblast || "Северный ТВД")}</span>
+          <h3>${esc(selSector.name)}</h3>
+        </div>
+        <button type="button" class="tvd-sheet-close" id="campSheetClose" aria-label="Закрыть">×</button>
       </div>
-      <div class="camp-missions-grid">
-        ${missionList.map((m) => {
-          const isTut = m.category === "tutorial";
-          const diffCls = isTut ? "tutorial" : (m.difficulty === "hard" ? "hard" : "medium");
-          return `<article class="camp-mission-card ${isTut ? "tutorial" : ""}" data-mission-card="${esc(m.id)}">
-            <div class="camp-mission-title">${isTut ? "🎓 " : ""}${esc(m.shortTitle || m.title)}</div>
-            <div class="mission-badges">
-              <span class="mission-badge ${diffCls}">${esc(m.difficultyLabel || "")}</span>
-              <span class="mission-badge">${esc(m.scaleLabel || "")}</span>
-            </div>
-            <p class="camp-mission-desc">${esc(m.summary || "")}</p>
-            <button type="button" class="stage-btn primary camp-mission-plan" data-plan-mission="${esc(m.id)}">Планировать →</button>
-          </article>`;
-        }).join("")}
-      </div>`;
-    box.querySelectorAll("[data-plan-mission]").forEach((btn) => {
-      btn.addEventListener("click", () => planMission(btn.getAttribute("data-plan-mission")));
-    });
+
+      ${statusNotice ? `<div class="tvd-notice">${esc(statusNotice)}</div>` : ""}
+
+      <div class="tvd-meta-row">
+        <span class="tvd-meta-tag ${esc(selSector.owner)}">${esc(OWNER_LABEL[selSector.owner] || selSector.owner)}</span>
+        <span class="tvd-meta-tag">ОП ${selSector.importance}${selSector.vpClaimed ? " ✓" : ""}</span>
+        <span class="tvd-meta-tag">Разведка ${selSector.intelLevel}/2</span>
+        ${hexBit}
+      </div>
+
+      ${selSector.salientVulnerable
+        ? '<div class="tvd-salient-alert">⚠ Опасность флангового охвата: соседние сектора под контролем РФ.</div>'
+        : ""}
+
+      <div class="tvd-brief-grid">
+        <div><span>Местность</span><b>${esc(selSector.terrainTag || "—")}</b></div>
+        <div><span>Противник</span><b>${esc(selSector.enemyStrengthEst || "—")}</b></div>
+      </div>
+
+      ${linkedMission ? `
+        <div class="tvd-linked-mission">
+          <div class="tvd-linked-label">Исторический бой сектора</div>
+          <div class="tvd-linked-title">⚔ ${esc(linkedMission.shortTitle || linkedMission.title)}</div>
+          <div class="tvd-linked-sub">${esc(linkedMission.scaleLabel || "")} · ${esc(linkedMission.date || "")}</div>
+        </div>
+      ` : ""}
+
+      <div class="tvd-sheet-actions">
+        ${primaryCombat ? `
+          <button type="button" class="tvd-sheet-btn primary wide" data-act="${esc(primaryCombat.type)}" data-noncombat="0">
+            <span>⚔ Планировать бой · ${esc(String(primaryCombat.label || "").split(" (")[0])} →</span>
+            <small>${esc(primaryCombat.desc)}</small>
+          </button>
+        ` : ""}
+
+        ${secondaryCombat.length || nonCombatActions.length ? `
+          <div class="tvd-sheet-subactions">
+            ${secondaryCombat.map((a) => `
+              <button type="button" class="tvd-sheet-btn" data-act="${esc(a.type)}" data-noncombat="0">
+                <span>${esc(a.label)}</span>
+                <small>${esc(a.desc)}</small>
+              </button>
+            `).join("")}
+            ${nonCombatActions.map((a) => `
+              <button type="button" class="tvd-sheet-btn ghost" data-act="${esc(a.type)}" data-noncombat="1">
+                <span>${esc(a.label)}</span>
+                <small>${esc(a.desc)}</small>
+              </button>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        ${sectorMissions.length ? `
+          <div class="tvd-extra-missions">
+            ${sectorMissions.map((m) => `
+              <button type="button" class="tvd-sheet-btn ghost" data-plan-mission="${esc(m.id)}">
+                ${m.category === "tutorial" ? "🎓 " : "⚔ "}${esc(m.shortTitle || m.title)} →
+              </button>
+            `).join("")}
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  function renderHqSheetHtml(state) {
+    const tier = computeTrustTier(state.trust);
+    const co = state.carryOver;
+    const trustPct = clamp(state.trust, 0, 100);
+    return `
+      <div class="tvd-sheet-head">
+        <div>
+          <span class="tvd-sheet-kicker">Штаб операции · Фаза ${state.phase || 1}</span>
+          <h3>Состояние кампании</h3>
+        </div>
+        <button type="button" class="tvd-sheet-close" id="campSheetClose" aria-label="Закрыть">×</button>
+      </div>
+
+      <div class="tvd-hq-stats">
+        <div class="tvd-hq-stat"><span>Ход</span><b>${state.turn}</b></div>
+        <div class="tvd-hq-stat"><span>Очки победы</span><b>${state.vp}</b></div>
+        <div class="tvd-hq-stat"><span>Доверие</span><b>${state.trust}/100</b></div>
+      </div>
+
+      <div class="tvd-trust-card">
+        <div class="tvd-trust-row">
+          <span>Доверие командования</span>
+          <b>${esc(tier.label)}</b>
+        </div>
+        <div class="tvd-trust-track"><div class="tvd-trust-fill" style="width:${trustPct}%"></div></div>
+        <div class="tvd-trust-benefits">
+          <span>ОВгП: +${tier.fireSupportRequests}</span>
+          <span>Приданные: до ${tier.attachmentsAllowed}</span>
+          <span>Свобода: ${esc(tier.commandFreedomLabel)}</span>
+        </div>
+      </div>
+
+      <div class="tvd-co-grid">
+        <div class="tvd-co-cell"><span>Боеприпасы</span><b>${Math.round(co.ammoPct)}%</b></div>
+        <div class="tvd-co-cell"><span>Топливо</span><b>${Math.round(co.fuelPct)}%</b></div>
+        <div class="tvd-co-cell"><span>Резервы</span><b>${co.reserves}</b></div>
+        <div class="tvd-co-cell"><span>Инж. комплект</span><b>${co.engineeringKit}</b></div>
+      </div>
+
+      ${(state.trustLog || []).length ? `
+        <div class="tvd-trust-log">
+          ${(state.trustLog || []).slice(-3).reverse().map((e) =>
+            `<div>Ход ${e.turn}: <b>${e.delta >= 0 ? "+" : ""}${e.delta}</b> — ${esc(e.reason)}</div>`
+          ).join("")}
+        </div>
+      ` : ""}
+
+      <div class="tvd-sheet-actions">
+        <button id="campReset" type="button" class="tvd-sheet-btn danger">↺ Сбросить кампанию</button>
+      </div>
+    `;
   }
 
   function updatePanels() {
     const state = getState();
     detectSalients(state);
-    const tier = computeTrustTier(state.trust);
-    const co = state.carryOver;
     const selSector = state.sectors.find((s) => s.id === selectedSectorId) || state.sectors[0];
     if (selSector) selectedSectorId = selSector.id;
-    const allowed = selSector ? getAllowedActions(state, selSector.id) : { actions: [] };
-    const trustClass = state.trust >= 55 ? "trust-high" : state.trust < 30 ? "trust-low" : "";
 
-    const statStrip = container.querySelector("#campStatStrip");
-    if (statStrip) {
-      statStrip.innerHTML = `
-        <span class="stat-pill">Ход кампании: <b>${state.turn}</b></span>
-        <span class="stat-pill">Очки победы (ОП): <b>${state.vp}</b></span>
-        <span class="stat-pill ${trustClass}">Доверие: <b>${state.trust}/100</b> (${esc(tier.label)})</span>
-        ${onStartTutorial ? '<button id="campOpenTut" class="stage-btn dark" type="button">🎓 Обучение</button>' : ""}
-        <button id="campOpenRef" class="stage-btn dark" type="button">Справочник MDMP/TLP</button>
-        <button id="campReset" class="stage-btn dark" type="button" title="Сбросить тестовую кампанию">Сброс</button>
-      `;
-      statStrip.querySelector("#campOpenTut")?.addEventListener("click", () => {
-        const tutId = campaignData.tutorialScenarioId || "tutorial_full_mechanics";
-        if (missionList.some((x) => x.id === tutId)) planMission(tutId);
-        else { close(); if (onStartTutorial) onStartTutorial(); }
-      });
-      statStrip.querySelector("#campOpenRef")?.addEventListener("click", () => {
-        if (onOpenReference) onOpenReference();
-      });
-      statStrip.querySelector("#campReset")?.addEventListener("click", () => {
-        const fresh = resetCampaignState(campaignData);
-        setState(fresh);
-        statusNotice = "Кампания сброшена к исходной архивной ЛБЗ марта 2022.";
-        selectedHexInfo = null;
-        render();
-      });
+    // Обновляем верхний правый статус-пил
+    const statusPill = container.querySelector("#campStatusPill");
+    if (statusPill) {
+      statusPill.innerHTML = `Ход <b>${state.turn}</b> · ОП <b>${state.vp}</b> · Дов. <b>${state.trust}</b>`;
     }
 
-    const side = container.querySelector("#campSidePanel");
-    if (side && selSector) {
-      side.innerHTML = `
-        ${statusNotice ? `<div class="paper-card" style="border-top-color:#16a34a;background:#f0fdf4;font-size:12px;">${esc(statusNotice)}</div>` : ""}
+    // Подсказка тапа (видна, пока нет открытой шторки)
+    const tapHint = container.querySelector("#campTapHint");
+    if (tapHint) {
+      tapHint.classList.toggle("hidden", !!activeSheet || legendOpen);
+    }
 
-        <div class="paper-card">
-          <h3>${esc(selSector.name)}</h3>
-          <div class="paper-meta">
-            <span class="meta-tag ${esc(selSector.owner)}">${esc(OWNER_LABEL[selSector.owner] || selSector.owner)}</span>
-            <span class="meta-tag">ОП: ${selSector.importance}${selSector.vpClaimed ? " (получены)" : ""}</span>
-            <span class="meta-tag">Разведка: ${selSector.intelLevel}/2</span>
-          </div>
-          <div style="font-size:12px;color:#334155;line-height:1.4">
-            <div><b>Полоса:</b> ${esc(LANE_NAMES[selSector.lane] || selSector.lane)}</div>
-            <div><b>Область:</b> ${esc(selSector.oblast || "")}</div>
-            <div><b>Местность:</b> ${esc(selSector.terrainTag)}</div>
-            <div><b>Оценка противника:</b> ${esc(selSector.enemyStrengthEst)}</div>
-            ${selSector.enemyCoaHint ? `<div style="color:#1e40af;margin-top:3px"><b>Разведсводка:</b> ${esc(selSector.enemyCoaHint)}</div>` : ""}
-          </div>
-          ${allowed.flankWarning ? `<div class="salient-alert">⚠ ${esc(allowed.flankWarning)}</div>` : ""}
-          <div class="action-stack">
-            ${allowed.actions
-              .map(
-                (act) => `<button class="stage-btn ${act.isCombat ? "primary" : ""}" data-action="${esc(act.id)}" ${act.enabled ? "" : "disabled"}>
-                  <span>${esc(act.label)}</span>
-                  <small>${esc(act.reason)}</small>
-                </button>`
-              )
-              .join("")}
-          </div>
-        </div>
+    // Легенда
+    const legendPop = container.querySelector("#campLegendPop");
+    if (legendPop) {
+      legendPop.classList.toggle("open", !!legendOpen);
+    }
 
-        <div class="paper-card">
-          <h3>Доверие старшего штаба: ${state.trust}/100</h3>
-          <div class="trust-bar-track"><div class="trust-bar-fill" style="width:${state.trust}%"></div></div>
-          <div style="font-size:12px;font-weight:600;color:#1e3a5f">${esc(tier.label)} (${esc(tier.range)})</div>
-          <ul class="trust-benefits">
-            <li><b>Приданные силы:</b> до ${tier.maxAttachments} (${tier.attachments.map((a) => esc(a.role)).join(", ")})</li>
-            <li><b>Приоритет снабжения:</b> ×${tier.resupplyMultiplier}</li>
-            <li><b>Запросы ОВгП старшего штаба:</b> ${tier.fireSupportRequests} за бой</li>
-            <li><b>Свобода решений:</b> ${esc(tier.commandFreedomLabel)}</li>
-          </ul>
-          <div class="trust-log">
-            ${state.trustLog
-              .slice(0, 5)
-              .map((e) => `<div>Ход ${e.turn}: <b>${e.delta >= 0 ? "+" : ""}${e.delta}</b> → ${e.trustAfter} (${esc(e.reason)})</div>`)
-              .join("")}
-          </div>
-        </div>
+    // Активные кнопки дока
+    container.querySelector("#campDockBattles")?.classList.toggle("active", activeSheet === "battles");
+    container.querySelector("#campDockHq")?.classList.toggle("active", activeSheet === "hq");
+    container.querySelector("#campDockLegend")?.classList.toggle("active", !!legendOpen);
 
-        ${selSector && (selSector.historicalNote || selSector.scenarioId) ? `<div class="paper-card"><h3>Оперативная сводка сектора${selSector.phase ? " · Фаза " + selSector.phase : ""}</h3>${selSector.historicalNote ? "<p style=\"margin:0 0 6px;font-size:12px;line-height:1.4\">" + esc(selSector.historicalNote) + "</p>" : ""}${selSector.enemyRole ? "<div style=\"font-size:11.5px;color:#7f1d1d;margin-bottom:6px\"><b>Противник:</b> " + esc(selSector.enemyRole) + "</div>" : ""}${selSector.scenarioId ? "<button id=\"campDirectScen\" class=\"stage-btn\" type=\"button\" style=\"width:100%\">▶ Планировать бой в секторе (MDMP)</button>" : ""}</div>` : ""}
+    // Шторка / боковой ящик
+    const backdrop = container.querySelector("#campSheetBackdrop");
+    const sheet = container.querySelector("#campSheet");
+    const sheetBody = container.querySelector("#campSheetBody");
+    if (backdrop && sheet && sheetBody) {
+      const open = !!activeSheet;
+      backdrop.classList.toggle("open", open);
+      sheet.classList.toggle("open", open);
+      sheet.setAttribute("aria-hidden", open ? "false" : "true");
 
-        <div class="paper-card">
-          <h3>Состояние батальона (перенос между боями)</h3>
-          <div class="carryover-grid">
-            <div class="co-cell">Л/с<b>${co.personnelPct}%</b></div>
-            <div class="co-cell">Усталость<b>${co.fatigue}/100</b></div>
-            <div class="co-cell">БК<b>${co.ammoPct}%</b></div>
-            <div class="co-cell">Топливо<b>${co.fuelPct}%</b></div>
-            <div class="co-cell">Техника<b>${co.vehiclesPct}%</b></div>
-            <div class="co-cell">Опыт<b>${co.experience}/100</b></div>
-          </div>
-        </div>
-      `;
-
-      side.querySelector("#campDirectScen")?.addEventListener("click", () => {
-        if (selSector && selSector.scenarioId) planSector(selSector.id, "defend");
-      });
-      side.querySelectorAll("[data-action]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const actId = btn.getAttribute("data-action");
-          if (actId === "recon" || actId === "rest_resupply") {
-            const res = resolveNonCombatAction(state, selSector.id, actId);
-            statusNotice = res.message;
-            render();
-          } else {
-            planSector(selSector.id, actId);
-          }
+      if (activeSheet === "sector") {
+        sheetBody.innerHTML = renderSectorSheetHtml(state, selSector);
+        sheetBody.querySelector("#campSheetClose")?.addEventListener("click", () => setSheet(null));
+        sheetBody.querySelectorAll("[data-act]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const act = btn.getAttribute("data-act");
+            const isNonCombat = btn.getAttribute("data-noncombat") === "1";
+            if (isNonCombat) {
+              const res = resolveNonCombatAction(state, selSector.id, act);
+              statusNotice = res.message || "Действие выполнено.";
+              setState(state);
+              updatePanels();
+            } else {
+              planSector(selSector.id, act);
+            }
+          });
         });
-      });
+        sheetBody.querySelectorAll("[data-plan-mission]").forEach((btn) => {
+          btn.addEventListener("click", () => planMission(btn.getAttribute("data-plan-mission")));
+        });
+      } else if (activeSheet === "battles") {
+        sheetBody.innerHTML = `
+          <div class="tvd-sheet-head">
+            <div>
+              <span class="tvd-sheet-kicker">Северный ТВД · Выбор боя</span>
+              <h3>Бои на карте</h3>
+            </div>
+            <button type="button" class="tvd-sheet-close" id="campSheetClose" aria-label="Закрыть">×</button>
+          </div>
+          <div id="campMissionList" class="tvd-battles-list">${renderMissionListHtml()}</div>
+        `;
+        sheetBody.querySelector("#campSheetClose")?.addEventListener("click", () => setSheet(null));
+        sheetBody.querySelectorAll("[data-plan-mission]").forEach((btn) => {
+          btn.addEventListener("click", () => planMission(btn.getAttribute("data-plan-mission")));
+        });
+        sheetBody.querySelectorAll("[data-focus-sector]").forEach((btn) => {
+          btn.addEventListener("click", () => focusSectorOnMap(btn.getAttribute("data-focus-sector"), true));
+        });
+      } else if (activeSheet === "hq") {
+        sheetBody.innerHTML = renderHqSheetHtml(state);
+        sheetBody.querySelector("#campSheetClose")?.addEventListener("click", () => setSheet(null));
+        sheetBody.querySelector("#campReset")?.addEventListener("click", () => {
+          const fresh = resetCampaignState(campaignData);
+          setState(fresh);
+          statusNotice = "Кампания сброшена к исходной ЛБЗ.";
+          selectedHexInfo = null;
+          updatePanels();
+        });
+      }
     }
 
     if (mapMode === "25d" && geo25d) {
@@ -959,52 +1064,81 @@ export function initCampaignScreen({
     } else if (mapMode === "2d" && map) {
       scheduleDraw();
     }
-    updateHexInfoStrip();
   }
 
   function mountShell() {
     container.innerHTML = `
-      <header class="stage-topbar">
-        <button id="campBackMenu" class="stage-btn dark" type="button">← В меню</button>
-        <div class="title-block">
-          <h2>ТВД · Кампания «Битва за Киев»</h2>
-          <small>Житомирська · Київська · Чернігівська обл. · ${esc(campaignData.source?.status || "")}</small>
+      <div class="tvd-viewport">
+        <!-- Полноэкранная карта ТВД (100dvh, без перехвата прокрутки страницы) -->
+        <div class="tvd-map-layer" id="campMapWrap">
+          <div id="campMap25dHost" class="camp-25d-host" aria-label="2.5D-карта Северного ТВД с гексами 5 км"></div>
+          <canvas id="campMapCanvas" role="img" aria-label="2D-карта ЛБЗ Северного ТВД"></canvas>
+          <div class="camp-map-attr" title="OpenTopoMap / OpenStreetMap">© OpenTopoMap · © OpenStreetMap</div>
         </div>
-        <div class="stage-stat-strip" id="campStatStrip"></div>
-      </header>
 
-      <section class="camp-missions" id="campMissionList" aria-label="Готовые миссии кампании"></section>
-
-      <div class="campaign-body">
-        <section class="flot-map-card">
-          <div class="flot-map-head">
-            <div class="flot-legend">
-              <span><i style="background:#93c5fd"></i>ЗСУ</span>
-              <span><i style="background:#fcd34d"></i>Бои (спорный)</span>
-              <span><i style="background:#fca5a5"></i>РФ</span>
-              <span><b style="color:#7f1d1d">---</b> Архивная ЛБЗ DeepStateMap (03.2022)</span>
+        <!-- Плавающий верхний левый HUD -->
+        <div class="tvd-hud-tl">
+          <div class="tvd-hud-row">
+            <button id="campBackMenu" class="tvd-glass-btn icon" type="button" title="В главное меню" aria-label="В главное меню">←</button>
+            <div class="tvd-title-pill">
+              <strong>ТВД · Битва за Киев</strong>
             </div>
-            <span id="campMapHint">Сетка 5 км (83×47) · нажмите на гекс/сектор</span>
           </div>
-          <div class="flot-svg-wrap flot-canvas-wrap" id="campMapWrap">
-            <div id="campMap25dHost" class="camp-25d-host" aria-label="2.5D-карта Північного ТВД с гексами 5 км"></div>
-            <canvas id="campMapCanvas" role="img" aria-label="Карта ЛБЗ Північного театру (березень 2022), топооснова OpenTopoMap"></canvas>
-            <div class="camp-map-toolbar" aria-label="Режимы карты ТВД">
-              <button id="campToggle25d" type="button" class="active" title="Переключить 2.5D / 2D">2D</button>
-              <button id="campTopoBtn" type="button" title="Включить классическую топоподложку (офлайн)">Топокарта</button>
-              <button id="campCamAngle" type="button" title="Переключить угол камеры 2.5D / Сверху">Сверху</button>
-            </div>
-            <div class="camp-map-controls" aria-label="Управление картой">
-              <button id="campZoomIn" type="button" title="Приблизить" aria-label="Приблизить">+</button>
-              <button id="campZoomOut" type="button" title="Отдалить" aria-label="Отдалить">−</button>
-              <button id="campViewReset" type="button" class="wide" title="Сброс вида">Сброс</button>
-            </div>
-            <div id="campHexInfo" class="camp-hex-info"></div>
-            <div class="camp-map-attr" title="Map data © OpenStreetMap contributors, SRTM | Map style © OpenTopoMap (CC-BY-SA)">© <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA) · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+          <div class="tvd-mode-stack" aria-label="Режимы карты ТВД">
+            <button id="campToggle25d" class="tvd-glass-btn compact active" type="button" title="Переключить 2.5D / 2D">2D</button>
+            <button id="campCamAngle" class="tvd-glass-btn compact" type="button" title="Угол камеры">Сверху</button>
           </div>
-        </section>
+        </div>
 
-        <aside class="campaign-side" id="campSidePanel"></aside>
+        <!-- Плавающий верхний правый статус-пил -->
+        <div class="tvd-hud-tr">
+          <button id="campStatusPill" class="tvd-status-pill" type="button" title="Штаб и состояние кампании"></button>
+        </div>
+
+        <!-- Подсказка выбора боя на карте -->
+        <div id="campTapHint" class="tvd-tap-hint">Нажмите на сектор для выбора боя</div>
+
+        <!-- Плавающий вертикальный зум (+ / − / ⌖) -->
+        <div class="tvd-zoom-stack" aria-label="Масштаб карты">
+          <button id="campZoomIn" class="tvd-glass-btn icon" type="button" title="Приблизить" aria-label="Приблизить">+</button>
+          <button id="campZoomOut" class="tvd-glass-btn icon" type="button" title="Отдалить" aria-label="Отдалить">−</button>
+          <button id="campViewReset" class="tvd-glass-btn icon" type="button" title="Сброс вида" aria-label="Сброс вида"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="5.5"/><path d="M10 2v2.5M10 15.5V18M2 10h2.5M15.5 10H18"/></svg></button>
+        </div>
+
+        <!-- Компактная легенда-поповер -->
+        <div id="campLegendPop" class="tvd-legend-pop" aria-label="Легенда карты ТВД">
+          <span><i style="background:rgba(37,99,235,0.65);border-color:#60a5fa"></i>ЗСУ</span>
+          <span><i style="background:rgba(245,158,11,0.72);border-color:#fbbf24"></i>Бои / спорный</span>
+          <span><i style="background:rgba(220,38,38,0.68);border-color:#f87171"></i>РФ</span>
+          <span><i style="background:#ef4444;border-color:#fecaca;height:4px;border-radius:2px"></i>Линия фронта (ЛБС)</span>
+        </div>
+
+        <!-- Выдвижная шторка (мобильный) / правый тактический ящик (десктоп) -->
+        <div id="campSheetBackdrop" class="tvd-sheet-backdrop"></div>
+        <aside id="campSheet" class="tvd-sheet" aria-hidden="true">
+          <div class="tvd-sheet-handle" aria-hidden="true"><span></span></div>
+          <div id="campSheetBody" class="tvd-sheet-body"></div>
+        </aside>
+
+        <!-- Нижний тактический док (56px, стиль тактического HUD) -->
+        <nav id="campBottomDock" class="tvd-bottom-dock" aria-label="Навигация ТВД">
+          <button id="campDockBattles" class="tvd-dock-btn" type="button">
+            <span class="tvd-dock-ico" aria-hidden="true">⚔</span>
+            <span>Бои на карте</span>
+          </button>
+          <button id="campDockHq" class="tvd-dock-btn" type="button">
+            <span class="tvd-dock-ico" aria-hidden="true">★</span>
+            <span>Штаб</span>
+          </button>
+          <button id="campDockTut" class="tvd-dock-btn" type="button">
+            <span class="tvd-dock-ico" aria-hidden="true">🎓</span>
+            <span>Обучение</span>
+          </button>
+          <button id="campDockLegend" class="tvd-dock-btn" type="button">
+            <span class="tvd-dock-ico" aria-hidden="true">▤</span>
+            <span>Легенда</span>
+          </button>
+        </nav>
       </div>
     `;
 
@@ -1015,15 +1149,13 @@ export function initCampaignScreen({
     container.querySelector("#campToggle25d")?.addEventListener("click", () => {
       setMapMode(mapMode === "25d" ? "2d" : "25d");
     });
-    container.querySelector("#campTopoBtn")?.addEventListener("click", () => {
-      if (!geo25d) return;
-      geo25d.setTopoUnderlay(!geo25d.getTopoUnderlay());
-      syncMapModeUi();
-    });
     container.querySelector("#campCamAngle")?.addEventListener("click", () => {
       if (!geo25d) return;
       geo25d.setPreset(geo25d.getPreset() === "top" ? "25d" : "top");
       syncMapModeUi();
+    });
+    container.querySelector("#campStatusPill")?.addEventListener("click", () => {
+      setSheet(activeSheet === "hq" ? null : "hq");
     });
     container.querySelector("#campZoomIn")?.addEventListener("click", () => {
       if (mapMode === "25d" && geo25d) geo25d.zoomBy(0.76);
@@ -1042,6 +1174,25 @@ export function initCampaignScreen({
         scheduleDraw();
       }
     });
+    container.querySelector("#campSheetBackdrop")?.addEventListener("click", () => {
+      setSheet(null);
+    });
+    container.querySelector("#campDockBattles")?.addEventListener("click", () => {
+      setSheet(activeSheet === "battles" ? null : "battles");
+    });
+    container.querySelector("#campDockHq")?.addEventListener("click", () => {
+      setSheet(activeSheet === "hq" ? null : "hq");
+    });
+    container.querySelector("#campDockTut")?.addEventListener("click", () => {
+      const tutId = campaignData.tutorialScenarioId || "tutorial_full_mechanics";
+      if (missionList.some((x) => x.id === tutId)) planMission(tutId);
+      else { close(); if (onStartTutorial) onStartTutorial(); }
+    });
+    container.querySelector("#campDockLegend")?.addEventListener("click", () => {
+      legendOpen = !legendOpen;
+      if (legendOpen) activeSheet = null;
+      updatePanels();
+    });
 
     shellMounted = true;
   }
@@ -1049,7 +1200,6 @@ export function initCampaignScreen({
   function render() {
     if (!shellMounted) {
       mountShell();
-      renderMissionList();
       updatePanels();
       setMapMode(mapMode);
     } else {
@@ -1057,5 +1207,5 @@ export function initCampaignScreen({
     }
   }
 
-  return { open, close, render, planMission };
+  return { open, close, render, planMission, focusSector: focusSectorOnMap };
 }
