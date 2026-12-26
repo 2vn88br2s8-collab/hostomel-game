@@ -2,204 +2,589 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Конструктор тактичних знаків — Наказ № 140</title>
 <style>
-  :root { --bg:#eef1f4; --panel:#fff; --ink:#1b2430; --line:#d5dbe3; --accent:#1f4e79; --muted:#5c6773; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: "Segoe UI", Arial, sans-serif; background:var(--bg); color:var(--ink); }
-  header { background:#17324d; color:#fff; padding:10px 16px; display:flex; justify-content:space-between; gap:12px; align-items:baseline; }
-  header h1 { margin:0; font-size:17px; font-weight:650; }
-  header p { margin:0; font-size:12px; opacity:.85; }
-  .layout { display:grid; grid-template-columns: minmax(340px, 42%) 1fr; gap:12px; padding:12px; align-items:start; }
-  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } .preview-col { position:static !important; } }
-  .preview-col { position:sticky; top:10px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:10px; }
-  .card h2 { margin:0 0 8px; font-size:13px; letter-spacing:.02em; color:var(--accent); text-transform:uppercase; }
-  #preview { min-height: 380px; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:6px; overflow:auto; }
-  #preview.light { background:#fff; }
-  #preview.dark { background:#1c2430; }
-  #preview.grid.light { background-color:#fff; background-image:linear-gradient(#e6ebf0 1px, transparent 1px), linear-gradient(90deg, #e6ebf0 1px, transparent 1px); background-size:16px 16px; }
-  #preview.grid.dark { background-color:#1c2430; background-image:linear-gradient(#2c3848 1px, transparent 1px), linear-gradient(90deg, #2c3848 1px, transparent 1px); background-size:16px 16px; }
-  #preview svg { max-width:100%; height:auto; }
-  .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:8px; }
-  button { font-size:12px; padding:5px 9px; border:1px solid var(--accent); background:#fff; color:var(--accent); border-radius:4px; cursor:pointer; }
-  button:hover { background:#e7eef6; }
-  button.primary { background:var(--accent); color:#fff; }
-  label { font-size:12px; display:flex; flex-direction:column; gap:2px; color:#243140; }
-  label.chk { flex-direction:row; align-items:center; gap:6px; }
-  select, input[type=text], input[type=number], input[type=search] { font: inherit; font-size:12px; padding:4px 6px; border:1px solid #b7c0cb; border-radius:4px; background:#fff; }
-  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:6px 10px; }
-  .chips { display:flex; flex-wrap:wrap; gap:5px; }
-  .chips button { font-size:11px; padding:4px 7px; }
-  .chips button.on { background:var(--accent); color:#fff; }
-  #iconList { display:grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap:6px; max-height:280px; overflow:auto; margin-top:6px; }
-  .iconbtn { border:1px solid var(--line); background:#fafbfc; border-radius:6px; padding:4px; cursor:pointer; text-align:center; }
-  .iconbtn.on { outline:2px solid var(--accent); background:#eaf2fb; }
-  .iconbtn svg { width:72px; height:48px; display:block; margin:0 auto; }
-  .iconbtn span { display:block; font-size:10px; line-height:1.2; margin-top:2px; color:#243140; }
-  textarea { width:100%; height:180px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size:12px; }
-  .muted { font-size:11px; color:var(--muted); }
-  #warn { font-size:12px; color:#9a3412; min-height:16px; }
-  #toast { position:fixed; right:14px; bottom:14px; background:#17324d; color:#fff; padding:8px 12px; border-radius:6px; font-size:12px; display:none; }
-  @media (max-width: 600px) {
-    header { flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 10px; }
-    .layout { padding: 8px; gap: 8px; }
-    .card { padding: 8px 9px; }
-    #preview { min-height: 240px; }
-    button { min-height: 36px; }
-    input, select, textarea { max-width: 100%; }
+  :root {
+    --bg: #eef1f4;
+    --panel: #ffffff;
+    --ink: #1b2430;
+    --line: #d5dbe3;
+    --accent: #1f4e79;
+    --accent-dark: #153858;
+    --muted: #5c6773;
+    --radius: 10px;
+    --tap: 44px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  header {
+    background: #17324d;
+    color: #fff;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  header h1 { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.25; }
+  header p { margin: 0; font-size: 12px; opacity: 0.85; }
+
+  /* Mobile-first single-column layout (390×844) */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 0 10px 16px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Sticky pinned preview bar on mobile */
+  .preview-col {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg);
+    padding-top: 8px;
+    margin: 0 -10px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .preview-card {
+    margin-bottom: 0;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    width: 100%;
+    max-width: 100%;
+  }
+  .card h2, .card summary {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  details.card > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 36px;
+    margin-bottom: 0;
+  }
+  details.card > summary::-webkit-details-marker { display: none; }
+  details.card > summary::after {
+    content: "▾";
+    font-size: 15px;
+    color: var(--muted);
+    transition: transform 0.15s ease;
+  }
+  details.card[open] > summary { margin-bottom: 10px; }
+  details.card[open] > summary::after { transform: rotate(180deg); }
+
+  #preview {
+    min-height: 136px;
+    max-height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    padding: 6px;
+  }
+  #preview.light { background: #fff; }
+  #preview.dark { background: #1c2430; }
+  #preview.grid.light {
+    background-color: #fff;
+    background-image: linear-gradient(#e6ebf0 1px, transparent 1px), linear-gradient(90deg, #e6ebf0 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  #preview.grid.dark {
+    background-color: #1c2430;
+    background-image: linear-gradient(#2c3848 1px, transparent 1px), linear-gradient(90deg, #2c3848 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  #preview svg { max-width: 100%; max-height: 152px; width: auto; height: auto; display: block; }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .preview-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    min-height: var(--tap);
+    padding: 8px 12px;
+    border: 1px solid var(--accent);
+    background: #fff;
+    color: var(--accent);
+    border-radius: 8px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  button:hover { background: #e7eef6; }
+  button:active { transform: translateY(0.5px); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  button.primary:hover { background: var(--accent-dark); }
+  button.secondary { background: #fff; color: var(--ink); border-color: #b7c0cb; }
+  button.secondary:hover { background: #f1f4f8; }
+  button.compact { min-height: 44px; padding: 6px 10px; font-size: 12px; }
+
+  label {
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: #243140;
+    min-width: 0;
+  }
+  label.chk {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--tap);
+    padding: 4px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fafbfc;
+    cursor: pointer;
+  }
+  label.chk input[type=checkbox] {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  select, input[type=text], input[type=number], input[type=search] {
+    font: inherit;
+    font-size: 15px;
+    min-height: var(--tap);
+    padding: 8px 10px;
+    border: 1px solid #b7c0cb;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chips button {
+    font-size: 13px;
+    min-height: var(--tap);
+    padding: 6px 11px;
+    flex: 0 1 auto;
+  }
+  .chips button.on {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .ech-pills {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .ech-pills button {
+    min-height: var(--tap);
+    padding: 4px 6px;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.15;
+  }
+  .ech-pills button .sym { font-weight: 700; font-size: 15px; }
+  .ech-pills button .lbl { font-size: 10px; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .ech-pills button.on { background: var(--accent); color: #fff; }
+
+  .aff-pills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .aff-pills button {
+    min-height: var(--tap);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .aff-pills button .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1.5px solid #111;
+    flex-shrink: 0;
+  }
+  .aff-pills button.on { background: var(--accent); color: #fff; }
+
+  #iconList {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    max-height: 300px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    margin-top: 8px;
+    padding: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .iconbtn {
+    border: 1px solid var(--line);
+    background: #fafbfc;
+    border-radius: 8px;
+    padding: 6px 4px;
+    min-height: 76px;
+    cursor: pointer;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink);
+  }
+  .iconbtn.on {
+    outline: 2px solid var(--accent);
+    background: #eaf2fb;
+    border-color: var(--accent);
+  }
+  .iconbtn svg { width: 58px; height: 40px; display: block; margin: 0 auto; }
+  .iconbtn span {
+    display: block;
+    font-size: 11px;
+    line-height: 1.2;
+    margin-top: 4px;
+    color: #243140;
+    word-break: break-word;
+  }
+
+  textarea {
+    width: 100%;
+    height: 160px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px;
+    padding: 8px;
+    border: 1px solid #b7c0cb;
+    border-radius: 8px;
+  }
+  .muted { font-size: 12px; color: var(--muted); }
+  #warn { font-size: 12px; color: #9a3412; min-height: 16px; margin-top: 4px; }
+  #toast {
+    position: fixed;
+    right: 14px;
+    bottom: 84px;
+    background: #17324d;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    display: none;
+    z-index: 60;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+  }
+
+  /* Embedded picker mode (?picker=1) */
+  #pickerBar { display: none; }
+  body.picker-mode header { padding: 8px 12px; }
+  body.picker-mode header p { display: none; }
+  body.picker-mode .standalone-only { display: none !important; }
+  body.picker-mode .layout {
+    padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+  body.picker-mode #pickerBar {
+    display: flex;
+    gap: 10px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.97);
+    border-top: 1px solid var(--line);
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.12);
+  }
+  body.picker-mode #pickerBar button {
+    flex: 1 1 0;
+    min-height: 48px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* Desktop / tablet (>= 768px): clean 2-column layout */
+  @media (min-width: 768px) {
+    header {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 10px 18px;
+    }
+    .layout {
+      grid-template-columns: minmax(320px, 40%) 1fr;
+      gap: 14px;
+      padding: 14px;
+      align-items: start;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+    .preview-col {
+      top: 12px;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+    }
+    .preview-card { margin-bottom: 10px; }
+    #preview { min-height: 300px; max-height: none; }
+    #preview svg { max-height: 320px; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+    .aff-pills { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .ech-pills { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    #iconList { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); max-height: 320px; }
+    body.picker-mode #preview { min-height: 240px; }
   }
 </style>
 </head>
 <body>
 <header>
-  <h1>Конструктор тактичних знаків — Наказ ГК ЗСУ № 140</h1>
-  <p>ВКДП 5(3)-00(01).02 · живий перегляд і шари знака</p>
+  <h1>Конструктор тактичних знаків — Наказ № 140</h1>
+  <p>ВКДП 5(3)-00(01).02 · APP-6 / MIL-STD-2525 · живий перегляд</p>
 </header>
+
 <div class="layout">
   <div class="preview-col">
-    <div class="card">
-      <h2>Перегляд</h2>
-      <div id="preview" class="light grid"></div>
-      <div class="row">
-        <button type="button" id="bgLight">Світлий фон</button>
-        <button type="button" id="bgDark">Темний фон</button>
-        <button type="button" id="bgGrid">Сітка</button>
-        <label class="chk">Розмір, px <input type="number" id="size" value="280" min="40" max="1200" style="width:72px"></label>
+    <div class="card preview-card">
+      <div id="preview" class="light grid" aria-live="polite"></div>
+      <div class="preview-tools">
+        <button type="button" class="compact" id="bgLight">Світлий</button>
+        <button type="button" class="compact" id="bgDark">Темний</button>
+        <button type="button" class="compact" id="bgGrid">Сітка</button>
+        <label class="chk standalone-only" style="margin-left:auto; flex:0 0 auto;">Розмір <input type="number" id="size" value="280" min="40" max="1200" style="width:76px; min-height:36px; padding:4px 6px;"></label>
       </div>
-      <div class="row">
+      <div class="row standalone-only">
         <label class="chk"><input type="checkbox" id="outline" checked> Контур</label>
         <label class="chk"><input type="checkbox" id="nofill"> Без заливки</label>
-        <label class="chk"><input type="checkbox" id="noframe"> Без обрамлення</label>
+        <label class="chk"><input type="checkbox" id="noframe"> Без рамки</label>
         <label class="chk"><input type="checkbox" id="mono"> Монохром</label>
       </div>
-      <div class="row">
+      <div class="row standalone-only">
         <button type="button" class="primary" id="copySvg">Копіювати SVG</button>
-        <button type="button" id="dlSvg">Завантажити SVG</button>
-        <button type="button" id="dlPng">Завантажити PNG</button>
-        <button type="button" id="copyJson">Копіювати symbolSpec</button>
+        <button type="button" id="dlSvg">SVG</button>
+        <button type="button" id="dlPng">PNG</button>
+        <button type="button" id="copyJson">JSON</button>
         <button type="button" id="reset">Скинути</button>
       </div>
       <div id="warn"></div>
     </div>
-    <div class="card">
-      <h2>symbolSpec (JSON)</h2>
+
+    <details class="card standalone-only">
+      <summary>symbolSpec (JSON)</summary>
       <textarea id="spec" spellcheck="false"></textarea>
       <div class="row"><button type="button" id="applyJson">Застосувати JSON</button></div>
-    </div>
+    </details>
   </div>
+
   <div id="controls">
     <div class="card">
-      <h2>Пресети та ключі гри</h2>
-      <div class="chips" id="presets"></div>
-    </div>
-    <div class="card">
-      <h2>Належність / ідентифікація</h2>
+      <h2>Належність і тип</h2>
+      <div class="aff-pills" id="affPills"></div>
       <div class="grid">
+        <label>Належність (всі варіанти)<select id="affiliation"></select></label>
         <label>Тип знака<select id="kind"></select></label>
-        <label>Належність<select id="affiliation"></select></label>
       </div>
     </div>
+
     <div class="card">
-      <h2>Простір</h2>
-      <div class="grid"><label>Вимір<select id="dimension"></select></label></div>
-    </div>
-    <div class="card">
-      <h2>Стан</h2>
-      <div class="grid"><label>Стан<select id="status"></select></label></div>
-    </div>
-    <div class="card">
-      <h2>Штаб / зведений / хибний</h2>
+      <h2>Ешелон (B)</h2>
+      <div class="ech-pills" id="echPills"></div>
       <div class="grid">
-        <label class="chk"><input type="checkbox" id="hqStaff"> Позначка штабу (S)</label>
-        <label class="chk"><input type="checkbox" id="taskForce"> Зведений підрозділ (D)</label>
-        <label class="chk"><input type="checkbox" id="feintDummy"> Хибний / макет (AB)</label>
-        <label class="chk"><input type="checkbox" id="installation"> Установа (AC)</label>
+        <label>Усі ешелони<select id="echelon"></select></label>
         <label>Посилення (F)<select id="reinforced"></select></label>
       </div>
     </div>
-    <div class="card">
-      <h2>Ешелон (B)</h2>
-      <div class="grid"><label>Ешелон<select id="echelon"></select></label></div>
-    </div>
+
     <div class="card">
       <h2>Основна позначка</h2>
       <div class="grid">
-        <label>Пошук позначки<input type="search" id="iconSearch" placeholder="піхота, engineer, РЕБ…"></label>
-        <label>Фільтр<select id="iconKind"><option value="">усі</option><option value="unit">підрозділи</option><option value="equipment">ОВТ</option></select></label>
-        <label>Текстова позначка<input type="text" id="iconText" placeholder="SOF, ОКП"></label>
-        <label>Клас ОВТ<select id="sizeClass"></select></label>
-        <label>Гранатомет<select id="glKind"></select></label>
+        <label>Пошук позначки<input type="search" id="iconSearch" placeholder="піхота, танк, РЕБ…"></label>
+        <label>Категорія
+          <select id="iconKind">
+            <option value="">Усі</option>
+            <option value="unit">Підрозділи</option>
+            <option value="equipment">Зразки ОВТ</option>
+          </select>
+        </label>
+        <label>Клас ОВТ (легке/середнє/важке)<select id="sizeClass"></select></label>
+        <label>Тип гранатомета<select id="glKind"></select></label>
+        <label>Текстова позначка (якщо без іконки)<input type="text" id="iconText" placeholder="SOF, ТрО…"></label>
       </div>
       <div id="iconList"></div>
     </div>
+
     <div class="card">
-      <h2>Модифікатор сектора 1</h2>
+      <h2>Модифікатори секторів 1 і 2</h2>
       <div class="grid">
-        <label>Сектор 1<select id="sector1"></select></label>
-        <label>Текст сектора 1<input type="text" id="sector1Text"></label>
-      </div>
-      <p class="muted">В одному секторі — лише один модифікатор (табл. 12).</p>
-    </div>
-    <div class="card">
-      <h2>Модифікатор сектора 2</h2>
-      <div class="grid">
-        <label>Сектор 2<select id="sector2"></select></label>
-        <label>Текст сектора 2<input type="text" id="sector2Text"></label>
+        <label>Сектор 1 (верх)<select id="sector1"></select></label>
+        <label>Текст сектора 1<input type="text" id="sector1Text" placeholder="якщо обрано «Текст»"></label>
+        <label>Сектор 2 (низ)<select id="sector2"></select></label>
+        <label>Текст сектора 2<input type="text" id="sector2Text" placeholder="якщо обрано «Текст»"></label>
       </div>
     </div>
+
     <div class="card">
-      <h2>Мобільність (R)</h2>
-      <div class="grid"><label>Мобільність<select id="mobility"></select></label></div>
-    </div>
-    <div class="card">
-      <h2>Боєздатність (AL)</h2>
-      <div class="grid"><label>Боєздатність<select id="combatEffectiveness"></select></label></div>
-    </div>
-    <div class="card">
-      <h2>Стрілка напрямку (Q)</h2>
+      <h2>Штаб / зведений / стан</h2>
       <div class="grid">
-        <label class="chk"><input type="checkbox" id="dirOn"> Показувати стрілку</label>
+        <label class="chk"><input type="checkbox" id="hqStaff"> Штаб / КП (S)</label>
+        <label class="chk"><input type="checkbox" id="taskForce"> Зведений / ТГ (D)</label>
+        <label class="chk"><input type="checkbox" id="feintDummy"> Хибний / макет (AB)</label>
+        <label class="chk"><input type="checkbox" id="installation"> Установа (AC)</label>
+        <label>Стан<select id="status"></select></label>
+        <label>Вимір<select id="dimension"></select></label>
+      </div>
+    </div>
+
+    <details class="card">
+      <summary>Мобільність, боєздатність і напрямок</summary>
+      <div class="grid">
+        <label>Мобільність (R)<select id="mobility"></select></label>
+        <label>Боєздатність (AL)<select id="combatEffectiveness"></select></label>
+        <label class="chk"><input type="checkbox" id="dirOn"> Стрілка напрямку руху (Q)</label>
         <label>Азимут, °<input type="number" id="direction" value="0" min="0" max="359"></label>
-        <label>Підпис<input type="text" id="directionLabel" placeholder="045"></label>
+        <label>Підпис напрямку<input type="text" id="directionLabel" placeholder="40 км/год"></label>
       </div>
-    </div>
-    <div class="card">
-      <h2>Текстові ампліфікатори A–AR</h2>
+    </details>
+
+    <details class="card">
+      <summary>Текстові поля ампліфікаторів</summary>
       <div class="grid" id="textfields"></div>
-    </div>
-    <div class="card">
-      <h2>Каталог розділу 6</h2>
-      <div id="catalogInfo" class="muted"></div>
+    </details>
+
+    <details class="card standalone-only">
+      <summary>Пресети та ключі гри</summary>
+      <div class="chips" id="presets"></div>
+    </details>
+
+    <div class="card standalone-only">
+      <h2>Довідка</h2>
+      <div class="muted" id="catalogInfo"></div>
     </div>
   </div>
 </div>
+
+<div id="pickerBar" role="region" aria-label="Дії вибору знака">
+  <button type="button" class="secondary" id="btnCancel">Отмена</button>
+  <button type="button" class="primary" id="btnApply">Применить знак</button>
+</div>
+
 <div id="toast"></div>
+
 <script type="module">
-import { renderOrder140Svg, specFromGameKey, specFromSoldierIcon, ICONS, SECTOR1_MODIFIERS, SECTOR2_MODIFIERS, MOBILITY, ECHELONS, AFFILIATIONS, COMBAT_EFFECTIVENESS } from "./order140_svg.js";
+import {
+  renderOrder140Svg,
+  specFromGameKey,
+  specFromSoldierIcon,
+  ICONS,
+  SECTOR1_MODIFIERS,
+  SECTOR2_MODIFIERS,
+  MOBILITY,
+  ECHELONS,
+  AFFILIATIONS,
+  COMBAT_EFFECTIVENESS,
+} from "./order140_svg.js";
+
+const IS_PICKER = new URLSearchParams(window.location.search).get("picker") === "1";
+if (IS_PICKER) document.body.classList.add("picker-mode");
 
 let catalog = null;
-try { catalog = await (await fetch("../../data/symbols/order140_catalog.json")).json(); } catch (e) { catalog = null; }
+if (!IS_PICKER) {
+  try { catalog = await (await fetch("../../data/symbols/order140_catalog.json")).json(); } catch (e) { catalog = null; }
+}
 
 const $ = (id) => document.getElementById(id);
+
 function fillSelect(id, entries, emptyLabel) {
-  const s = $(id); s.innerHTML = "";
-  if (emptyLabel !== undefined) { const o = document.createElement("option"); o.value = ""; o.textContent = emptyLabel; s.appendChild(o); }
-  for (const [v, label] of entries) { const o = document.createElement("option"); o.value = v; o.textContent = label; s.appendChild(o); }
+  const s = $(id);
+  s.innerHTML = "";
+  if (emptyLabel !== undefined) {
+    const o = document.createElement("option");
+    o.value = "";
+    o.textContent = emptyLabel;
+    s.appendChild(o);
+  }
+  for (const [v, label] of entries) {
+    const o = document.createElement("option");
+    o.value = v;
+    o.textContent = label;
+    s.appendChild(o);
+  }
 }
+
 fillSelect("kind", [["unit","Підрозділ"],["equipment","Зразок ОВТ"],["command_post","Пункт управління"],["installation","Установа"],["activity","Діяльність"]]);
-fillSelect("affiliation", Object.entries(AFFILIATIONS).map(([k,v]) => [k, v.uk]));
+fillSelect("affiliation", Object.entries(AFFILIATIONS).map(([k, v]) => [k, v.uk]));
 fillSelect("dimension", [["land","Сухопутний"],["surface","Надводний"],["air","Повітряний"],["space","Космічний"],["subsurface","Підводний"]]);
 fillSelect("status", [["present","Наявний (суцільна)"],["planned","Планується / імовірний (пунктир)"]]);
 fillSelect("sizeClass", [["","загальне"],["light","легке"],["medium","середнє"],["heavy","важке"]]);
 fillSelect("glKind", [["","загальний"],["light","легкий"],["multi","багатозарядний"],["heavy","важкий"]]);
-fillSelect("sector1", Object.entries(SECTOR1_MODIFIERS).map(([k,v]) => [k, v.uk]), "— немає —");
-fillSelect("sector2", Object.entries(SECTOR2_MODIFIERS).map(([k,v]) => [k, v.uk]), "— немає —");
-fillSelect("echelon", Object.entries(ECHELONS).map(([k,v]) => [k, v.uk]), "— немає —");
+fillSelect("sector1", Object.entries(SECTOR1_MODIFIERS).map(([k, v]) => [k, v.uk]), "— немає —");
+fillSelect("sector2", Object.entries(SECTOR2_MODIFIERS).map(([k, v]) => [k, v.uk]), "— немає —");
+fillSelect("echelon", Object.entries(ECHELONS).map(([k, v]) => [k, v.uk]), "— немає —");
 fillSelect("reinforced", [["none","— немає —"],["reinforced","посилений (+)"],["reduced","послаблений (−)"],["both","посилений і послаблений (±)"]]);
 fillSelect("mobility", Object.entries(MOBILITY), "— немає —");
-fillSelect("combatEffectiveness", Object.entries(COMBAT_EFFECTIVENESS).map(([k,v]) => [k, v.uk]), "— немає —");
+fillSelect("combatEffectiveness", Object.entries(COMBAT_EFFECTIVENESS).map(([k, v]) => [k, v.uk]), "— немає —");
 
 const TEXT_FIELDS = [
   ["T","T — унікальне позначення"],["M","M — вище формування"],["W","W — дата, час"],["C","C — кількість"],
@@ -209,20 +594,106 @@ const TEXT_FIELDS = [
   ["AD","AD — тип платформи"],["AE","AE — час розгортання"],["AA","AA — орган управління"],["AC","AC — установа"]
 ];
 for (const [k, label] of TEXT_FIELDS) {
-  const l = document.createElement("label"); l.textContent = label;
-  const i = document.createElement("input"); i.type = "text"; i.id = "fld_" + k;
+  const l = document.createElement("label");
+  l.textContent = label;
+  const i = document.createElement("input");
+  i.type = "text";
+  i.id = "fld_" + k;
   i.addEventListener("input", fromForm);
-  l.appendChild(i); $("textfields").appendChild(l);
+  l.appendChild(i);
+  $("textfields").appendChild(l);
 }
 
-const DEFAULT = { kind:"unit", affiliation:"friendly", dimension:"land", status:"present", icon:"mechanized", echelon:"platoon" };
+/* Quick-tap Affiliation & Echelon pills for mobile */
+const QUICK_AFF = [
+  { id: "friendly", label: "Дружній", color: "#80e0ff" },
+  { id: "hostile",  label: "Ворожий", color: "#ff8080" },
+  { id: "neutral",  label: "Нейтрал.", color: "#aaffaa" },
+  { id: "unknown",  label: "Невідом.", color: "#ffff80" },
+];
+const QUICK_ECH = [
+  { id: "",          sym: "—",   lbl: "без" },
+  { id: "team",      sym: "Ø",   lbl: "екіпаж" },
+  { id: "squad",     sym: "●",   lbl: "відд." },
+  { id: "section",   sym: "●●",  lbl: "секція" },
+  { id: "platoon",   sym: "●●●", lbl: "взвод" },
+  { id: "company",   sym: "I",   lbl: "рота" },
+  { id: "battalion", sym: "II",  lbl: "батальйон" },
+  { id: "regiment",  sym: "III", lbl: "полк" },
+  { id: "brigade",   sym: "X",   lbl: "бригада" },
+  { id: "division",  sym: "XX",  lbl: "дивізія" },
+];
+
+function drawQuickPills() {
+  const affBox = $("affPills");
+  affBox.innerHTML = "";
+  for (const a of QUICK_AFF) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = (spec.affiliation || "friendly") === a.id ? "on" : "";
+    b.innerHTML = '<span class="dot" style="background:' + a.color + '"></span>' + a.label;
+    b.addEventListener("click", () => {
+      $("affiliation").value = a.id;
+      fromForm();
+    });
+    affBox.appendChild(b);
+  }
+
+  const echBox = $("echPills");
+  echBox.innerHTML = "";
+  const curEch = spec.echelon || "";
+  for (const e of QUICK_ECH) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = curEch === e.id ? "on" : "";
+    b.innerHTML = '<span class="sym">' + e.sym + '</span><span class="lbl">' + e.lbl + '</span>';
+    b.addEventListener("click", () => {
+      $("echelon").value = e.id;
+      fromForm();
+    });
+    echBox.appendChild(b);
+  }
+}
+
+const DEFAULT = { kind: "unit", affiliation: "friendly", dimension: "land", status: "present", icon: "mechanized", echelon: "platoon" };
 let spec = Object.assign({}, DEFAULT);
+let extraSpecMeta = {};
 let bg = "light";
 let grid = true;
 
+function normalizeIncomingSymbol(raw) {
+  if (!raw || typeof raw !== "object") return Object.assign({}, DEFAULT);
+  const s = Object.assign({}, DEFAULT, raw);
+  // Сумісність ключів із Редактором батальйону
+  if (s.icon === "air_defense") s.icon = "air_defence";
+  if (s.icon === "hq") s.icon = "headquarters";
+  if (s.hq !== undefined && s.hqStaff === undefined) s.hqStaff = !!s.hq;
+  if (s.modifier1 && !s.sector1) s.sector1 = s.modifier1;
+  if (s.modifier2 && !s.sector2) s.sector2 = s.modifier2;
+  if (s.label && (!s.fields || !s.fields.T)) {
+    s.fields = Object.assign({}, s.fields || {}, { T: s.label });
+  }
+  // Зберегти службові поля зовнішнього редактора для чистого повернення
+  extraSpecMeta = {};
+  if (raw.fallbackSymbol !== undefined) extraSpecMeta.fallbackSymbol = raw.fallbackSymbol;
+  if (raw.frame && raw.frame !== "none") extraSpecMeta.frame = raw.frame;
+  if (raw.label !== undefined) extraSpecMeta.label = raw.label;
+  return s;
+}
+
+function buildExportSymbol() {
+  const out = Object.assign({}, extraSpecMeta, spec);
+  if (spec.hqStaff) out.hq = true;
+  else if ("hq" in out) out.hq = false;
+  if (spec.sector1) out.modifier1 = spec.sector1;
+  if (spec.sector2) out.modifier2 = spec.sector2;
+  if (spec.fields && spec.fields.T) out.label = spec.fields.T;
+  return out;
+}
+
 function setForm(s) {
   $("kind").value = s.kind || "unit";
-  $("affiliation").value = s.affiliation || "friendly";
+  $("affiliation").value = AFFILIATIONS[s.affiliation] ? s.affiliation : "friendly";
   $("dimension").value = s.dimension || "land";
   $("status").value = s.status || "present";
   $("noframe").checked = s.frame === "none";
@@ -232,15 +703,15 @@ function setForm(s) {
   $("iconText").value = s.iconText || "";
   $("sizeClass").value = s.sizeClass || "";
   $("glKind").value = s.glKind || "";
-  $("sector1").value = s.sector1 || "";
+  $("sector1").value = s.sector1 || s.modifier1 || "";
   $("sector1Text").value = s.sector1Text || "";
-  $("sector2").value = s.sector2 || "";
+  $("sector2").value = s.sector2 || s.modifier2 || "";
   $("sector2Text").value = s.sector2Text || "";
-  $("echelon").value = s.echelon || "";
+  $("echelon").value = ECHELONS[s.echelon] ? s.echelon : "";
   $("reinforced").value = s.reinforced || "none";
   $("taskForce").checked = !!s.taskForce;
   $("feintDummy").checked = !!s.feintDummy;
-  $("hqStaff").checked = !!s.hqStaff;
+  $("hqStaff").checked = !!(s.hqStaff !== undefined ? s.hqStaff : s.hq);
   $("installation").checked = !!s.installation;
   $("mobility").value = s.mobility || "";
   $("combatEffectiveness").value = s.combatEffectiveness || "";
@@ -248,6 +719,7 @@ function setForm(s) {
   $("direction").value = typeof s.direction === "number" ? s.direction : 0;
   $("directionLabel").value = s.directionLabel || "";
   for (const [k] of TEXT_FIELDS) $("fld_" + k).value = (s.fields && s.fields[k]) || "";
+  drawQuickPills();
   drawIconList();
 }
 
@@ -277,11 +749,18 @@ function fromForm() {
   if ($("installation").checked) s.installation = true;
   if ($("mobility").value) s.mobility = $("mobility").value;
   if ($("combatEffectiveness").value) s.combatEffectiveness = $("combatEffectiveness").value;
-  if ($("dirOn").checked) { s.direction = Number($("direction").value) || 0; if ($("directionLabel").value) s.directionLabel = $("directionLabel").value; }
+  if ($("dirOn").checked) {
+    s.direction = Number($("direction").value) || 0;
+    if ($("directionLabel").value) s.directionLabel = $("directionLabel").value;
+  }
   const fields = {};
-  for (const [k] of TEXT_FIELDS) { const v = $("fld_" + k).value; if (v) fields[k] = v; }
+  for (const [k] of TEXT_FIELDS) {
+    const v = $("fld_" + k).value;
+    if (v) fields[k] = v;
+  }
   if (Object.keys(fields).length) s.fields = fields;
   spec = s;
+  drawQuickPills();
   render();
 }
 
@@ -303,14 +782,18 @@ function drawIconList() {
     } catch (e) {
       b.textContent = def.uk;
     }
-    b.addEventListener("click", () => { spec.icon = id; drawIconList(); fromForm(); spec.icon = id; render(); });
+    b.addEventListener("click", () => {
+      spec.icon = id;
+      drawIconList();
+      fromForm();
+    });
     box.appendChild(b);
   }
 }
 
 let lastSvg = "";
 function render() {
-  const size = Number($("size").value) || 280;
+  const size = IS_PICKER ? 200 : (Number($("size").value) || 280);
   try {
     lastSvg = renderOrder140Svg(spec, { size });
     $("preview").innerHTML = lastSvg;
@@ -336,67 +819,108 @@ $("bgDark").addEventListener("click", () => { bg = "dark"; render(); });
 $("bgGrid").addEventListener("click", () => { grid = !grid; render(); });
 
 function toast(msg) {
-  const t = $("toast"); t.textContent = msg; t.style.display = "block";
+  const t = $("toast");
+  t.textContent = msg;
+  t.style.display = "block";
   setTimeout(() => { t.style.display = "none"; }, 1400);
 }
 function download(name, blob) {
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+
 $("copySvg").addEventListener("click", async () => { try { await navigator.clipboard.writeText(lastSvg); toast("SVG скопійовано"); } catch (e) { toast("Не вдалося скопіювати"); } });
 $("copyJson").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("spec").value); toast("symbolSpec скопійовано"); } catch (e) { toast("Не вдалося скопіювати"); } });
-$("dlSvg").addEventListener("click", () => download("order140_symbol.svg", new Blob([lastSvg], { type:"image/svg+xml" })));
+$("dlSvg").addEventListener("click", () => download("order140_symbol.svg", new Blob([lastSvg], { type: "image/svg+xml" })));
 $("dlPng").addEventListener("click", () => {
   const img = new Image();
-  const url = URL.createObjectURL(new Blob([lastSvg], { type:"image/svg+xml" }));
+  const url = URL.createObjectURL(new Blob([lastSvg], { type: "image/svg+xml" }));
   img.onload = () => {
-    const c = document.createElement("canvas"); const k = 2;
-    c.width = Math.max(1, img.width * k); c.height = Math.max(1, img.height * k);
+    const c = document.createElement("canvas");
+    const k = 2;
+    c.width = Math.max(1, img.width * k);
+    c.height = Math.max(1, img.height * k);
     const ctx = c.getContext("2d");
     ctx.fillStyle = bg === "dark" ? "#1c2430" : "#ffffff";
     ctx.fillRect(0, 0, c.width, c.height);
-    ctx.scale(k, k); ctx.drawImage(img, 0, 0);
+    ctx.scale(k, k);
+    ctx.drawImage(img, 0, 0);
     c.toBlob((b) => download("order140_symbol.png", b));
     URL.revokeObjectURL(url);
   };
   img.src = url;
 });
-$("reset").addEventListener("click", () => { spec = Object.assign({}, DEFAULT); setForm(spec); render(); });
+$("reset").addEventListener("click", () => { spec = Object.assign({}, DEFAULT); extraSpecMeta = {}; setForm(spec); render(); });
 $("applyJson").addEventListener("click", () => {
-  try { spec = JSON.parse($("spec").value); setForm(spec); render(); $("warn").textContent = ""; }
+  try { spec = normalizeIncomingSymbol(JSON.parse($("spec").value)); setForm(spec); render(); $("warn").textContent = ""; }
   catch (e) { $("warn").textContent = "JSON не читається: " + e.message; }
 });
 
-const presets = $("presets");
-function addPreset(label, make) {
-  const b = document.createElement("button"); b.type = "button"; b.textContent = label;
-  b.addEventListener("click", () => { spec = make(); setForm(spec); render(); });
-  presets.appendChild(b);
-}
-for (const k of ["hq","infantry","airborne","airassault","armor","bmd","mech","atgm","mortar","recon","artillery"]) {
-  addPreset("гра: " + k, () => specFromGameKey(k, { echelon:"platoon" }));
-  addPreset("гра РФ: " + k, () => specFromGameKey(k, { side:"rf", echelon:"platoon" }));
-}
-for (const k of ["rifle","mg","rpg","sniper","atgm","manpads","gl","medic","cmd"]) {
-  addPreset("боєць: " + k, () => specFromSoldierIcon(k));
-}
-addPreset("мех. взвод на БТР", () => ({ kind:"unit", affiliation:"friendly", icon:"mechanized", sector2:"wheeled", echelon:"platoon", fields:{ T:"1", M:"3 мб" } }));
-addPreset("дшв взвод", () => ({ kind:"unit", affiliation:"friendly", icon:"infantry", sector1:"air_assault", echelon:"platoon" }));
-addPreset("аеромобільна рота", () => ({ kind:"unit", affiliation:"friendly", icon:"none", sector2:"airmobile", echelon:"company" }));
-addPreset("гірсько-штурмовий бн", () => ({ kind:"unit", affiliation:"friendly", icon:"infantry", sector1:"air_assault", sector2:"mountain", echelon:"battalion" }));
-addPreset("реактивна батарея", () => ({ kind:"unit", affiliation:"friendly", icon:"artillery", sector1:"reactive", echelon:"company" }));
-addPreset("морська піхота", () => ({ kind:"unit", affiliation:"friendly", icon:"infantry", sector1:"marine", sector2:"amphibious", echelon:"battalion", hqStaff:true }));
+/* Embedded picker protocol (?picker=1) */
+if (IS_PICKER) {
+  window.addEventListener("message", (ev) => {
+    const msg = ev && ev.data;
+    if (!msg || typeof msg !== "object") return;
+    if (msg.type === "frago:symbol-init") {
+      spec = normalizeIncomingSymbol(msg.symbol);
+      setForm(spec);
+      render();
+    }
+  });
 
-if (catalog) {
-  const secs = catalog.catalogSections || [];
-  $("catalogInfo").textContent = "Розділів: " + secs.length + ", знаків: " + (catalog.catalogInventory || []).length + ". " +
-    secs.map((s) => s.section + " " + (s.nameUk || "") + " — " + s.count).join("; ");
-} else {
-  $("catalogInfo").textContent = "Каталог JSON не завантажено. Відкрийте сторінку через локальний сервер з кореня репозиторію. Рендер працює і без каталогу.";
+  $("btnApply").addEventListener("click", () => {
+    const symbol = buildExportSymbol();
+    const svg = renderOrder140Svg(spec, { size: 160 });
+    window.parent.postMessage({ type: "frago:symbol-apply", symbol, svg }, "*");
+  });
+
+  $("btnCancel").addEventListener("click", () => {
+    window.parent.postMessage({ type: "frago:symbol-cancel" }, "*");
+  });
+}
+
+/* Standalone presets */
+if (!IS_PICKER) {
+  const presets = $("presets");
+  function addPreset(label, make) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.addEventListener("click", () => { spec = make(); setForm(spec); render(); });
+    presets.appendChild(b);
+  }
+  for (const k of ["hq","infantry","airborne","airassault","armor","bmd","mech","atgm","mortar","recon","artillery"]) {
+    addPreset("гра: " + k, () => specFromGameKey(k, { echelon: "platoon" }));
+    addPreset("гра РФ: " + k, () => specFromGameKey(k, { side: "rf", echelon: "platoon" }));
+  }
+  for (const k of ["rifle","mg","rpg","sniper","atgm","manpads","gl","medic","cmd"]) {
+    addPreset("боєць: " + k, () => specFromSoldierIcon(k));
+  }
+  addPreset("мех. взвод на БТР", () => ({ kind: "unit", affiliation: "friendly", icon: "mechanized", sector2: "wheeled", echelon: "platoon", fields: { T: "1", M: "3 мб" } }));
+  addPreset("дшв взвод", () => ({ kind: "unit", affiliation: "friendly", icon: "infantry", sector1: "air_assault", echelon: "platoon" }));
+  addPreset("аеромобільна рота", () => ({ kind: "unit", affiliation: "friendly", icon: "none", sector2: "airmobile", echelon: "company" }));
+  addPreset("гірсько-штурмовий бн", () => ({ kind: "unit", affiliation: "friendly", icon: "infantry", sector1: "air_assault", sector2: "mountain", echelon: "battalion" }));
+  addPreset("реактивна батарея", () => ({ kind: "unit", affiliation: "friendly", icon: "artillery", sector1: "reactive", echelon: "company" }));
+  addPreset("морська піхота", () => ({ kind: "unit", affiliation: "friendly", icon: "infantry", sector1: "marine", sector2: "amphibious", echelon: "battalion", hqStaff: true }));
+
+  if (catalog) {
+    const secs = catalog.catalogSections || [];
+    $("catalogInfo").textContent = "Розділів: " + secs.length + ", знаків: " + (catalog.catalogInventory || []).length + ". " +
+      secs.map((s) => s.section + " " + (s.nameUk || "") + " — " + s.count).join("; ");
+  } else {
+    $("catalogInfo").textContent = "Рендер працює автономно в офлайн-режимі без зовнішніх залежностей.";
+  }
 }
 
 setForm(spec);
 render();
+
+if (IS_PICKER) {
+  window.parent.postMessage({ type: "frago:symbol-ready" }, "*");
+}
 </script>
 </body>
 </html>
