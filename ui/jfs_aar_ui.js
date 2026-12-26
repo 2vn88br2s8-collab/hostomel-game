@@ -403,7 +403,7 @@ export function renderAarModal(modalEl, state, initialSnapshot, mdmpContext, opt
   modalEl.innerHTML = `
     <div class="modal-sheet" style="max-width:780px">
       <div class="modal-sheet-head">
-        <h3>Разбор боя (AAR) · Ход ${aar.turn ?? state.turn ?? 1}</h3>
+        <h3>Разбор боя (AAR) · Ход ${aar.turn ?? state.turn ?? 1}${state && state.seed != null ? ` · Seed: ${state.seed}` : ""}</h3>
         <button id="aarCloseBtn" class="stage-btn dark" type="button">Закрыть</button>
       </div>
       <div class="modal-sheet-body">

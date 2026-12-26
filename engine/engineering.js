@@ -591,8 +591,8 @@ export function triggerMinefieldOnEntry(state, unit, q, r, rng, gameRules = null
           unit.composition.personnel.current = Math.max(0, unit.composition.personnel.current - roll.outOfAction);
         }
         unit.lightWounded = (unit.lightWounded || 0) + roll.woundedLight;
-        suppressionAdded += cfg.atMineSuppression + roll.extraSuppression;
-        moraleDropped += cfg.atMineMoraleDrop + roll.extraMoraleDrop;
+        suppressionAdded += (cfg.atMineSuppression || 0) + (roll.extraSuppression || 0);
+        moraleDropped += (cfg.atMineMoraleDrop || 0) + (roll.extraMoraleDrop || 0);
       } else {
         vehicleImmobilized = true;
         suppressionAdded += cfg.atMineSuppression;

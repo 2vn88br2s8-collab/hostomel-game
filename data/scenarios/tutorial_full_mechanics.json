@@ -34,7 +34,7 @@
     "y": 86,
     "zoom": 15
   },
-  "objectiveLabel": "Учебный опорный пункт (трасса Буча — Ворзель)",
+  "objectiveLabel": "контроль опорного пункта",
   "objectiveCells": [
     [
       60,
@@ -267,11 +267,12 @@
   "victory": {
     "checkAtEndOfTurn": 18,
     "runwayControl": {
-      "minAttackerUnitsOnRunway": 2,
+      "minAttackerUnitsOnRunway": 1,
       "noDefenderOnRunway": true,
       "noDefenderAdjacentToRunway": true,
       "holdTurnsRequired": 2,
-      "text": "Захватите и удержите учебный опорный пункт (трасса Буча — Ворзель) 2 хода подряд или выведите из строя учебную группу противника."
+      "text": "Захватите и удержите учебный опорный пункт (трасса Буча — Ворзель) 2 хода подряд или выведите из строя учебную группу противника.",
+      "minUnits": 1
     },
     "otherwise": "При удержании опорного пункта ЗСУ побеждает курсант."
   },
@@ -397,5 +398,8 @@
       "checkKind": "ui_ref_or_aar"
     }
   ],
-  "events": []
+  "events": [],
+  "title": "Обучающий полигон (все механики)",
+  "shortTitle": "Полигон",
+  "objectiveZoneName": "учебный опорный пункт"
 }

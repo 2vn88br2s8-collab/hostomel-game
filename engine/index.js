@@ -81,3 +81,5 @@ export {
 
 export * from "./order_queue.js";
 export * from "./supply_casevac.js";
+
+export { planAiTurn } from "./ai.js";

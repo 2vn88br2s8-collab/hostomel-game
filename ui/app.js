@@ -168,8 +168,46 @@ function readVictoryModeFromUrl() {
 }
 ui.victoryMode = readVictoryModeFromUrl() || "historical";
 
-function newGame() {
-  ui.game = createGame(ui.data, { seed: 1, victoryMode: ui.victoryMode || "historical" });
+function readSeedFromUrl() {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("seed");
+    if (raw != null && /^\d+$/.test(raw.trim())) {
+      const n = Number(raw.trim());
+      if (Number.isSafeInteger(n) && n > 0) return n >>> 0;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function generateBattleSeed() {
+  const urlSeed = readSeedFromUrl();
+  if (urlSeed != null) return urlSeed;
+  try {
+    if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+      const buf = new Uint32Array(1);
+      crypto.getRandomValues(buf);
+      return (buf[0] % 999999999) + 1;
+    }
+  } catch (_) {}
+  return Math.floor(Math.random() * 999999999) + 1;
+}
+
+function activeScenarioTitle() {
+  const sc = ui.data && ui.data.scenario;
+  return (sc && (sc.title || sc.name || sc.shortTitle)) || "Сценарий";
+}
+
+function activeScenarioShortTitle() {
+  const sc = ui.data && ui.data.scenario;
+  return (sc && (sc.shortTitle || sc.title || sc.name)) || "Сценарий";
+}
+
+function newGame(opts = {}) {
+  const seed = (opts && typeof opts.seed === "number" && Number.isFinite(opts.seed))
+    ? (Math.floor(opts.seed) >>> 0)
+    : generateBattleSeed();
+  ui.battleSeed = seed;
+  ui.game = createGame(ui.data, { seed, victoryMode: ui.victoryMode || "historical" });
   ui.orders = createOrders(ui.game, () => V());
 }
 
@@ -909,7 +947,7 @@ function updateTacHud() {
       const tName = c ? (c.roadClass === "runway" ? "ВПП" : c.terrain || c.legacy || "местность") : "";
       pill.innerHTML = `<span class="pill-strong">[${ui.hover[0]}, ${ui.hover[1]}]</span><span class="pill-sep">·</span><span>${tName}</span>`;
     } else {
-      pill.innerHTML = `<span class="pill-strong">Гостомель</span><span class="pill-sep">·</span><span>Нажмите на отряд для приказов</span>`;
+      pill.innerHTML = `<span class="pill-strong">${escHtml(activeScenarioShortTitle())}</span><span class="pill-sep">·</span><span>Нажмите на отряд для приказов</span>`;
     }
   }
 }
@@ -940,9 +978,9 @@ function updateHud() {
   if (menu) phase = "Выбор стороны";
   $("phaseLabel").textContent = phase;
   updateConditions(menu ? null : s);
-  $("modeLabel").textContent = s.mode === "hotseat" ? "Вдвоём на одном устройстве" : (s.mode ? "Игра за " + SIDE_RU[s.mode] + " (противник бездействует)" : "");
+  $("modeLabel").textContent = s.mode === "hotseat" ? "Вдвоём на одном устройстве" : (s.mode ? "Игра за " + SIDE_RU[s.mode] + " (противник — ИИ)" : "");
   $("endTurn").disabled = s.phase !== "plan" || ui.animating;
-  if ($("mTurnLabel")) $("mTurnLabel").textContent = menu ? "FragO — Гостомель" : "Ход " + turnShown + "/" + s.maxTurns + " · " + clock(turnShown);
+  if ($("mTurnLabel")) $("mTurnLabel").textContent = menu ? ("FragO — " + activeScenarioShortTitle()) : "Ход " + turnShown + "/" + s.maxTurns + " · " + clock(turnShown);
   if ($("mSideLabel")) $("mSideLabel").textContent = phase;
   updateTacHud();
   if ($("mEndTurn")) $("mEndTurn").disabled = s.phase !== "plan" || ui.animating;
@@ -1320,6 +1358,12 @@ function startMatch(mode, mdmpContext = null) {
   $("handover").style.display = "none";
   applyMdmpBattleContext(mdmpContext);
   ui.initialBattleSnapshot = ui.game.getState();
+  try {
+    const t = activeScenarioTitle();
+    document.title = "FragO — " + t;
+    const h1 = document.querySelector("header h1");
+    if (h1) h1.textContent = "FragO — " + t;
+  } catch (_) {}
   syncWeather();
   const dc = ui.data.scenario && ui.data.scenario.defaultCamera;
   if (dc && typeof dc.x === "number" && typeof dc.y === "number") {
@@ -1664,6 +1708,8 @@ function breakdownHtml(res) {
   }
   html += '<div class="bb-row"><span>Контрбатарейный огонь</span><b>' + (d.counterBatteryMode === "both" ? "доступен обеим сторонам" : "отключён для обеих сторон") + "</b></div>";
   html += '<div class="bb-row"><span>Скриптовые события</span><b>' + (d.scriptedEvents ? "есть" : "нет") + "</b></div>";
+  const bSeed = res.seed ?? d.seed ?? ui.battleSeed;
+  if (bSeed != null) html += '<div class="bb-row"><span>Seed боя</span><b>' + escHtml(bSeed) + "</b></div>";
   html += '<p class="bb-note">Подробный журнал — кнопка «Итоги / AAR».</p></div>';
   return html;
 }
@@ -1683,20 +1729,22 @@ function updateVictoryPill() {
     extra = '<span class="vsp-extra">зоны ' + held.zsu + ":" + held.rf + "</span>";
   }
   pill.innerHTML = '<span class="vsp-mode">' + escHtml(v.modeNameRu) + (v.badge ? ' <i class="asym-badge">' + escHtml(v.badge) + "</i>" : "") + "</span>"
-    + (v.mode === "historical" ? '<span class="vsp-extra">контроль ВПП</span>'
+    + (v.mode === "historical" ? '<span class="vsp-extra">' + escHtml(v.objectiveLabel || "контроль цели") + '</span>'
       : '<span class="vsp-score"><b class="zsu">ЗСУ ' + v.score.zsu + '</b><span>:</span><b class="rf">' + v.score.rf + "</b></span>"
         + '<span class="vsp-extra">до ' + v.pointLimit + "</span>" + extra);
 }
 
 function resultHtml(res) {
   if (!res) return "";
+  const bSeed = res.seed ?? (res.details && res.details.seed) ?? ui.battleSeed;
+  const seedLine = bSeed != null ? '<div class="muted" style="margin-top:6px;font-size:12px">Seed боя: <b>' + escHtml(bSeed) + "</b></div>" : "";
   if (res.victoryMode && res.victoryMode !== "historical") {
     const head = res.winner === "draw" ? "Ничья" : res.winner === "rf" ? "Победа РФ" : "Победа ЗСУ";
     return "<b>" + head + "</b><br>" + escHtml(res.reason || "") + breakdownHtml(res);
   }
-  const head = res.winner === "rf" ? "Победа РФ (атакующие)" : "Победа ЗСУ (оборона)";
-  if (res.code === "landingForceDestroyed") return "<b>" + head + "</b><br>Десант выбыл из боя: у атакующих не осталось отрядов в бою.<br><span class='muted'>" + (res.reason || "") + "</span>";
-  return "<b>" + head + "</b><br>" + (res.reason || "");
+  const head = res.winner === "draw" ? "Ничья" : (res.winner === "rf" ? "Победа РФ (атакующие)" : "Победа ЗСУ (оборона)");
+  const scenLine = '<div class="muted" style="font-size:12px;margin-bottom:4px">' + escHtml((res.details && res.details.scenarioTitle) || activeScenarioTitle()) + "</div>";
+  return scenLine + "<b>" + head + "</b><br>" + escHtml(res.reason || "") + seedLine;
 }
 
 function finishTurn() {
