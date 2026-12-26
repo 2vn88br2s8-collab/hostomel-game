@@ -1,5 +1,5 @@
 // engine/economy.js — Экономика кампании FragO: очки снабжения (ОС) отдельно от очков победы (ОП),
-// общая формула цены (люди, огневая мощь, защита, подвижность, обзор), боеприпасы, топливо,
+// цена по боевым возможностям (эталон: стрелок с АК-74 = 1,0 БВ = 10 ОС), боеприпасы, топливо,
 // эвакуация и ремонт подбитой техники, доверие как допуск к выбору, журнал доходов и расходов.
 // Чистый ES-модуль без DOM. Все параметры берутся из data/economy.json (DEFAULT_ECONOMY — запасная копия).
 
@@ -87,91 +87,380 @@ export function describeForPricing(unitOrType, economyCfg) {
     equipment,
     speedKmh: speed,
     sight: num(src.sight, 18),
+    commander: !!src.commander,
+  };
+}
+
+// ---------- цена по боевым возможностям (БВ), эталон: стрелок с АК-74 = 1,0 БВ = 10 ОС ----------
+
+const val = (x) => (x == null ? null : (typeof x === "object" && "value" in x ? x.value : x));
+
+export const DEFAULT_COMBAT_POTENTIAL = {
+  tag: "допущение",
+  referenceUnitOS: 10,
+  refRifleman: { id: "ref_rifleman", name: "Стрелок с АК-74", personnel: 1, weapons: { ak74: 1 }, equipment: {}, sight: 18 },
+  blockWeights: { firepower: 0.5, protection: 0.2, mobility: 0.15, reconC2: 0.15 },
+  firepower: {
+    antiInfantryShare: 0.65,
+    antiArmorShare: 0.35,
+    rangeExpAntiInfantry: 0.5,
+    rangeExpAntiArmor: 0.35,
+    intensityExp: 0.5,
+    sustainExp: 0.25,
+    penExp: 0.45,
+    antiInfantryFactor: {
+      small_arms: 1, sniper: 1.1, hmg: 1.2, agl: 2.2, thermobaric: 2.2, mortar: 2.4, artillery: 3,
+      autocannon: 1.6, tank_gun: 1.8, at_unguided: 1.1, atgm: 0.9, manpads: 0.25,
+    },
+    defaultAntiInfantryFactor: 1,
+    defaultPenMm: { small_arms: 5, sniper: 6, hmg: 20, agl: 5, mortar: 10, artillery: 15, thermobaric: 30, autocannon: 30, at_unguided: 300, atgm: 500, tank_gun: 450, manpads: 5 },
+    fallbackPenMm: 5,
+    manpadsAntiAirFactor: 1.5,
+  },
+  protection: {
+    soldierProtection: 1,
+    vehicleBase: 0.5,
+    armorDivisorMm: 10,
+    eraMultiplier: 1.3,
+    occupantProtectionPerPerson: 0.08,
+  },
+  mobility: {
+    foot: { roadSpeedKmh: 4, offRoadSpeedKmh: 2.4, rangeKm: 30 },
+    speedExp: 0.5,
+    rangeExp: 0.3,
+    roadShare: 0.5,
+    chassisTerrain: { foot: 1, wheeled: 1, tracked: 1.15 },
+    passengerBonus: 0.05,
+    cargoBonusPerTonne: 0.08,
+  },
+  reconC2: {
+    refSight: 18,
+    opticsFactor: { none: 1, day: 1.05, night: 1.2, thermal: 1.45 },
+    vehicleRadioBonus: 0.25,
+    commandBonus: 0.5,
+    reconRoleBonus: 0.3,
+  },
+  synergy: {
+    gain: 0.6,
+    protectionRefMm: 30,
+    mobilityRef: 3,
+    weights: { protection: 0.4, mobility: 0.3, fcs: 0.3 },
+    max: 3.5,
+  },
+  vehicles: {
+    bmd2: { name: "БМД-2", chassis: "tracked", roadSpeedKmh: 60, offRoadSpeedKmh: 35, fuelTankL: 280, fuelRangeKm: 450, armorFrontMm: 15, armorSideMm: 10, era: false, crew: 2, passengers: 5, cargoKg: 0, optics: "night", radio: true },
+    bmp2: { name: "БМП-2", chassis: "tracked", roadSpeedKmh: 65, offRoadSpeedKmh: 40, fuelTankL: 460, fuelRangeKm: 550, armorFrontMm: 23, armorSideMm: 16, era: false, crew: 3, passengers: 7, cargoKg: 0, optics: "night", radio: true },
+    brm1k: { name: "БРМ-1К", chassis: "tracked", roadSpeedKmh: 65, offRoadSpeedKmh: 40, fuelTankL: 460, fuelRangeKm: 550, armorFrontMm: 19, armorSideMm: 16, era: false, crew: 3, passengers: 3, cargoKg: 0, optics: "night", radio: true, recon: true },
+    btr80: { name: "БТР-80", chassis: "wheeled", roadSpeedKmh: 80, offRoadSpeedKmh: 40, fuelTankL: 300, fuelRangeKm: 600, armorFrontMm: 9, armorSideMm: 7, era: false, crew: 3, passengers: 7, cargoKg: 0, optics: "day", radio: true },
+    btr4: { name: "БТР-4", chassis: "wheeled", roadSpeedKmh: 110, offRoadSpeedKmh: 55, fuelRangeKm: 690, armorFrontMm: 20, armorSideMm: 10, era: false, crew: 3, passengers: 7, cargoKg: 0, optics: "night", radio: true },
+    t64bv: { name: "Т-64БВ", chassis: "tracked", roadSpeedKmh: 60, offRoadSpeedKmh: 35, fuelRangeKm: 500, armorFrontMm: 450, armorSideMm: 80, era: true, crew: 3, passengers: 0, cargoKg: 0, optics: "night", radio: true },
+    t72b3: { name: "Т-72Б3", chassis: "tracked", roadSpeedKmh: 60, offRoadSpeedKmh: 40, fuelRangeKm: 550, armorFrontMm: 550, armorSideMm: 80, era: true, crew: 3, passengers: 0, cargoKg: 0, optics: "thermal", radio: true },
+    truck: { name: "Грузовик (Урал-4320 / КамАЗ)", chassis: "wheeled", roadSpeedKmh: 75, offRoadSpeedKmh: 35, fuelRangeKm: 800, armorFrontMm: 0, armorSideMm: 0, era: false, crew: 2, passengers: 0, cargoKg: 5000, optics: "none", radio: false },
+  },
+  vehicleAliases: { bmd: "bmd2", bmp: "bmp2", brm: "brm1k", btr: "btr80", tank: "t64bv", t64: "t64bv", t72: "t72b3", ural: "truck", kamaz: "truck" },
+  vehicleIds: ["bmd", "bmp", "btr", "brm", "tank", "t64", "t72", "t80", "truck", "ural", "bmd2", "bmp2", "brm1k", "btr80", "btr4", "t64bv", "t72b3", "kamaz"],
+};
+
+function cpOf(cfg) {
+  const P = (cfg && cfg.pricing) || {};
+  const src = P.combatPotential || {};
+  const D = DEFAULT_COMBAT_POTENTIAL;
+  const merge = (a, b) => Object.assign({}, a, b || {});
+  return {
+    referenceUnitOS: num(src.referenceUnitOS, D.referenceUnitOS),
+    refRifleman: src.refRifleman || D.refRifleman,
+    blockWeights: merge(D.blockWeights, src.blockWeights),
+    firepower: Object.assign(merge(D.firepower, src.firepower), {
+      antiInfantryFactor: merge(D.firepower.antiInfantryFactor, src.firepower && src.firepower.antiInfantryFactor),
+      defaultPenMm: merge(D.firepower.defaultPenMm, src.firepower && src.firepower.defaultPenMm),
+    }),
+    protection: merge(D.protection, src.protection),
+    mobility: Object.assign(merge(D.mobility, src.mobility), {
+      foot: merge(D.mobility.foot, src.mobility && src.mobility.foot),
+      chassisTerrain: merge(D.mobility.chassisTerrain, src.mobility && src.mobility.chassisTerrain),
+    }),
+    reconC2: Object.assign(merge(D.reconC2, src.reconC2), { opticsFactor: merge(D.reconC2.opticsFactor, src.reconC2 && src.reconC2.opticsFactor) }),
+    synergy: Object.assign(merge(D.synergy, src.synergy), { weights: merge(D.synergy.weights, src.synergy && src.synergy.weights) }),
+    vehicles: merge(D.vehicles, src.vehicles),
+    vehicleAliases: merge(D.vehicleAliases, src.vehicleAliases),
+    vehicleIds: src.vehicleIds || (P.vehicleIds ? Array.from(new Set([...(P.vehicleIds || []), ...D.vehicleIds])) : D.vehicleIds),
+  };
+}
+
+function penMm(w, F) {
+  const p = w && w.penetration;
+  const cands = [];
+  if (p && typeof p === "object") {
+    for (const [k, v] of Object.entries(p)) {
+      if (/brick|earth|wood|concrete/i.test(k)) continue;
+      const raw = val(v);
+      if (raw && typeof raw === "object") {
+        const n = raw["500"] ?? raw["100"];
+        if (typeof n === "number") cands.push(n);
+        continue;
+      }
+      if (typeof raw === "number") { cands.push(raw); continue; }
+      if (typeof raw === "string") {
+        const re = /(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*мм/g;
+        let m, found = false;
+        while ((m = re.exec(raw))) { found = true; cands.push(parseFloat((m[2] || m[1]).replace(",", "."))); }
+        if (!found && /mm/i.test(k)) {
+          const m2 = raw.match(/(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?/);
+          if (m2) cands.push(parseFloat((m2[2] || m2[1]).replace(",", ".")));
+        }
+      }
+    }
+  }
+  if (cands.length) return Math.max(...cands);
+  const cat = w && w.category;
+  return num(F.defaultPenMm && F.defaultPenMm[cat], num(F.fallbackPenMm, 5));
+}
+
+function weaponRangeM(w) {
+  if (w && w.hitModelRef && typeof w.hitModelRef.rEffM === "number") return w.hitModelRef.rEffM;
+  const g = val(w && w.gameMaxRangeM);
+  if (typeof g === "number") return g;
+  const er = w && w.effectiveRangeM;
+  if (er && typeof er === "object") {
+    const ns = [];
+    for (const v of Object.values(er)) { const x = val(v); if (typeof x === "number") ns.push(x); }
+    if (ns.length) return Math.max(...ns);
+  }
+  return 800;
+}
+
+function weaponHitP0(w, hitClasses) {
+  const c = w && w.hitModelRef && hitClasses && hitClasses[w.hitModelRef.class];
+  return c && typeof c.P0 === "number" ? c.P0 : 0.5;
+}
+
+/** Сырые противопехотный и противоброневой показатели одного образца оружия по его ТТХ. */
+export function weaponCombatStats(weaponId, weapons, economyCfg) {
+  const CP = cpOf(cfgOf(economyCfg));
+  const F = CP.firepower;
+  const WI = weaponsIndex(weapons);
+  const hitClasses = (weapons && weapons.hitModel && weapons.hitModel.classes) || {};
+  const w = WI[weaponId] || { id: weaponId, category: null };
+  const cat = w.category || "small_arms";
+  const range = weaponRangeM(w);
+  const p0 = weaponHitP0(w, hitClasses);
+  const al = w.ammoLoad || null;
+  const intensity = Math.max(1, al ? num(al.spendPerFireTurn, 1) : 1);
+  const rounds = al ? num(al.bkRounds, 0) * num(al.carriedBk, 1) : 0;
+  const sustainTurns = rounds > 0 ? rounds / intensity : 10;
+  const pen = penMm(w, F);
+  let aiFactor = num(F.antiInfantryFactor && F.antiInfantryFactor[cat], num(F.defaultAntiInfantryFactor, 1));
+  if (cat === "at_unguided" && /og7|tbg/i.test(weaponId)) aiFactor *= 1.4; // осколочные/термобарические выстрелы РПГ — против пехоты
+  const sustainF = Math.pow(Math.max(0.25, Math.min(sustainTurns, 40)) / 10, num(F.sustainExp, 0.25));
+  const antiInfantry = Math.pow(range / 800, num(F.rangeExpAntiInfantry, 0.5)) * (p0 / 0.6)
+    * Math.pow(intensity / 30, num(F.intensityExp, 0.5)) * sustainF * aiFactor;
+  let antiArmor = Math.pow(Math.max(1, pen) / 5, num(F.penExp, 0.45)) * Math.pow(range / 800, num(F.rangeExpAntiArmor, 0.35))
+    * (p0 / 0.6) * sustainF;
+  if (cat === "manpads") antiArmor *= 0.3;
+  return {
+    id: weaponId, category: cat, rangeM: range, hitP0: p0, intensity, sustainTurns: round2(sustainTurns), penMm: pen,
+    mounted: !!(al && al.storedOn === "vehicle") || cat === "autocannon" || cat === "tank_gun",
+    antiInfantryRaw: antiInfantry, antiArmorRaw: antiArmor,
+    antiAir: cat === "manpads",
+  };
+}
+
+function vehicleDef(id, CP) {
+  const key = CP.vehicles[id] ? id : (CP.vehicleAliases[id] || id);
+  return CP.vehicles[key] || null;
+}
+
+function vehicleRangeKm(v) {
+  if (typeof v.fuelRangeKm === "number") return v.fuelRangeKm;
+  if (typeof v.fuelTankL === "number" && typeof v.fuelLPerKmRoad === "number" && v.fuelLPerKmRoad > 0) return v.fuelTankL / v.fuelLPerKmRoad;
+  if (typeof v.fuelTankL === "number" && typeof v.consumptionRoadLPer100Km === "number" && v.consumptionRoadLPer100Km > 0) return v.fuelTankL / v.consumptionRoadLPer100Km * 100;
+  return 400;
+}
+
+function mobilityIndex(road, off, rangeKm, chassis, M) {
+  const foot = M.foot;
+  const rs = Math.pow(Math.max(0.5, road) / foot.roadSpeedKmh, num(M.speedExp, 0.5));
+  const os = Math.pow(Math.max(0.5, off) / foot.offRoadSpeedKmh, num(M.speedExp, 0.5));
+  const share = num(M.roadShare, 0.5);
+  const terrain = num(M.chassisTerrain && M.chassisTerrain[chassis || "foot"], 1);
+  const rangeF = Math.pow(Math.max(5, rangeKm) / foot.rangeKm, num(M.rangeExp, 0.3));
+  return (share * rs + (1 - share) * os) * terrain * rangeF;
+}
+
+function armorEquivMm(v, Pr) {
+  const a = 0.6 * num(v.armorFrontMm, 0) + 0.4 * num(v.armorSideMm, 0);
+  return a * (v.era ? num(Pr.eraMultiplier, 1.3) : 1);
+}
+
+/** Разбор боевых возможностей отряда (сырые блоки до нормировки на эталонного стрелка). */
+function rawPotential(d, WI, weaponsData, CP) {
+  const F = CP.firepower, Pr = CP.protection, M = CP.mobility, Rc = CP.reconC2, Sy = CP.synergy;
+  const personnel = Math.max(0, d.personnel);
+  const vehicles = [];
+  for (const [id, cnt] of Object.entries(d.equipment)) {
+    const def = vehicleDef(id, CP);
+    if (!def || cnt <= 0) continue;
+    for (let i = 0; i < cnt; i++) vehicles.push({ id, def });
+  }
+  const hasVehicles = vehicles.length > 0;
+
+  // Огневые возможности
+  const refStats = weaponCombatStats("ak74", weaponsData, { pricing: { combatPotential: CP } });
+  let ai = 0, aa = 0, mountedFP = 0, dismountedFP = 0;
+  const weaponRows = [];
+  for (const [id, cnt] of Object.entries(d.weapons)) {
+    if (!(cnt > 0)) continue;
+    const s = weaponCombatStats(id, weaponsData, { pricing: { combatPotential: CP } });
+    const aiN = s.antiInfantryRaw / refStats.antiInfantryRaw;
+    const aaN = s.antiArmorRaw / refStats.antiArmorRaw;
+    let fp = num(F.antiInfantryShare, 0.65) * aiN + num(F.antiArmorShare, 0.35) * aaN;
+    if (s.antiAir) fp += num(F.manpadsAntiAirFactor, 1.5) * Math.pow(s.rangeM / 800, 0.3) * 0.3;
+    ai += aiN * cnt; aa += aaN * cnt;
+    // Спаренный/башенный пулемёт: на машине до одного ПКМ на машину считается установленным вооружением.
+    const coax = hasVehicles && id === "pkm" ? Math.min(cnt, vehicles.length) : 0;
+    const mountedCnt = hasVehicles && s.mounted ? cnt : coax;
+    mountedFP += fp * mountedCnt;
+    dismountedFP += fp * (cnt - mountedCnt);
+    weaponRows.push({ id, count: cnt, antiInfantry: round2(aiN), antiArmor: round2(aaN), firepower: round2(fp), mounted: mountedCnt > 0 });
+  }
+
+  // Защищённость
+  let protVehicles = 0, armorSum = 0;
+  for (const v of vehicles) {
+    const eq = armorEquivMm(v.def, Pr);
+    armorSum += eq;
+    const occupants = num(v.def.crew, 0) + num(v.def.passengers, 0);
+    protVehicles += (num(Pr.vehicleBase, 0.5) + eq / num(Pr.armorDivisorMm, 10)) * (1 + num(Pr.occupantProtectionPerPerson, 0.08) * occupants);
+  }
+  const protection = personnel * num(Pr.soldierProtection, 1) + protVehicles;
+
+  // Подвижность и автономность
+  let mobility = 0;
+  const footIdx = mobilityIndex(M.foot.roadSpeedKmh, M.foot.offRoadSpeedKmh, M.foot.rangeKm, "foot", M);
+  let bestVehIdx = 0, mobSum = 0, opticsBest = 0, fcsSum = 0, radioAny = false;
+  for (const v of vehicles) {
+    const idx = mobilityIndex(num(v.def.roadSpeedKmh, 40), num(v.def.offRoadSpeedKmh, num(v.def.roadSpeedKmh, 40) * 0.5), vehicleRangeKm(v.def), v.def.chassis, M);
+    const cap = 1 + num(M.passengerBonus, 0.05) * num(v.def.passengers, 0) + num(M.cargoBonusPerTonne, 0.08) * num(v.def.cargoKg, 0) / 1000;
+    mobSum += idx * cap;
+    bestVehIdx = Math.max(bestVehIdx, idx);
+    const of = num(Rc.opticsFactor && Rc.opticsFactor[v.def.optics || "none"], 1);
+    opticsBest = Math.max(opticsBest, of);
+    fcsSum += of;
+    if (v.def.radio) radioAny = true;
+  }
+  if (hasVehicles) {
+    // Люди едут на машинах: подвижность платформы, плюс спешенная часть не хуже пешей.
+    const carried = vehicles.reduce((s, v) => s + num(v.def.crew, 0) + num(v.def.passengers, 0), 0);
+    const mountedPeople = Math.min(personnel, carried);
+    mobility = mobSum + mountedPeople * bestVehIdx * 0.15 + Math.max(0, personnel - mountedPeople) * footIdx;
+  } else {
+    mobility = personnel * footIdx;
+  }
+
+  // Разведка и управление
+  const sight = num(d.sight, Rc.refSight) / num(Rc.refSight, 18);
+  const optics = hasVehicles ? Math.max(1, opticsBest) : 1;
+  let c2 = 1 + (radioAny ? num(Rc.vehicleRadioBonus, 0.25) : 0);
+  const role = String(d.role || d.type || "");
+  if (d.commander || role === "hq" || role === "command") c2 += num(Rc.commandBonus, 0.5);
+  if (role === "recon" || vehicles.some((v) => v.def.recon)) c2 += num(Rc.reconRoleBonus, 0.3);
+  const reconC2 = Math.max(1, personnel) * sight * optics * c2 * (personnel > 0 ? 1 : 0.5);
+
+  // Синергия платформы: броня + подвижность + СУО усиливают установленное вооружение
+  let synergy = 1;
+  if (hasVehicles && mountedFP > 0) {
+    const n = vehicles.length;
+    const protQ = Math.log2(1 + (armorSum / n) / num(Sy.protectionRefMm, 30));
+    const mobQ = (mobSum / n) / num(Sy.mobilityRef, 3);
+    const fcsQ = (fcsSum / n) - 1 + 0.5;
+    const wts = Sy.weights;
+    const q = num(wts.protection, 0.4) * protQ + num(wts.mobility, 0.3) * mobQ + num(wts.fcs, 0.3) * fcsQ;
+    synergy = Math.min(num(Sy.max, 3.5), 1 + num(Sy.gain, 0.6) * Math.max(0, q));
+  }
+  const firepower = dismountedFP + mountedFP * synergy;
+  return {
+    personnel, vehicles: vehicles.length, ai, aa, dismountedFP, mountedFP, synergy,
+    firepower, protection, mobility, reconC2, weaponRows,
+    vehicleProtection: protVehicles, vehicleMobility: mobSum,
   };
 }
 
 /**
- * Общая формула цены. Возвращает unitPrice, soldierPrice (за одного выбывшего бойца)
- * и vehiclePrice (за одну потерянную машину) — режим боя «Уничтожение» использует эти же значения.
+ * Цена по боевым возможностям (БВ). Эталон — стрелок с АК-74 = 1,0 БВ = referenceUnitOS (10) ОС.
+ * Четыре блока из ТТХ: огневые возможности (против пехоты / против брони), защищённость,
+ * подвижность и автономность (включая запас хода), разведка и управление; синергия платформы
+ * усиливает установленное вооружение бронированных машин.
+ * Возвращает unitPrice (= priceOS), soldierPrice, vehiclePrice, combatPotential, refRiflemanRatio,
+ * breakdown { firepower, protection, mobility, reconC2, synergy } и components (совместимость).
  */
 export function calculateUnitPrice(unitOrType, weapons, economyCfg) {
   const cfg = cfgOf(economyCfg);
-  const P = Object.assign({}, DEFAULT_ECONOMY.pricing, cfg.pricing || {});
-  const d = describeForPricing(unitOrType, cfg);
+  const CP = cpOf(cfg);
   const WI = weaponsIndex(weapons);
-  const vehicleIds = new Set(P.vehicleIds || DEFAULT_ECONOMY.pricing.vehicleIds);
+  const d = describeForPricing(unitOrType, cfg);
+  const ref = describeForPricing(CP.refRifleman, cfg);
+  const raw = rawPotential(d, WI, weapons, CP);
+  const refRaw = rawPotential(ref, WI, weapons, CP);
+  const Wt = CP.blockWeights;
 
-  const personnel = Math.max(0, d.personnel);
-  const cPersonnel = personnel * num(P.personnel && P.personnel.perSoldier, 6);
+  const nF = refRaw.firepower > 0 ? raw.firepower / refRaw.firepower : 0;
+  const nP = refRaw.protection > 0 ? raw.protection / refRaw.protection : 0;
+  const nM = refRaw.mobility > 0 ? raw.mobility / refRaw.mobility : 0;
+  const nR = refRaw.reconC2 > 0 ? raw.reconC2 / refRaw.reconC2 : 0;
+  const bF = num(Wt.firepower, 0.5) * nF;
+  const bP = num(Wt.protection, 0.2) * nP;
+  const bM = num(Wt.mobility, 0.15) * nM;
+  const bR = num(Wt.reconC2, 0.15) * nR;
+  const combatPotential = bF + bP + bM + bR;
+  const refBP = num(Wt.firepower, 0.5) + num(Wt.protection, 0.2) + num(Wt.mobility, 0.15) + num(Wt.reconC2, 0.15);
+  const ratio = refBP > 0 ? combatPotential / refBP : 0;
+  const refOS = num(CP.referenceUnitOS, 10);
+  const priceOS = Math.max(0, Math.round(refOS * ratio));
 
-  const fp = P.firepower || {};
-  let fpPoints = 0;
-  for (const [id, cnt] of Object.entries(d.weapons)) {
-    const cat = WI[id] ? WI[id].category : null;
-    const score = cat && fp.categoryScore && typeof fp.categoryScore[cat] === "number" ? fp.categoryScore[cat] : num(fp.defaultScore, 1);
-    fpPoints += score * cnt;
+  // Доля БВ, приходящаяся на технику: её защита, подвижность, разведка машин и установленное вооружение с синергией.
+  let vehicleBP = 0;
+  if (raw.vehicles > 0 && combatPotential > 0) {
+    const protShare = raw.protection > 0 ? raw.vehicleProtection / raw.protection : 0;
+    const mobShare = raw.mobility > 0 ? Math.min(1, raw.vehicleMobility / raw.mobility) : 0;
+    const fpShare = raw.firepower > 0 ? (raw.mountedFP * raw.synergy) / raw.firepower : 0;
+    vehicleBP = bF * fpShare + bP * protShare + bM * mobShare + bR * 0.3;
+    vehicleBP = Math.min(vehicleBP, combatPotential);
   }
-  const cFirepower = fpPoints * num(fp.perPoint, 4);
+  const vehiclePrice = raw.vehicles > 0 ? round2((priceOS * vehicleBP) / combatPotential / raw.vehicles) : 0;
+  const soldierPrice = raw.personnel > 0 ? round2((priceOS * (combatPotential - vehicleBP)) / combatPotential / raw.personnel) : 0;
 
-  const pr = P.protection || {};
-  let vehicles = 0;
-  let armorPoints = personnel * num(pr.personnelArmor, 0.2);
-  for (const [id, cnt] of Object.entries(d.equipment)) {
-    if (vehicleIds.has(id)) vehicles += cnt;
-    const a = pr.equipmentArmor && typeof pr.equipmentArmor[id] === "number" ? pr.equipmentArmor[id] : num(pr.defaultEquipmentArmor, 0);
-    armorPoints += a * cnt;
-  }
-  const cProtection = armorPoints * num(pr.perPoint, 5);
-
-  const mb = P.mobility || {};
-  const mobilityPoints = personnel * (d.speedKmh / num(mb.speedDivisorKmh, 10)) + vehicles * num(mb.transportBonusPerVehicle, 1) * Math.max(1, personnel / 10);
-  const cMobility = mobilityPoints * num(mb.perPoint, 3);
-
-  const vs = P.vision || {};
-  const visionPoints = personnel * (d.sight / num(vs.sightDivisor, 10)) + (d.type === "recon" || d.role === "recon" ? num(vs.reconBonus, 1) * personnel / 4 : 0);
-  const cVision = visionPoints * num(vs.perPoint, 2);
-
-  const total = cPersonnel + cFirepower + cProtection + cMobility + cVision;
-  const step = num(P.roundTo, 1) || 1;
-  const unitPrice = Math.round(total / step) * step;
-
-  // Доля стоимости, приходящаяся на технику: её броня, вооружение машин и бонус перевозки.
-  let vehicleValue = 0;
-  if (vehicles > 0) {
-    let vehArmor = 0;
-    for (const [id, cnt] of Object.entries(d.equipment)) {
-      if (!vehicleIds.has(id)) continue;
-      const a = pr.equipmentArmor && typeof pr.equipmentArmor[id] === "number" ? pr.equipmentArmor[id] : num(pr.defaultEquipmentArmor, 0);
-      vehArmor += a * cnt;
-    }
-    const vehMobility = vehicles * num(mb.transportBonusPerVehicle, 1) * Math.max(1, personnel / 10) * num(mb.perPoint, 3);
-    vehicleValue = vehArmor * num(pr.perPoint, 5) + vehMobility;
-    // Вооружение, установленное на машинах (автопушки, танковые пушки), относим к технике.
-    for (const [id, cnt] of Object.entries(d.weapons)) {
-      const cat = WI[id] ? WI[id].category : null;
-      if (cat === "autocannon" || cat === "tank_gun") {
-        const score = fp.categoryScore && typeof fp.categoryScore[cat] === "number" ? fp.categoryScore[cat] : num(fp.defaultScore, 1);
-        vehicleValue += score * cnt * num(fp.perPoint, 4);
-      }
-    }
-    vehicleValue = Math.min(vehicleValue, total);
-  }
-  const vehiclePrice = vehicles > 0 ? round2(vehicleValue / vehicles) : 0;
-  const soldierPrice = personnel > 0 ? round2((total - vehicleValue) / personnel) : 0;
+  // Прирост от синергии в БВ (сверх суммы частей)
+  const synergyGainBP = refRaw.firepower > 0 ? num(Wt.firepower, 0.5) * (raw.mountedFP * (raw.synergy - 1)) / refRaw.firepower / refBP : 0;
+  const r3 = (v) => Math.round(v * 1000) / 1000;
 
   return {
     id: d.id,
-    unitPrice,
+    unitPrice: priceOS,
+    priceOS,
+    combatPotential: r3(ratio),
+    refRiflemanRatio: r3(ratio),
+    riflemanEquivalent: r3(ratio),
     soldierPrice,
     vehiclePrice,
-    personnel,
-    vehicles,
+    personnel: raw.personnel,
+    vehicles: raw.vehicles,
+    breakdown: {
+      firepower: r3(bF / refBP),
+      antiInfantry: r3(raw.ai),
+      antiArmor: r3(raw.aa),
+      protection: r3(bP / refBP),
+      mobility: r3(bM / refBP),
+      reconC2: r3(bR / refBP),
+      synergy: r3(raw.synergy),
+      synergyGain: r3(synergyGainBP),
+      weapons: raw.weaponRows,
+    },
     components: {
-      personnel: round2(cPersonnel),
-      firepower: round2(cFirepower),
-      protection: round2(cProtection),
-      mobility: round2(cMobility),
-      vision: round2(cVision),
+      personnel: round2(raw.personnel),
+      firepower: round2(bF / refBP * refOS),
+      protection: round2(bP / refBP * refOS),
+      mobility: round2(bM / refBP * refOS),
+      vision: round2(bR / refBP * refOS),
     },
   };
 }

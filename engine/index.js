@@ -57,7 +57,7 @@ export {
 } from "./campaign.js";
 
 export {
-  DEFAULT_ECONOMY, initEconomyState, describeForPricing, calculateUnitPrice, calculateSoldierPrice, calculateVehiclePrice,
+  DEFAULT_ECONOMY, initEconomyState, describeForPricing, calculateUnitPrice, weaponCombatStats, calculateSoldierPrice, calculateVehiclePrice,
   isCatalogItemUnlocked, listAvailableCatalog, computeTurnIncome, applyCampaignTurnIncome,
   purchaseUnit, payAmmo, payFuel, evacuateAndRepairVehicle, replaceDestroyedVehicle,
   addVictoryPoints, getLedger, verifyLedger, simulateCampaign, simulateMirrorCampaigns,

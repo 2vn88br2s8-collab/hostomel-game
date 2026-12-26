@@ -28,65 +28,275 @@
   },
   "pricing": {
     "tag": "допущение",
-    "note": "Цена = люди + огневая мощь + защита + подвижность + обзор. Доверие в формулу не входит.",
-    "personnel": {
-      "perSoldier": 6
-    },
-    "firepower": {
-      "perPoint": 4,
-      "categoryScore": {
-        "small_arms": 1,
-        "hmg": 2.5,
-        "agl": 3,
-        "at_unguided": 3,
-        "thermobaric": 3,
-        "atgm": 8,
-        "manpads": 3,
-        "autocannon": 6,
-        "mortar": 5,
-        "tank_gun": 12,
-        "artillery": 10
+    "model": "combat_potential",
+    "note": "Цена в ОС = round(referenceUnitOS × БВ_отряда / БВ_стрелка_АК). БВ = огневые возможности (против пехоты и против брони) + защищённость + подвижность и автономность + разведка и управление; для бронированных машин синергия платформы усиливает установленное вооружение. Доверие в формулу не входит.",
+    "combatPotential": {
+      "tag": "допущение",
+      "referenceUnitOS": 10,
+      "refRifleman": {
+        "id": "ref_rifleman",
+        "name": "Стрелок с АК-74",
+        "personnel": 1,
+        "weapons": {
+          "ak74": 1
+        },
+        "equipment": {},
+        "sight": 18
       },
-      "defaultScore": 1
-    },
-    "protection": {
-      "perPoint": 5,
-      "personnelArmor": 0.2,
-      "equipmentArmor": {
-        "bmd": 4,
-        "bmp": 4,
-        "btr": 3,
-        "brm": 3,
-        "tank": 10,
-        "truck": 1,
-        "ural": 1
+      "blockWeights": {
+        "firepower": 0.5,
+        "protection": 0.2,
+        "mobility": 0.15,
+        "reconC2": 0.15
       },
-      "defaultEquipmentArmor": 0
-    },
-    "mobility": {
-      "perPoint": 3,
-      "speedDivisorKmh": 10,
-      "transportBonusPerVehicle": 1,
-      "footSpeedKmh": 4
-    },
-    "vision": {
-      "perPoint": 2,
-      "sightDivisor": 10,
-      "reconBonus": 1
-    },
-    "vehicleIds": [
-      "bmd",
-      "bmp",
-      "btr",
-      "brm",
-      "tank",
-      "t64",
-      "t72",
-      "t80",
-      "truck",
-      "ural"
-    ],
-    "roundTo": 1
+      "firepower": {
+        "antiInfantryShare": 0.65,
+        "antiArmorShare": 0.35,
+        "rangeExpAntiInfantry": 0.5,
+        "rangeExpAntiArmor": 0.35,
+        "intensityExp": 0.5,
+        "sustainExp": 0.25,
+        "penExp": 0.45,
+        "antiInfantryFactor": {
+          "small_arms": 1,
+          "sniper": 1.1,
+          "hmg": 1.2,
+          "agl": 2.2,
+          "thermobaric": 2.2,
+          "mortar": 2.4,
+          "artillery": 3,
+          "autocannon": 1.6,
+          "tank_gun": 1.8,
+          "at_unguided": 1.1,
+          "atgm": 0.9,
+          "manpads": 0.25
+        },
+        "defaultAntiInfantryFactor": 1,
+        "defaultPenMm": {
+          "small_arms": 5,
+          "sniper": 6,
+          "hmg": 20,
+          "agl": 5,
+          "mortar": 10,
+          "artillery": 15,
+          "thermobaric": 30,
+          "autocannon": 30,
+          "at_unguided": 300,
+          "atgm": 500,
+          "tank_gun": 450,
+          "manpads": 5
+        },
+        "fallbackPenMm": 5,
+        "manpadsAntiAirFactor": 1.5
+      },
+      "protection": {
+        "soldierProtection": 1,
+        "vehicleBase": 0.5,
+        "armorDivisorMm": 10,
+        "eraMultiplier": 1.3,
+        "occupantProtectionPerPerson": 0.08
+      },
+      "mobility": {
+        "foot": {
+          "roadSpeedKmh": 4,
+          "offRoadSpeedKmh": 2.4,
+          "rangeKm": 30
+        },
+        "speedExp": 0.5,
+        "rangeExp": 0.3,
+        "roadShare": 0.5,
+        "chassisTerrain": {
+          "foot": 1,
+          "wheeled": 1,
+          "tracked": 1.15
+        },
+        "passengerBonus": 0.05,
+        "cargoBonusPerTonne": 0.08
+      },
+      "reconC2": {
+        "refSight": 18,
+        "opticsFactor": {
+          "none": 1,
+          "day": 1.05,
+          "night": 1.2,
+          "thermal": 1.45
+        },
+        "vehicleRadioBonus": 0.25,
+        "commandBonus": 0.5,
+        "reconRoleBonus": 0.3
+      },
+      "synergy": {
+        "gain": 0.6,
+        "protectionRefMm": 30,
+        "mobilityRef": 3,
+        "weights": {
+          "protection": 0.4,
+          "mobility": 0.3,
+          "fcs": 0.3
+        },
+        "max": 3.5
+      },
+      "vehicles": {
+        "bmd2": {
+          "name": "БМД-2",
+          "chassis": "tracked",
+          "roadSpeedKmh": 60,
+          "offRoadSpeedKmh": 35,
+          "fuelTankL": 280,
+          "fuelRangeKm": 450,
+          "armorFrontMm": 15,
+          "armorSideMm": 10,
+          "era": false,
+          "crew": 2,
+          "passengers": 5,
+          "cargoKg": 0,
+          "optics": "night",
+          "radio": true
+        },
+        "bmp2": {
+          "name": "БМП-2",
+          "chassis": "tracked",
+          "roadSpeedKmh": 65,
+          "offRoadSpeedKmh": 40,
+          "fuelTankL": 460,
+          "fuelRangeKm": 550,
+          "armorFrontMm": 23,
+          "armorSideMm": 16,
+          "era": false,
+          "crew": 3,
+          "passengers": 7,
+          "cargoKg": 0,
+          "optics": "night",
+          "radio": true
+        },
+        "brm1k": {
+          "name": "БРМ-1К",
+          "chassis": "tracked",
+          "roadSpeedKmh": 65,
+          "offRoadSpeedKmh": 40,
+          "fuelTankL": 460,
+          "fuelRangeKm": 550,
+          "armorFrontMm": 19,
+          "armorSideMm": 16,
+          "era": false,
+          "crew": 3,
+          "passengers": 3,
+          "cargoKg": 0,
+          "optics": "night",
+          "radio": true,
+          "recon": true
+        },
+        "btr80": {
+          "name": "БТР-80",
+          "chassis": "wheeled",
+          "roadSpeedKmh": 80,
+          "offRoadSpeedKmh": 40,
+          "fuelTankL": 300,
+          "fuelRangeKm": 600,
+          "armorFrontMm": 9,
+          "armorSideMm": 7,
+          "era": false,
+          "crew": 3,
+          "passengers": 7,
+          "cargoKg": 0,
+          "optics": "day",
+          "radio": true
+        },
+        "btr4": {
+          "name": "БТР-4",
+          "chassis": "wheeled",
+          "roadSpeedKmh": 110,
+          "offRoadSpeedKmh": 55,
+          "fuelRangeKm": 690,
+          "armorFrontMm": 20,
+          "armorSideMm": 10,
+          "era": false,
+          "crew": 3,
+          "passengers": 7,
+          "cargoKg": 0,
+          "optics": "night",
+          "radio": true
+        },
+        "t64bv": {
+          "name": "Т-64БВ",
+          "chassis": "tracked",
+          "roadSpeedKmh": 60,
+          "offRoadSpeedKmh": 35,
+          "fuelRangeKm": 500,
+          "armorFrontMm": 450,
+          "armorSideMm": 80,
+          "era": true,
+          "crew": 3,
+          "passengers": 0,
+          "cargoKg": 0,
+          "optics": "night",
+          "radio": true
+        },
+        "t72b3": {
+          "name": "Т-72Б3",
+          "chassis": "tracked",
+          "roadSpeedKmh": 60,
+          "offRoadSpeedKmh": 40,
+          "fuelRangeKm": 550,
+          "armorFrontMm": 550,
+          "armorSideMm": 80,
+          "era": true,
+          "crew": 3,
+          "passengers": 0,
+          "cargoKg": 0,
+          "optics": "thermal",
+          "radio": true
+        },
+        "truck": {
+          "name": "Грузовик (Урал-4320 / КамАЗ)",
+          "chassis": "wheeled",
+          "roadSpeedKmh": 75,
+          "offRoadSpeedKmh": 35,
+          "fuelRangeKm": 800,
+          "armorFrontMm": 0,
+          "armorSideMm": 0,
+          "era": false,
+          "crew": 2,
+          "passengers": 0,
+          "cargoKg": 5000,
+          "optics": "none",
+          "radio": false
+        }
+      },
+      "vehicleAliases": {
+        "bmd": "bmd2",
+        "bmp": "bmp2",
+        "brm": "brm1k",
+        "btr": "btr80",
+        "tank": "t64bv",
+        "t64": "t64bv",
+        "t72": "t72b3",
+        "ural": "truck",
+        "kamaz": "truck"
+      },
+      "vehicleIds": [
+        "bmd",
+        "bmp",
+        "btr",
+        "brm",
+        "tank",
+        "t64",
+        "t72",
+        "t80",
+        "truck",
+        "ural",
+        "bmd2",
+        "bmp2",
+        "brm1k",
+        "btr80",
+        "btr4",
+        "t64bv",
+        "t72b3",
+        "kamaz"
+      ],
+      "note": "Цена считается по боевым возможностям (БВ) из ТТХ data/weapons.json и характеристик машин ниже. Эталон — обычный стрелок с АК-74 = 1,0 БВ = referenceUnitOS ОС. Все коэффициенты — допущение, одинаковые для zsu и rf. Характеристики машин — допущение по открытым справочным данным (запас хода БМД/БМП/БТР — из data/rules.json logistics.vehicles).",
+      "vehiclesNote": "Общие обозначения состава: bmd → bmd2, bmp → bmp2, btr → btr80, brm → brm1k, tank → t64bv (см. vehicleAliases). Броня танков — эквивалентная толщина с учётом комбинированной брони."
+    }
   },
   "operating": {
     "tag": "допущение",
@@ -387,6 +597,22 @@
           "tank_platoon"
         ]
       }
+    }
+  },
+  "reconCosts": {
+    "tag": "допущение",
+    "note": "Цена разведки в масштабе 1 стрелок = 10 ОС (docs/istar_spec.md, раздел 8).",
+    "uavSmall": {
+      "priceOS": 100,
+      "riflemanEquivalent": 10,
+      "sortiesPerBattle": 3,
+      "prepTurnsBetweenSorties": 1
+    },
+    "uavImprovedOptics": {
+      "priceOS": 200,
+      "riflemanEquivalent": 20,
+      "sortiesPerBattle": 3,
+      "prepTurnsBetweenSorties": 1
     }
   }
 }

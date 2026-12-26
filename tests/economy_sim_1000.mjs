@@ -4,7 +4,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   initEconomyState, calculateUnitPrice, applyCampaignTurnIncome, computeTurnIncome,
-  purchaseUnit, payAmmo, payFuel, evacuateAndRepairVehicle, replaceDestroyedVehicle,
+  purchaseUnit, payAmmo, payFuel, evacuateAndRepairVehicle, replaceDestroyedVehicle, weaponCombatStats,
   isCatalogItemUnlocked, verifyLedger, simulateMirrorCampaigns, createCampaignState,
 } from "../engine/index.js";
 
@@ -79,6 +79,59 @@ check("журнал содержит доходы и расходы", e.ledger.s
 
 const camp = createCampaignState(J("data/campaign/kyiv_2022_expanded.json"), "zsu");
 check("кампания хранит ОС отдельно от ОП", camp.economy && camp.economy.sides.zsu.supplyPoints === 1000 && typeof camp.vp === "number");
+
+
+console.log("Цена по боевым возможностям (стрелок с АК-74 = 1,0 БВ = 10 ОС)");
+const rifleman = { id: "rifleman", personnel: 1, weapons: { ak74: 1 }, equipment: {}, sight: 18 };
+const pRifle = calculateUnitPrice(rifleman, weapons, cfg);
+console.log("  стрелок с АК-74: " + pRifle.combatPotential + " БВ, " + pRifle.priceOS + " ОС");
+check("стрелок с АК-74 ≈ 1,0 БВ", Math.abs(pRifle.combatPotential - 1) < 0.05, String(pRifle.combatPotential));
+check("стрелок с АК-74 = 10 ОС", pRifle.priceOS === 10 && pRifle.unitPrice === 10, String(pRifle.priceOS));
+check("эталон задан в data/economy.json: referenceUnitOS = 10", cfg.pricing.combatPotential && cfg.pricing.combatPotential.referenceUnitOS === 10);
+check("разбивка breakdown: firepower, protection, mobility, reconC2, synergy", ["firepower", "protection", "mobility", "reconC2", "synergy"].every((k) => typeof pRifle.breakdown[k] === "number"));
+
+const wfp = {};
+for (const id of ["ak74", "pkm", "rpg7_pg7vl", "2a42", "tank125"]) {
+  const s = weaponCombatStats(id, weapons, cfg);
+  const ref = weaponCombatStats("ak74", weapons, cfg);
+  wfp[id] = 0.65 * s.antiInfantryRaw / ref.antiInfantryRaw + 0.35 * s.antiArmorRaw / ref.antiArmorRaw;
+}
+console.log("  огневые возможности оружия (АК = 1): " + Object.entries(wfp).map(([k, v]) => k + " " + v.toFixed(2)).join(", "));
+check("АК < ПКМ < РПГ < 30-мм 2А42 < 125-мм пушка по огневым возможностям", wfp.ak74 < wfp.pkm && wfp.pkm < wfp.rpg7_pg7vl && wfp.rpg7_pg7vl < wfp["2a42"] && wfp["2a42"] < wfp.tank125);
+
+const examples = {
+  "отделение пехоты (8 чел., ПКМ, РПГ)": { personnel: 8, weapons: { ak74: 6, pkm: 1, rpg7_pg7vl: 1 }, equipment: {}, sight: 18 },
+  "БМД-2 с десантом": { personnel: 7, weapons: { "2a42": 1, pkm: 1, ak74: 4 }, equipment: { bmd2: 1 }, sight: 20 },
+  "БМП-2 с десантом": { personnel: 10, weapons: { "2a42": 1, pkm: 1, ak74: 7 }, equipment: { bmp2: 1 }, sight: 20 },
+  "БТР-80 с десантом": { personnel: 10, weapons: { pkm: 1, ak74: 7, rpg7_pg7vl: 1 }, equipment: { btr80: 1 }, sight: 18 },
+  "БТР-4 с десантом": { personnel: 10, weapons: { pkm: 1, ak74: 7, rpg7_pg7vl: 1 }, equipment: { btr4: 1 }, sight: 18 },
+  "Т-64БВ": { personnel: 3, weapons: { tank125: 1, pkm: 1 }, equipment: { t64bv: 1 }, sight: 18 },
+  "Т-72Б3": { personnel: 3, weapons: { tank125: 1, pkm: 1 }, equipment: { t72b3: 1 }, sight: 18 },
+  "грузовик": { personnel: 2, weapons: { ak74: 2 }, equipment: { truck: 1 }, sight: 12 },
+};
+const exPrice = {};
+for (const [name, u] of Object.entries(examples)) {
+  const p = calculateUnitPrice(u, weapons, cfg);
+  exPrice[name] = p;
+  console.log("  " + name + ": " + p.priceOS + " ОС = " + p.combatPotential + " стрелков (синергия ×" + p.breakdown.synergy + ")");
+}
+for (const c of cfg.catalog) {
+  const p = calculateUnitPrice(c, weapons, cfg);
+  console.log("  каталог " + c.name + ": " + p.priceOS + " ОС = " + p.combatPotential + " стрелков");
+}
+const vehNames = ["БМД-2 с десантом", "БМП-2 с десантом", "БТР-80 с десантом", "БТР-4 с десантом", "Т-64БВ", "Т-72Б3", "грузовик"];
+const vehPrices = vehNames.map((n) => exPrice[n].priceOS);
+check("разные машины дают разные цены только по своим ТТХ", new Set(vehPrices).size === vehPrices.length, vehPrices.join(","));
+check("танки дороже БМП/БМД, БМП дороже грузовика", exPrice["Т-64БВ"].priceOS > exPrice["БМП-2 с десантом"].priceOS && exPrice["БМП-2 с десантом"].priceOS > exPrice["БМД-2 с десантом"].priceOS && exPrice["БМД-2 с десантом"].priceOS > exPrice["грузовик"].priceOS);
+check("отделение пехоты дороже одного стрелка", exPrice["отделение пехоты (8 чел., ПКМ, РПГ)"].priceOS > pRifle.priceOS);
+check("синергия платформы усиливает вооружение танков сильнее, чем БМП", exPrice["Т-72Б3"].breakdown.synergy > exPrice["БМП-2 с десантом"].breakdown.synergy && exPrice["БМП-2 с десантом"].breakdown.synergy > 1);
+check("общие обозначения состава совпадают с образцами (bmp = БМП-2, tank = Т-64БВ)",
+  calculateUnitPrice({ ...examples["БМП-2 с десантом"], equipment: { bmp: 1 } }, weapons, cfg).priceOS === exPrice["БМП-2 с десантом"].priceOS
+  && calculateUnitPrice({ ...examples["Т-64БВ"], equipment: { tank: 1 } }, weapons, cfg).priceOS === exPrice["Т-64БВ"].priceOS);
+const zsuT = calculateUnitPrice({ ...examples["Т-72Б3"], side: "zsu" }, weapons, cfg);
+const rfT = calculateUnitPrice({ ...examples["Т-72Б3"], side: "rf" }, weapons, cfg);
+check("одинаковые ТТХ: цена ЗСУ = цена РФ", JSON.stringify(zsuT) === JSON.stringify(rfT));
+check("цена БПЛА в масштабе 1 стрелок = 10 ОС", cfg.reconCosts && cfg.reconCosts.uavSmall.priceOS === 100 && cfg.reconCosts.uavImprovedOptics.priceOS === 200);
 
 console.log("Симуляция 1000 зеркальных кампаний");
 const ids = Object.keys(cfg.campaignSim.strategies);
