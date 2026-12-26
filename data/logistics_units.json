@@ -1,0 +1,810 @@
+{
+  "schema": "frago-logistics-units-v1",
+  "stage": 2,
+  "version": 1,
+  "note": "Параметры подвоза и эвакуации: машина ВМТО, бронемашина ротного резерва, машина CASEVAC медслужбы. Правила одинаковы для обеих сторон (ЗСУ и РФ). Все игровые числа — допущение (выбор дизайна), подлежат балансировке.",
+  "tag": "assumption",
+  "symmetry": {
+    "appliesToSides": [
+      "zsu",
+      "rf"
+    ],
+    "identicalRules": true,
+    "note": "Один набор правил для обеих сторон; отдельных значений по сторонам нет."
+  },
+  "conventions": {
+    "turnMinutes": {
+      "value": 12,
+      "tag": "assumption",
+      "note": "допущение: длительность хода 12 минут"
+    },
+    "distanceMetric": "hex",
+    "hexCoordinates": "offset odd-q [col, row]; также принимаются {col,row}, {q,r}, {x,y}",
+    "cargoUnit": "kg",
+    "moraleScale": "0-100"
+  },
+  "cargoTypes": {
+    "ammoKg": {
+      "name": "боеприпасы",
+      "targetField": "supply.ammoKg"
+    },
+    "fuelKg": {
+      "name": "топливо",
+      "targetField": "supply.fuelL"
+    },
+    "waterKg": {
+      "name": "вода",
+      "targetField": "supply.waterL"
+    },
+    "foodKg": {
+      "name": "продовольствие",
+      "targetField": "supply.foodKg"
+    },
+    "medKg": {
+      "name": "медицинское имущество",
+      "targetField": "supply.medKg"
+    }
+  },
+  "roles": {
+    "vmto_truck": {
+      "name": "Машина ВМТО",
+      "nameEn": "vmto_truck",
+      "description": "Грузовая машина взвода материально-технического обеспечения: водитель и второй номер расчёта. Без брони, большой груз боеприпасов, топлива, воды и продовольствия; снабжает стационарные точки, миномёты, КНП и тыловые узлы. У переднего края очень уязвима.",
+      "crew": {
+        "value": 2,
+        "tag": "assumption",
+        "note": "допущение: расчёт машины ВМТО — водитель и второй номер"
+      },
+      "crewComposition": [
+        "driver",
+        "assistant"
+      ],
+      "armored": false,
+      "chassis": "wheeled",
+      "vulnerability": {
+        "frontLineExposureMultiplier": {
+          "value": 2.5,
+          "tag": "assumption",
+          "note": "допущение: небронированная машина у переднего края поражается примерно в 2,5 раза чаще бронемашины"
+        },
+        "recommendedMaxApproachToFlotHex": {
+          "value": 8,
+          "tag": "assumption",
+          "note": "допущение: машине ВМТО рекомендуется не подходить к линии соприкосновения ближе 8 гексов (800 м)"
+        }
+      },
+      "maxCargoKg": {
+        "value": 3000,
+        "tag": "assumption",
+        "note": "допущение: грузоподъёмность грузового автомобиля ВМТО около 3 т"
+      },
+      "cargoDefaultsKg": {
+        "ammoKg": {
+          "value": 1500,
+          "tag": "assumption",
+          "note": "допущение: типовая загрузка боеприпасами — половина грузоподъёмности"
+        },
+        "fuelKg": {
+          "value": 800,
+          "tag": "assumption",
+          "note": "допущение: типовая загрузка топливом в канистрах/бочках"
+        },
+        "waterKg": {
+          "value": 400,
+          "tag": "assumption",
+          "note": "допущение: типовая загрузка водой"
+        },
+        "foodKg": {
+          "value": 300,
+          "tag": "assumption",
+          "note": "допущение: типовая загрузка продовольствием"
+        },
+        "medKg": {
+          "value": 0,
+          "tag": "assumption",
+          "note": "допущение: машина ВМТО штатно не везёт медицинское имущество"
+        }
+      },
+      "cargoLimitsKg": {
+        "ammoKg": {
+          "value": 3000,
+          "tag": "assumption",
+          "note": "допущение: боеприпасами можно занять всю грузоподъёмность"
+        },
+        "fuelKg": {
+          "value": 2000,
+          "tag": "assumption",
+          "note": "допущение: топливо ограничено числом ёмкостей на борту"
+        },
+        "waterKg": {
+          "value": 1500,
+          "tag": "assumption",
+          "note": "допущение: вода ограничена числом ёмкостей на борту"
+        },
+        "foodKg": {
+          "value": 1500,
+          "tag": "assumption",
+          "note": "допущение: продовольствие ограничено объёмом кузова"
+        },
+        "medKg": {
+          "value": 200,
+          "tag": "assumption",
+          "note": "допущение: медицинское имущество — только попутно, до 200 кг"
+        }
+      },
+      "allowedCargo": [
+        "ammoKg",
+        "fuelKg",
+        "waterKg",
+        "foodKg",
+        "medKg"
+      ],
+      "suppliesTargets": [
+        "static_point",
+        "mortar",
+        "command_post",
+        "rear_node",
+        "depot"
+      ],
+      "woundedCapacity": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: штатных мест для раненых нет"
+      },
+      "emergencyWoundedCapacity": {
+        "value": 2,
+        "tag": "assumption",
+        "note": "допущение: в крайнем случае в кузове можно вывезти до 2 сидячих легкораненых"
+      },
+      "heavySlots": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: носилочных мест нет"
+      },
+      "lightSlots": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: штатных сидячих мест для раненых нет"
+      },
+      "canBoardHeavyWounded": false,
+      "stabilizesHeavyWounded": false,
+      "heavyToKiaRiskMultiplier": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: машина ВМТО не стабилизирует тяжелораненых"
+      },
+      "stabilizationBonus": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: бонуса стабилизации нет"
+      },
+      "hexesPerTurn": {
+        "value": 10,
+        "tag": "assumption",
+        "note": "допущение: около 12 км/ч по дорогам и грунту с учётом остановок за ход 12 минут ≈ 10 гексов по 100 м"
+      },
+      "evacSpeedMultiplier": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: обычная скорость"
+      },
+      "loadTurns": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: погрузка на складе занимает 1 ход (12 минут)"
+      },
+      "unloadTurns": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: разгрузка у получателя занимает 1 ход"
+      },
+      "boardTurns": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: посадка раненых занимает 1 ход"
+      },
+      "transferRateKgPerTurn": {
+        "value": 1500,
+        "tag": "assumption",
+        "note": "допущение: расчёт из двух человек перегружает до 1500 кг за ход"
+      },
+      "supplyRangeHex": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: передача запасов — в том же или соседнем гексе"
+      },
+      "boardingRangeHex": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: посадка раненых — в том же или соседнем гексе"
+      },
+      "evacRangeHex": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: выгрузка раненых — только в гексе точки эвакуации"
+      },
+      "fuel": {
+        "tankL": {
+          "value": 200,
+          "tag": "assumption",
+          "note": "допущение: топливный бак грузового автомобиля около 200 л"
+        },
+        "consumptionLPer100Km": {
+          "value": 35,
+          "tag": "assumption",
+          "note": "допущение: расход грузового автомобиля около 35 л на 100 км"
+        },
+        "consumptionLPerHex": {
+          "value": 0.035,
+          "tag": "assumption",
+          "note": "допущение: 0,035 л на гекс 100 м при расходе 35 л на 100 км"
+        },
+        "idleLPerTurn": {
+          "value": 0.6,
+          "tag": "assumption",
+          "note": "допущение: работа двигателя на месте около 3 л/ч ≈ 0,6 л за ход"
+        }
+      },
+      "moraleBonusPerEvacuated": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: эвакуация попутной машиной не даёт бонуса морали"
+      },
+      "heavySavedMoraleBonus": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: бонуса за спасённых тяжелораненых нет"
+      }
+    },
+    "company_armored_reserve": {
+      "name": "Бронемашина ротного резерва",
+      "nameEn": "company_armored_reserve",
+      "description": "Бронемашина из ротного резерва с экипажем. Защищена бронёй, везёт меньший груз боеприпасов, но может подходить ближе к переднему краю и забирать раненых в десантное отделение.",
+      "crew": {
+        "value": 3,
+        "tag": "assumption",
+        "note": "допущение: экипаж бронемашины — командир, наводчик-оператор, механик-водитель"
+      },
+      "crewComposition": [
+        "commander",
+        "gunner",
+        "driver"
+      ],
+      "armored": true,
+      "chassis": "tracked",
+      "vulnerability": {
+        "frontLineExposureMultiplier": {
+          "value": 1,
+          "tag": "assumption",
+          "note": "допущение: броня принята за базовый уровень уязвимости"
+        },
+        "recommendedMaxApproachToFlotHex": {
+          "value": 1,
+          "tag": "assumption",
+          "note": "допущение: бронемашина может подходить к позициям у переднего края"
+        }
+      },
+      "maxCargoKg": {
+        "value": 600,
+        "tag": "assumption",
+        "note": "допущение: груз боеприпасов и воды в десантном отделении около 600 кг"
+      },
+      "cargoDefaultsKg": {
+        "ammoKg": {
+          "value": 450,
+          "tag": "assumption",
+          "note": "допущение: типовая загрузка боеприпасами"
+        },
+        "fuelKg": {
+          "value": 0,
+          "tag": "assumption",
+          "note": "допущение: топливо для подразделений штатно не возит"
+        },
+        "waterKg": {
+          "value": 100,
+          "tag": "assumption",
+          "note": "допущение: типовая загрузка водой"
+        },
+        "foodKg": {
+          "value": 50,
+          "tag": "assumption",
+          "note": "допущение: небольшой запас продовольствия"
+        },
+        "medKg": {
+          "value": 0,
+          "tag": "assumption",
+          "note": "допущение: медицинское имущество штатно не возит"
+        }
+      },
+      "cargoLimitsKg": {
+        "ammoKg": {
+          "value": 600,
+          "tag": "assumption",
+          "note": "допущение: боеприпасами можно занять всю грузоподъёмность"
+        },
+        "fuelKg": {
+          "value": 200,
+          "tag": "assumption",
+          "note": "допущение: топливо — только в канистрах, до 200 кг"
+        },
+        "waterKg": {
+          "value": 300,
+          "tag": "assumption",
+          "note": "допущение: вода до 300 кг"
+        },
+        "foodKg": {
+          "value": 200,
+          "tag": "assumption",
+          "note": "допущение: продовольствие до 200 кг"
+        },
+        "medKg": {
+          "value": 100,
+          "tag": "assumption",
+          "note": "допущение: медицинское имущество попутно, до 100 кг"
+        }
+      },
+      "allowedCargo": [
+        "ammoKg",
+        "fuelKg",
+        "waterKg",
+        "foodKg",
+        "medKg"
+      ],
+      "suppliesTargets": [
+        "forward_position",
+        "rifle_squad",
+        "static_point",
+        "mortar"
+      ],
+      "woundedCapacity": {
+        "value": 6,
+        "tag": "assumption",
+        "note": "допущение: десантное отделение вмещает до 6 раненых сидя или на носилках"
+      },
+      "emergencyWoundedCapacity": {
+        "value": 6,
+        "tag": "assumption",
+        "note": "допущение: сверх штатных мест не берёт"
+      },
+      "heavySlots": {
+        "value": 2,
+        "tag": "assumption",
+        "note": "допущение: в десантном отделении можно разместить до 2 носилок"
+      },
+      "lightSlots": {
+        "value": 6,
+        "tag": "assumption",
+        "note": "допущение: сидячих мест до 6, если носилки не заняты"
+      },
+      "canBoardHeavyWounded": true,
+      "stabilizesHeavyWounded": false,
+      "heavyToKiaRiskMultiplier": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: экипаж без медика не стабилизирует тяжелораненых"
+      },
+      "stabilizationBonus": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: бонуса стабилизации нет"
+      },
+      "hexesPerTurn": {
+        "value": 8,
+        "tag": "assumption",
+        "note": "допущение: около 10 км/ч по местности с учётом укрытий за ход 12 минут ≈ 8 гексов"
+      },
+      "evacSpeedMultiplier": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: обычная скорость эвакуации"
+      },
+      "loadTurns": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: погрузка занимает 1 ход"
+      },
+      "unloadTurns": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: разгрузка занимает 1 ход"
+      },
+      "boardTurns": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: посадка раненых в десантное отделение занимает 1 ход"
+      },
+      "transferRateKgPerTurn": {
+        "value": 600,
+        "tag": "assumption",
+        "note": "допущение: экипаж передаёт до 600 кг за ход"
+      },
+      "supplyRangeHex": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: передача запасов — в том же или соседнем гексе"
+      },
+      "boardingRangeHex": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: посадка раненых — в том же или соседнем гексе"
+      },
+      "evacRangeHex": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: выгрузка раненых — только в гексе точки эвакуации"
+      },
+      "fuel": {
+        "tankL": {
+          "value": 460,
+          "tag": "assumption",
+          "note": "допущение: топливные баки гусеничной бронемашины около 460 л"
+        },
+        "consumptionLPer100Km": {
+          "value": 130,
+          "tag": "assumption",
+          "note": "допущение: расход гусеничной бронемашины около 130 л на 100 км"
+        },
+        "consumptionLPerHex": {
+          "value": 0.13,
+          "tag": "assumption",
+          "note": "допущение: 0,13 л на гекс 100 м"
+        },
+        "idleLPerTurn": {
+          "value": 1.2,
+          "tag": "assumption",
+          "note": "допущение: работа двигателя на месте около 6 л/ч ≈ 1,2 л за ход"
+        }
+      },
+      "moraleBonusPerEvacuated": {
+        "value": 0.5,
+        "tag": "assumption",
+        "note": "допущение: вывоз раненого бронемашиной немного поддерживает мораль подразделения"
+      },
+      "heavySavedMoraleBonus": {
+        "value": 0.5,
+        "tag": "assumption",
+        "note": "допущение: дополнительно за каждого вывезенного тяжелораненого"
+      }
+    },
+    "med_casevac": {
+      "name": "Машина CASEVAC медслужбы",
+      "nameEn": "med_casevac",
+      "description": "Санитарная машина медслужбы: водитель и боевой медик/санитар. Ограниченный груз (медикаменты, вода, небольшой запас патронов), при погрузке стабилизирует тяжелораненых, снижая риск их гибели, и быстрее вывозит раненых к точке эвакуации, сохраняя людей и мораль.",
+      "crew": {
+        "value": 3,
+        "tag": "assumption",
+        "note": "допущение: водитель, боевой медик и санитар"
+      },
+      "crewComposition": [
+        "driver",
+        "combat_medic",
+        "orderly"
+      ],
+      "armored": true,
+      "chassis": "wheeled",
+      "vulnerability": {
+        "frontLineExposureMultiplier": {
+          "value": 1.2,
+          "tag": "assumption",
+          "note": "допущение: санитарная бронемашина немного уязвимее боевой из-за остановок для погрузки"
+        },
+        "recommendedMaxApproachToFlotHex": {
+          "value": 2,
+          "tag": "assumption",
+          "note": "допущение: подходит к пункту сбора раненых недалеко от переднего края"
+        }
+      },
+      "maxCargoKg": {
+        "value": 250,
+        "tag": "assumption",
+        "note": "допущение: место в салоне в основном занято носилками, груз до 250 кг"
+      },
+      "cargoDefaultsKg": {
+        "ammoKg": {
+          "value": 30,
+          "tag": "assumption",
+          "note": "допущение: небольшой запас патронов стрелкового оружия"
+        },
+        "fuelKg": {
+          "value": 0,
+          "tag": "assumption",
+          "note": "допущение: топливо не возит"
+        },
+        "waterKg": {
+          "value": 60,
+          "tag": "assumption",
+          "note": "допущение: вода для раненых и подразделений"
+        },
+        "foodKg": {
+          "value": 0,
+          "tag": "assumption",
+          "note": "допущение: продовольствие не возит"
+        },
+        "medKg": {
+          "value": 120,
+          "tag": "assumption",
+          "note": "допущение: медицинское имущество и перевязочные средства"
+        }
+      },
+      "cargoLimitsKg": {
+        "ammoKg": {
+          "value": 60,
+          "tag": "assumption",
+          "note": "допущение: только небольшой запас патронов, до 60 кг"
+        },
+        "fuelKg": {
+          "value": 0,
+          "tag": "assumption",
+          "note": "допущение: топливо не перевозит"
+        },
+        "waterKg": {
+          "value": 120,
+          "tag": "assumption",
+          "note": "допущение: вода до 120 кг"
+        },
+        "foodKg": {
+          "value": 40,
+          "tag": "assumption",
+          "note": "допущение: продовольствие попутно, до 40 кг"
+        },
+        "medKg": {
+          "value": 250,
+          "tag": "assumption",
+          "note": "допущение: медицинским имуществом можно занять всю грузоподъёмность"
+        }
+      },
+      "allowedCargo": [
+        "ammoKg",
+        "waterKg",
+        "foodKg",
+        "medKg"
+      ],
+      "suppliesTargets": [
+        "aid_post",
+        "forward_position",
+        "rifle_squad"
+      ],
+      "woundedCapacity": {
+        "value": 6,
+        "tag": "assumption",
+        "note": "допущение: санитарная машина вмещает до 6 раненых"
+      },
+      "emergencyWoundedCapacity": {
+        "value": 6,
+        "tag": "assumption",
+        "note": "допущение: сверх штатных мест не берёт"
+      },
+      "heavySlots": {
+        "value": 3,
+        "tag": "assumption",
+        "note": "допущение: до 3 носилок для тяжелораненых"
+      },
+      "lightSlots": {
+        "value": 6,
+        "tag": "assumption",
+        "note": "допущение: сидячих мест до 6, если носилки не заняты"
+      },
+      "stretcherSeatEquivalent": {
+        "value": 2,
+        "tag": "assumption",
+        "note": "допущение: одна носилка занимает место двух сидячих раненых"
+      },
+      "canBoardHeavyWounded": true,
+      "stabilizesHeavyWounded": true,
+      "heavyToKiaRiskMultiplier": {
+        "value": 0.35,
+        "tag": "assumption",
+        "note": "допущение: стабилизация медиком снижает риск гибели тяжелораненого примерно до 35 % от исходного"
+      },
+      "stabilizationBonus": {
+        "value": 0.65,
+        "tag": "assumption",
+        "note": "допущение: доля риска, снимаемая стабилизацией (1 − 0,35)"
+      },
+      "hexesPerTurn": {
+        "value": 9,
+        "tag": "assumption",
+        "note": "допущение: санитарная машина идёт быстрее за счёт приоритета маршрута"
+      },
+      "evacSpeedMultiplier": {
+        "value": 1.25,
+        "tag": "assumption",
+        "note": "допущение: эвакуация на 25 % быстрее обычной"
+      },
+      "loadTurns": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: погрузка медицинского имущества занимает 1 ход"
+      },
+      "unloadTurns": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: выгрузка занимает 1 ход"
+      },
+      "boardTurns": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: подготовленный медик грузит раненых за 1 ход, но с меньшими потерями времени на месте"
+      },
+      "transferRateKgPerTurn": {
+        "value": 250,
+        "tag": "assumption",
+        "note": "допущение: экипаж передаёт до 250 кг за ход"
+      },
+      "supplyRangeHex": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: передача запасов — в том же или соседнем гексе"
+      },
+      "boardingRangeHex": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: посадка раненых — в том же или соседнем гексе"
+      },
+      "evacRangeHex": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: выгрузка раненых — только в гексе точки эвакуации"
+      },
+      "fuel": {
+        "tankL": {
+          "value": 150,
+          "tag": "assumption",
+          "note": "допущение: топливный бак санитарной машины около 150 л"
+        },
+        "consumptionLPer100Km": {
+          "value": 25,
+          "tag": "assumption",
+          "note": "допущение: расход около 25 л на 100 км"
+        },
+        "consumptionLPerHex": {
+          "value": 0.025,
+          "tag": "assumption",
+          "note": "допущение: 0,025 л на гекс 100 м"
+        },
+        "idleLPerTurn": {
+          "value": 0.5,
+          "tag": "assumption",
+          "note": "допущение: работа двигателя на месте около 2,5 л/ч ≈ 0,5 л за ход"
+        }
+      },
+      "moraleBonusPerEvacuated": {
+        "value": 1.5,
+        "tag": "assumption",
+        "note": "допущение: своевременный вывоз медиками заметно поддерживает мораль подразделения (шкала 0–100)"
+      },
+      "heavySavedMoraleBonus": {
+        "value": 1.5,
+        "tag": "assumption",
+        "note": "допущение: дополнительно за каждого стабилизированного и вывезенного тяжелораненого"
+      }
+    }
+  },
+  "sides": {
+    "zsu": {
+      "side": "zsu",
+      "name": "ЗСУ",
+      "roleIds": [
+        "vmto_truck",
+        "company_armored_reserve",
+        "med_casevac"
+      ],
+      "roleOverrides": {},
+      "note": "Параметры ролей берутся из общего раздела roles; отдельных значений для стороны нет."
+    },
+    "rf": {
+      "side": "rf",
+      "name": "РФ",
+      "roleIds": [
+        "vmto_truck",
+        "company_armored_reserve",
+        "med_casevac"
+      ],
+      "roleOverrides": {},
+      "note": "Параметры ролей берутся из общего раздела roles; отдельных значений для стороны нет."
+    }
+  },
+  "rules": {
+    "turnMinutes": {
+      "value": 12,
+      "tag": "assumption",
+      "note": "допущение: длительность хода 12 минут, как в остальных правилах"
+    },
+    "metersBetweenHexCenters": {
+      "value": 100,
+      "tag": "assumption",
+      "note": "допущение: расстояние между центрами соседних гексов 100 м"
+    },
+    "transfer": {
+      "defaultRangeHex": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: передача запасов — в том же или соседнем гексе"
+      },
+      "defaultRateKgPerTurn": {
+        "value": 500,
+        "tag": "assumption",
+        "note": "допущение: если у роли не задана своя скорость передачи"
+      },
+      "partialTransferAllowed": true
+    },
+    "conversion": {
+      "fuelKgPerL": {
+        "value": 0.84,
+        "tag": "assumption",
+        "note": "допущение: плотность дизельного топлива около 0,84 кг/л"
+      },
+      "waterKgPerL": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: 1 л воды ≈ 1 кг"
+      }
+    },
+    "boarding": {
+      "defaultRangeHex": {
+        "value": 1,
+        "tag": "assumption",
+        "note": "допущение: посадка раненых — в том же или соседнем гексе"
+      },
+      "priority": "heavy_first",
+      "allowEmergencyLightBoarding": true
+    },
+    "evacuation": {
+      "defaultRangeHex": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: выгрузка — только в гексе точки эвакуации"
+      },
+      "heavyDeteriorationRiskPerTurnUnstabilized": {
+        "value": 0.08,
+        "tag": "assumption",
+        "note": "допущение: нестабилизированный тяжелораненый без эвакуации имеет около 8 % риска гибели за ход"
+      },
+      "heavyDeteriorationRiskPerTurnStabilized": {
+        "value": 0.025,
+        "tag": "assumption",
+        "note": "допущение: после стабилизации медиком риск около 2,5 % за ход"
+      },
+      "lightDeteriorationRiskPerTurn": {
+        "value": 0.005,
+        "tag": "assumption",
+        "note": "допущение: легкораненый имеет малый риск ухудшения, около 0,5 % за ход"
+      },
+      "lightWorsensToHeavy": true,
+      "moraleBonusPerEvacuatedDefault": {
+        "value": 0.5,
+        "tag": "assumption",
+        "note": "допущение: базовый бонус морали за вывезенного раненого, если роль не задаёт свой"
+      },
+      "moraleMax": {
+        "value": 100,
+        "tag": "assumption",
+        "note": "допущение: мораль по шкале 0–100, как в правилах морали"
+      },
+      "moraleMin": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: мораль по шкале 0–100"
+      }
+    },
+    "shuttle": {
+      "states": [
+        "idle",
+        "loading_at_depot",
+        "en_route_to_target",
+        "unloading_at_target",
+        "boarding_wounded",
+        "returning_to_depot",
+        "evacuating_at_depot"
+      ],
+      "loopByDefault": true,
+      "loadAtDepot": true,
+      "boardWoundedAtTarget": true,
+      "arrivalRangeHex": {
+        "value": 0,
+        "tag": "assumption",
+        "note": "допущение: прибытие — в гекс назначения"
+      }
+    }
+  }
+}
