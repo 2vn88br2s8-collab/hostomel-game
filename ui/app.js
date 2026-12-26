@@ -2471,6 +2471,23 @@ async function main() {
     openAar: openAarModal,
   };
   window.HostomelProto = window.HostomelUI;
+
+  try {
+    const qp = new URLSearchParams(window.location.search);
+    const battle = qp.get("battle");
+    if (qp.get("play") === "1" || battle === "hostomel") {
+      startMatch("zsu");
+    } else if (battle === "tutorial") {
+      startScenarioMatch("tutorial_full_mechanics", "zsu");
+    } else if (battle === "irpin") {
+      startScenarioMatch("irpin_m07_bridge_2022", "zsu");
+    } else if (battle === "moshchun") {
+      startScenarioMatch("moshchun_2022", "zsu");
+    } else if (qp.get("tvd") === "1") {
+      $("menu").style.display = "none";
+      if (ui.campaignCtrl) ui.campaignCtrl.open();
+    }
+  } catch (_) {}
 }
 
 window.addEventListener("DOMContentLoaded", main);
