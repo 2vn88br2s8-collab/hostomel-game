@@ -39,7 +39,7 @@ function hypsometricRgb(t, isStrategic) {
   return [last[1], last[2], last[3]];
 }
 
-function buildTacticalTexture(world) {
+function buildTacticalTexture(world, options = {}) {
   const { fmap, widthM, heightM, isStrategic } = world;
   const { cols, rows, heights, minM, maxM } = fmap.dem;
   const texW = 2048;
@@ -211,8 +211,11 @@ function buildTacticalTexture(world) {
     }
   } else {
     // --- STRATEGIC NORTHERN THEATER TEXTURE ---
-    // Strategic 5 km hex grid translucent side tint (replaces old rectangular sector boxes)
-    if (fmap.hexGrid?.owners) {
+    // Strategic 5 km hex grid translucent side tint (replaces old rectangular sector boxes).
+    // The campaign 2.5D view draws its own live, more transparent control tint and frontline,
+    // so it asks for a clean base (options.cleanStrategicBase) with no baked tint / baked FLOT.
+    const cleanBase = !!options.cleanStrategicBase;
+    if (fmap.hexGrid?.owners && !cleanBase) {
       const hg = fmap.hexGrid;
       const ownerFill = {
         Z: "rgba(42, 126, 206, 0.24)",
@@ -274,7 +277,7 @@ function buildTacticalTexture(world) {
     }
 
     // DeepStateMap FLOT frontline
-    for (const seg of vec.flotSegments || []) {
+    for (const seg of cleanBase ? [] : vec.flotSegments || []) {
       drawLine(seg, "rgba(20, 10, 10, 0.78)", 7.0);
       drawLine(seg, "rgba(255, 86, 68, 0.95)", 3.8, [14, 8]);
     }
@@ -573,7 +576,7 @@ function buildClassicTopoTexture(world) {
   return texture;
 }
 
-export function createTerrain(world) {
+export function createTerrain(world, options = {}) {
   const { fmap, worldWidth, worldDepth, worldScale, baseElevM, defaultExag } = world;
   const { cols, rows, heights } = fmap.dem;
 
@@ -592,7 +595,7 @@ export function createTerrain(world) {
 
   applyExaggeration(defaultExag);
 
-  const tacticalTexture = buildTacticalTexture(world);
+  const tacticalTexture = buildTacticalTexture(world, options);
   let topoTexture = null;
   let textureMode = "tactical";
 

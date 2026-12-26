@@ -1,7 +1,8 @@
 // ui/geo25d_campaign_view.js — 2.5D-карта Північного ТВД для окна Кампании / ЛБЗ.
 // Загружает tools/geo_25d/data/north_theater.fmap (сетка 5-км гексов 83×47, реальный DEM),
 // синхронизирует раскраску контроля 5-км гексов с живыми секторами кампании, поддерживает
-// классическую топоподложку (100% офлайн), маркеры городов/секторов и тач/мышь управление.
+// тонкую пунктирную сетку 5-км гексов, выразительную линию фронта (ЛБС) и тач/мышь управление.
+// Старая топоподложка на стратегической карте ТВД не используется — только чистый 2.5D-рельеф.
 
 import * as THREE from "../tools/geo_25d/vendor/three.module.min.js";
 import { loadFmapUrl } from "../tools/geo_25d/src/map/MapLoader.js";
@@ -13,18 +14,12 @@ import { createCameraControls } from "../tools/geo_25d/src/controls/CameraContro
 
 const NORTH_FMAP_URL = "./tools/geo_25d/data/north_theater.fmap";
 
-const OWNER_FILL_TACTICAL = {
-  zsu: "rgba(52, 138, 246, 0.18)",
-  rf: "rgba(228, 62, 62, 0.18)",
-  contested: "rgba(245, 168, 36, 0.22)",
-  neutral: "rgba(100, 116, 139, 0.06)",
-};
-
-const OWNER_FILL_TOPO = {
-  zsu: "rgba(37, 99, 235, 0.14)",
-  rf: "rgba(220, 38, 38, 0.14)",
-  contested: "rgba(234, 148, 18, 0.18)",
-  neutral: "rgba(100, 116, 139, 0.04)",
+// Заметно прозрачная заливка контроля: рельеф, реки, озёра, дороги и города читаются сквозь неё.
+const OWNER_FILL = {
+  zsu: "rgba(52, 138, 246, 0.11)",
+  rf: "rgba(228, 62, 62, 0.11)",
+  contested: "rgba(245, 168, 36, 0.14)",
+  neutral: "rgba(100, 116, 139, 0.0)",
 };
 
 const OWNER_BADGE_STROKE = {
@@ -160,7 +155,8 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
   let disposed = false;
   let active = true;
   let loadingPromise = null;
-  let topoUnderlay = false;
+  // Старая топоподложка на стратегической карте ТВД отключена (всегда чистый 2.5D-рельеф).
+  const topoUnderlay = false;
   let cameraPreset = "25d";
   let showHexGrid = true;
   let currentExag = 38.0;
@@ -238,7 +234,7 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
   }
 
   function createControlOverlay() {
-    const texW = 1024;
+    const texW = 2048;
     const texH = Math.round((texW * world.heightM) / world.widthM);
     const canvas = document.createElement("canvas");
     canvas.width = texW;
@@ -247,6 +243,10 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
 
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
+    // Без мипмапов: тонкий пунктир сетки не замыливается в сплошную линию на маленьком экране телефона.
+    texture.generateMipmaps = false;
+    texture.minFilter = THREE.LinearFilter;
+    texture.magFilter = THREE.LinearFilter;
     texture.needsUpdate = true;
 
     const material = new THREE.MeshBasicMaterial({
@@ -274,7 +274,7 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
     const fmapSectors = world.fmap.campaign?.sectors || [];
 
     const liveById = new Map((lastCampaignState?.sectors || []).map((s) => [s.id, s]));
-    const palette = topoUnderlay ? OWNER_FILL_TOPO : OWNER_FILL_TACTICAL;
+    const palette = OWNER_FILL;
 
     ctx.clearRect(0, 0, texW, texH);
 
@@ -327,10 +327,10 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
           ctx.fill();
         }
         if (isSelSec) {
-          ctx.fillStyle = "rgba(251, 191, 36, 0.12)";
+          ctx.fillStyle = "rgba(251, 191, 36, 0.08)";
           ctx.fill();
-          ctx.strokeStyle = "rgba(251, 191, 36, 0.72)";
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.6)";
+          ctx.lineWidth = 1.6;
           ctx.stroke();
         } else if (isSalient) {
           ctx.strokeStyle = "rgba(220, 38, 38, 0.65)";
@@ -344,7 +344,230 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
       }
     }
 
+    if (showHexGrid) drawDashedHexGrid(ctx, toPxX, toPxY, cosA, sinA);
+    drawFrontlineOnOverlay(ctx, toPxX, toPxY);
+
     texture.needsUpdate = true;
+  }
+
+  // Тонкая пунктирная сетка 5-км гексов (рисуется в текстуре оверлея — всегда 1 px, без ограничений WebGL linewidth).
+  function drawDashedHexGrid(ctx, toPxX, toPxY, cosA, sinA) {
+    const hg = world.fmap.hexGrid;
+    ctx.save();
+    // Текстура 2048 px ужимается на экране (~0.5×), поэтому штрих ~11 px текстуры ≈ 5–6 px экрана.
+    const narrow = (container.clientWidth || window.innerWidth) < 640;
+    ctx.strokeStyle = narrow ? "rgba(240, 247, 255, 0.7)" : "rgba(236, 244, 255, 0.55)";
+    ctx.lineWidth = narrow ? 2.6 : 1.8;
+    ctx.setLineDash(narrow ? [16, 11] : [11, 8]);
+    ctx.beginPath();
+    for (let r = 0; r < hg.rows; r++) {
+      for (let c = 0; c < hg.cols; c++) {
+        const [cx, cy] = world.hexCenterM(c, r);
+        for (let e = 0; e < 6; e++) {
+          if (e >= 3 && c > 0 && r > 0) continue;
+          const i1 = (e + 1) % 6;
+          ctx.moveTo(toPxX(cx + cosA[e]), toPxY(cy + sinA[e]));
+          ctx.lineTo(toPxX(cx + cosA[i1]), toPxY(cy + sinA[i1]));
+        }
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ---- Линия фронта (ЛБС) -----------------------------------------------------
+  function hexOwnerResolver() {
+    const hg = world.fmap.hexGrid;
+    const fmapSectors = world.fmap.campaign?.sectors || [];
+    const liveById = new Map((lastCampaignState?.sectors || []).map((s) => [s.id, s]));
+    return (c, r) => {
+      if (c < 0 || r < 0 || c >= hg.cols || r >= hg.rows) return null;
+      const idx = r * hg.cols + c;
+      const sCh = hg.sectorIdx?.[idx];
+      const sIdx = sCh && sCh !== "." ? Number(sCh) : -1;
+      const fmapSec = sIdx >= 0 ? fmapSectors[sIdx] : null;
+      const liveSec = fmapSec ? liveById.get(fmapSec.id) : null;
+      if (liveSec?.owner) return liveSec.owner;
+      const ch = hg.owners?.[idx];
+      return ch === "Z" ? "zsu" : ch === "R" ? "rf" : ch === "C" ? "contested" : "neutral";
+    };
+  }
+
+  function sideOf(owner) {
+    if (owner === "rf") return "rf";
+    if (owner === "zsu" || owner === "contested") return "ua";
+    return "neutral";
+  }
+
+  // Рёбра 5-км гексов на стыке (ЗСУ | спорные) ↔ РФ — живая граница контроля.
+  function collectFrontEdgesM() {
+    const hg = world.fmap.hexGrid;
+    const ownerAt = hexOwnerResolver();
+    const cosA = [], sinA = [];
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i;
+      cosA.push(hg.hexS * Math.cos(a));
+      sinA.push(hg.hexS * Math.sin(a));
+    }
+    const edges = [];
+    const seen = new Set();
+    for (let r = 0; r < hg.rows; r++) {
+      for (let c = 0; c < hg.cols; c++) {
+        const side = sideOf(ownerAt(c, r));
+        if (side === "neutral") continue;
+        const [cx, cy] = world.hexCenterM(c, r);
+        for (let e = 0; e < 6; e++) {
+          const i1 = (e + 1) % 6;
+          const x0 = cx + cosA[e], y0 = cy + sinA[e];
+          const x1 = cx + cosA[i1], y1 = cy + sinA[i1];
+          const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+          const nb = world.mToHex(mx + (mx - cx) * 0.3, my + (my - cy) * 0.3);
+          if (!nb || (nb[0] === c && nb[1] === r)) continue;
+          const other = sideOf(ownerAt(nb[0], nb[1]));
+          if (other === "neutral" || other === side) continue;
+          const k0 = `${Math.round(x0)},${Math.round(y0)}`;
+          const k1 = `${Math.round(x1)},${Math.round(y1)}`;
+          const key = k0 < k1 ? `${k0}|${k1}` : `${k1}|${k0}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          edges.push([x0, y0, x1, y1]);
+        }
+      }
+    }
+    return edges;
+  }
+
+  // Сшиваем отдельные рёбра гексов в непрерывные ломаные линии фронта.
+  function chainEdges(edges) {
+    const key = (x, y) => `${Math.round(x)},${Math.round(y)}`;
+    const adj = new Map();
+    const pts = new Map();
+    edges.forEach((e, i) => {
+      const a = key(e[0], e[1]), b = key(e[2], e[3]);
+      pts.set(a, [e[0], e[1]]);
+      pts.set(b, [e[2], e[3]]);
+      if (!adj.has(a)) adj.set(a, []);
+      if (!adj.has(b)) adj.set(b, []);
+      adj.get(a).push({ i, to: b });
+      adj.get(b).push({ i, to: a });
+    });
+    const used = new Array(edges.length).fill(false);
+    const chains = [];
+    const walk = (start) => {
+      const chain = [pts.get(start)];
+      let cur = start;
+      for (;;) {
+        const nxt = (adj.get(cur) || []).find((l) => !used[l.i]);
+        if (!nxt) break;
+        used[nxt.i] = true;
+        chain.push(pts.get(nxt.to));
+        cur = nxt.to;
+        if (cur === start) break;
+      }
+      if (chain.length >= 2) chains.push(chain);
+    };
+    for (const [k, links] of adj) if (links.length !== 2) walk(k);
+    for (let i = 0; i < edges.length; i++) {
+      if (!used[i]) walk(key(edges[i][0], edges[i][1]));
+    }
+    return chains;
+  }
+
+  // Сглаживание Чайкина: убирает «лесенку» гекс-рёбер, линия фронта становится плавной.
+  function smoothChain(chain, iterations = 3) {
+    let pts = chain;
+    const closed = pts.length > 3 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 1;
+    for (let it = 0; it < iterations; it++) {
+      if (pts.length < 3) break;
+      const out = [];
+      if (!closed) out.push(pts[0]);
+      const n = closed ? pts.length - 1 : pts.length - 1;
+      for (let i = 0; i < n; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        if (!closed && i === 0) {
+          out.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]);
+          out.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
+          continue;
+        }
+        out.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]);
+        out.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
+      }
+      if (!closed) out.push(pts[pts.length - 1]);
+      else out.push(out[0]);
+      pts = out;
+    }
+    return pts;
+  }
+
+  // Скользящее среднее по длине линии: гасит «волну» гексовой лесенки, сохраняя ход ЛБС.
+  function relaxChain(chain, radiusM = 3200, stepM = 700) {
+    if (chain.length < 3) return chain;
+    const closed = chain.length > 3 && Math.hypot(chain[0][0] - chain[chain.length - 1][0], chain[0][1] - chain[chain.length - 1][1]) < 1;
+    // resample by arc length
+    const src = chain;
+    const rs = [src[0]];
+    for (let i = 0; i < src.length - 1; i++) {
+      const a = src[i], b = src[i + 1];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const n = Math.max(1, Math.round(len / stepM));
+      for (let k = 1; k <= n; k++) rs.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+    }
+    const n = rs.length;
+    const rad = Math.max(1, Math.round(radiusM / stepM));
+    const out = [];
+    const last = closed ? n - 1 : n;
+    for (let i = 0; i < last; i++) {
+      if (!closed && (i === 0 || i === last - 1)) { out.push(rs[i]); continue; }
+      let sx = 0, sy = 0, w = 0;
+      for (let d = -rad; d <= rad; d++) {
+        let j = i + d;
+        if (closed) j = ((j % last) + last) % last;
+        else if (j < 0 || j >= last) continue;
+        const wt = 1 - Math.abs(d) / (rad + 1);
+        sx += rs[j][0] * wt; sy += rs[j][1] * wt; w += wt;
+      }
+      out.push([sx / w, sy / w]);
+    }
+    if (closed) out.push(out[0]);
+    return out;
+  }
+
+  // Линия фронта (ЛБС) рисуется в текстуре оверлея, лежащей прямо на рельефе:
+  // плавная лента по живой границе гексов (ЗСУ/спорные) ↔ РФ.
+  function drawFrontlineOnOverlay(ctx, toPxX, toPxY) {
+    if (!world?.fmap?.hexGrid) return;
+    const narrow = (container.clientWidth || window.innerWidth) < 640;
+    const k = narrow ? 2.3 : 1.0;
+    const stroke = (lines, width, color) => {
+      if (!lines.length) return;
+      ctx.save();
+      ctx.beginPath();
+      for (const line of lines) {
+        if (!line || line.length < 2) continue;
+        ctx.moveTo(toPxX(line[0][0]), toPxY(line[0][1]));
+        for (let i = 1; i < line.length; i++) ctx.lineTo(toPxX(line[i][0]), toPxY(line[i][1]));
+      }
+      ctx.lineWidth = width * k;
+      ctx.strokeStyle = color;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const liveLines = chainEdges(collectFrontEdgesM()).map((ch) => smoothChain(relaxChain(ch, 4600), 2));
+    const flotLines = (world.fmap.vectors?.flotSegments || [])
+      .map((seg) => (Array.isArray(seg) ? seg : seg?.pts))
+      .filter((seg) => Array.isArray(seg) && seg.length >= 2);
+
+    // Архивная ЛБЗ DeepStateMap — тонкий тёмно-красный ориентир.
+    stroke(flotLines, 2.2, "rgba(90, 10, 10, 0.55)");
+
+    // Живая ЛБС: мягкое свечение, тёмная окантовка, яркая красно-оранжевая лента, светлая сердцевина.
+    stroke(liveLines, 22, "rgba(255, 59, 47, 0.20)");
+    stroke(liveLines, 12, "rgba(18, 2, 2, 0.95)");
+    stroke(liveLines, 7, "rgba(255, 42, 31, 1)");
+    stroke(liveLines, 2.2, "rgba(255, 214, 190, 0.95)");
   }
 
   function buildCityLandmarks() {
@@ -437,6 +660,11 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
     loadingPromise = (async () => {
       if (disposed) return;
       sceneCtx = createScene(container);
+      // Телефон: жесты одним/двумя пальцами обрабатывает карта, а не прокрутка страницы.
+      if (sceneCtx.renderer?.domElement) {
+        sceneCtx.renderer.domElement.style.touchAction = "none";
+      }
+      container.style.touchAction = "none";
       const aspect = (container.clientWidth || window.innerWidth) / Math.max(1, container.clientHeight || window.innerHeight);
       camCtrl = createCamera(aspect, requestRender);
       camCtrl.state.minDist = 42;
@@ -450,14 +678,18 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
       currentExag = world.defaultExag;
       computeSectorCentroids();
 
-      terrain = createTerrain(world);
-      if (topoUnderlay) terrain.setTextureMode("topo");
+      terrain = createTerrain(world, { cleanStrategicBase: true });
+      terrain.setTextureMode("tactical");
       sceneCtx.worldRoot.add(terrain.group);
 
       createControlOverlay();
 
       hexGrid = createHexGrid(world);
       hexGrid.group.visible = showHexGrid;
+      // Пунктирная сетка рисуется в оверлее (тонкая, чёткая); 3D-линии сетки скрываем, кольца hover/выбора оставляем.
+      for (const ch of hexGrid.group.children) {
+        if (ch.isLineSegments) ch.visible = false;
+      }
       sceneCtx.worldRoot.add(hexGrid.group);
 
       buildCityLandmarks();
@@ -545,14 +777,13 @@ export function createGeo25dCampaignView(container, callbacks = {}) {
     requestRender();
   }
 
-  function setTopoUnderlay(enabled) {
-    topoUnderlay = !!enabled;
-    if (terrain && !disposed) {
-      terrain.setTextureMode(topoUnderlay ? "topo" : "tactical");
-      redrawControlOverlay();
+  // Совместимость с campaign_screen.js: кнопка «Топокарта» на стратегической карте ТВД — безопасный no-op.
+  function setTopoUnderlay(_enabled) {
+    if (terrain && !disposed && terrain.getTextureMode?.() !== "tactical") {
+      terrain.setTextureMode("tactical");
       requestRender();
     }
-    return topoUnderlay;
+    return false;
   }
 
   function setPreset(mode) {

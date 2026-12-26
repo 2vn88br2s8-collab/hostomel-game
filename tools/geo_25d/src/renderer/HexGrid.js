@@ -54,9 +54,10 @@ export function createHexGrid(world) {
   const gridMat = new THREE.LineDashedMaterial({
     color: 0xe6f2ff,
     transparent: true,
-    opacity: world.isStrategic ? 0.22 : 0.15,
-    dashSize: world.isStrategic ? 1.1 : 0.42,
-    gapSize: world.isStrategic ? 0.9 : 0.36,
+    opacity: world.isStrategic ? 0.46 : 0.15,
+    // Strategic 5 km edges are ~1.9 world units long: short dashes give ~4 thin dashes per edge.
+    dashSize: world.isStrategic ? 0.26 : 0.42,
+    gapSize: world.isStrategic ? 0.2 : 0.36,
     depthWrite: false,
   });
   const gridLines = new THREE.LineSegments(gridGeo, gridMat);
