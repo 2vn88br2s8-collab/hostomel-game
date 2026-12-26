@@ -724,23 +724,12 @@ export function initCampaignScreen({
   }
 
   function syncMapModeUi() {
-    const is25d = mapMode === "25d";
     const host25d = container.querySelector("#campMap25dHost");
-    const canvas2d = container.querySelector("#campMapCanvas");
-    const attr2d = container.querySelector(".camp-map-attr");
-    const btnMode = container.querySelector("#campToggle25d");
     const btnAngle = container.querySelector("#campCamAngle");
 
-    if (host25d) host25d.style.display = is25d ? "block" : "none";
-    if (canvas2d) canvas2d.style.display = is25d ? "none" : "block";
-    if (attr2d) attr2d.style.display = is25d ? "none" : "block";
-    if (btnMode) {
-      btnMode.textContent = is25d ? "2D" : "2.5D";
-      btnMode.title = is25d ? "Переключить на 2D-карту" : "Переключить на 2.5D-рельеф";
-      btnMode.classList.toggle("active", is25d);
-    }
+    if (host25d) host25d.style.display = "block";
     if (btnAngle) {
-      btnAngle.style.display = is25d ? "flex" : "none";
+      btnAngle.style.display = "flex";
       const isTop = geo25d && geo25d.getPreset() === "top";
       btnAngle.textContent = isTop ? "2.5D" : "Сверху";
       btnAngle.classList.toggle("active", !!isTop);
@@ -775,19 +764,11 @@ export function initCampaignScreen({
     }
   }
 
-  function setMapMode(next) {
-    const target = next === "2d" ? "2d" : "25d";
-    mapMode = target;
-    if (target === "25d") {
-      destroyMap();
-      syncMapModeUi();
-      ensureGeo25dReady();
-    } else {
-      if (geo25d) geo25d.setActive(false);
-      syncMapModeUi();
-      attachMap();
-      scheduleDraw();
-    }
+  function setMapMode() {
+    mapMode = "25d";
+    destroyMap();
+    syncMapModeUi();
+    ensureGeo25dReady();
   }
 
   const missionList = Array.isArray(missions) ? missions : [];
@@ -1110,8 +1091,6 @@ export function initCampaignScreen({
         <!-- Полноэкранная карта ТВД (100dvh, без перехвата прокрутки страницы) -->
         <div class="tvd-map-layer" id="campMapWrap">
           <div id="campMap25dHost" class="camp-25d-host" aria-label="2.5D-карта Северного ТВД с гексами 5 км"></div>
-          <canvas id="campMapCanvas" role="img" aria-label="2D-карта ЛБЗ Северного ТВД"></canvas>
-          <div class="camp-map-attr" title="OpenTopoMap / OpenStreetMap">© OpenTopoMap · © OpenStreetMap</div>
         </div>
 
         <!-- Плавающий верхний левый HUD -->
@@ -1122,8 +1101,7 @@ export function initCampaignScreen({
               <strong>ТВД · Битва за Киев</strong>
             </div>
           </div>
-          <div class="tvd-mode-stack" aria-label="Режимы карты ТВД">
-            <button id="campToggle25d" class="tvd-glass-btn compact active" type="button" title="Переключить 2.5D / 2D">2D</button>
+          <div class="tvd-mode-stack" aria-label="Угол камеры карты ТВД">
             <button id="campCamAngle" class="tvd-glass-btn compact" type="button" title="Угол камеры">Сверху</button>
           </div>
         </div>
@@ -1183,9 +1161,6 @@ export function initCampaignScreen({
     container.querySelector("#campBackMenu")?.addEventListener("click", () => {
       close();
       if (onBackToMenu) onBackToMenu();
-    });
-    container.querySelector("#campToggle25d")?.addEventListener("click", () => {
-      setMapMode(mapMode === "25d" ? "2d" : "25d");
     });
     container.querySelector("#campCamAngle")?.addEventListener("click", () => {
       if (!geo25d) return;
