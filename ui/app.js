@@ -10,6 +10,7 @@ import { hexDistM } from "../engine/hex.js";
 
 import { createGame } from "../engine/index.js";
 import { createMap, COLS, ROWS } from "./map.js";
+import { createGeo25dView } from "./geo25d_view.js";
 import { hexAzimuth, hexDistTiles, squareToHex } from "../engine/hex.js";
 import { createOrders, ORDER_RU } from "./orders.js";
 import { $, GROUND_RU, SIDE_RU, clockFor, showWeather, cellInfoHtml, unitCardHtml, drawCardSymbol, fireBreakdownHtml, stateRu, explainHtml, flash, detectionHtml } from "./panels.js";
@@ -782,10 +783,85 @@ function setDetectCollapsed(c) {
   $("detectToggle").title = c ? "Развернуть" : "Свернуть";
 }
 
+function syncGeo25d() {
+  if (!ui.geo25d || ui.viewMode !== "25d" || !ui.game) return;
+  const v = V();
+  const hideForHandover = !ui.viewSide || v.phase === "menu" || (v.phase === "handover" && !ui.animating);
+  ui.geo25d.syncState({
+    view: hideForHandover ? null : v,
+    selectedId: ui.orders ? ui.orders.selectedId : null,
+    pendingOrder: ui.orders ? ui.orders.pending : null,
+    showUnits: ui.showUnits,
+    showGrid: ui.map ? ui.map.showGrid : true,
+  });
+}
+
+async function setViewMode(mode) {
+  const next = mode === "25d" ? "25d" : "2d";
+  if (ui.viewMode === next && (next === "2d" || (ui.geo25d && ui.geo25d.isActive()))) return;
+  ui.viewMode = next;
+  const is25d = next === "25d";
+  const mapCanvas = $("map");
+  const hud = $("geo25dHud");
+  if (mapCanvas) mapCanvas.style.display = is25d ? "none" : "block";
+  if (hud) hud.style.display = is25d ? "flex" : "none";
+  if ($("btnToggle25d")) $("btnToggle25d").classList.toggle("active", is25d);
+  if ($("mToggle25d")) $("mToggle25d").classList.toggle("active", is25d);
+
+  if (is25d) {
+    if (!ui.geo25d && $("geo25dWrap")) {
+      ui.geo25d = createGeo25dView($("geo25dWrap"), {
+        onHexClick: (hex, button, shift) => {
+          if (hex) handleClick(hex, button, shift);
+        },
+        onHexHover: (hex) => {
+          const changed = JSON.stringify(hex) !== JSON.stringify(ui.hover);
+          ui.hover = hex;
+          if (changed) updateExplain();
+        },
+      });
+    }
+    if (ui.geo25d) {
+      ui.geo25d.setGrid(ui.map ? ui.map.showGrid : true);
+      ui.geo25d.setUnits(ui.showUnits);
+      await ui.geo25d.show();
+      syncGeo25d();
+      syncTopoUnderlayUi();
+    }
+  } else {
+    if (ui.geo25d) ui.geo25d.hide();
+    if (ui.map) {
+      ui.map.resize();
+      ui.map.draw();
+    }
+    syncTopoUnderlayUi();
+  }
+}
+
+function syncTopoUnderlayUi() {
+  const is25d = ui.viewMode === "25d";
+  const on = is25d
+    ? (ui.geo25d ? ui.geo25d.getTopoUnderlay() : false)
+    : (ui.map ? ui.map.showTopoUnderlay : true);
+  if ($("topoUnderlay")) $("topoUnderlay").checked = !!on;
+  if ($("g25TopoBtn")) $("g25TopoBtn").classList.toggle("active", !!(ui.geo25d && ui.geo25d.getTopoUnderlay()));
+}
+
+function setTopoUnderlay(enabled) {
+  const on = !!enabled;
+  if (ui.viewMode === "25d" && ui.geo25d) {
+    ui.geo25d.setTopoUnderlay(on);
+  } else if (ui.map) {
+    ui.map.setTopoUnderlay(on);
+  }
+  syncTopoUnderlayUi();
+}
+
 function refresh() {
   updateHud(); updateExplain(); updateDetection();
   if (ui.viewSide && V().phase === "handover" && !ui.animating) for (const id of ["unitList", "unitCard", "explainBody", "detectBody", "turnLog"]) $(id).innerHTML = "";
   ui.map.draw();
+  if (ui.viewMode === "25d" && ui.geo25d) syncGeo25d();
 }
 
 /** Погода VWTF и свет текущего хода — в заголовке левой панели. */
@@ -1380,7 +1456,7 @@ function bindInput() {
   }, { passive: false });
 
   canvas.addEventListener("touchcancel", () => { touchState = null; });
-  window.addEventListener("resize", () => { ui.map.resize(); updateStatus(); });
+  window.addEventListener("resize", () => { ui.map.resize(); if (ui.geo25d && ui.viewMode === "25d") ui.geo25d.resize(); updateStatus(); });
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && ui.orders.selectedId && V().phase === "plan") { ui.orders.select(null); refresh(); }
     if (e.key === "Shift") { ui.hoverShift = true; ui.map.draw(); }
@@ -1388,15 +1464,49 @@ function bindInput() {
   window.addEventListener("keyup", (e) => { if (e.key === "Shift") { ui.hoverShift = false; ui.map.draw(); } });
 
   const setZoom = (z, sx, sy) => { ui.map.setZoom(z, sx, sy); updateStatus(); };
-  $("zin").onclick = () => setZoom(ui.map.zoom + 1);
-  $("zout").onclick = () => setZoom(ui.map.zoom - 1);
-  $("grid").onchange = (e) => ui.map.setGrid(e.target.checked);
+  const doZoomIn = () => { if (ui.viewMode === "25d" && ui.geo25d) ui.geo25d.zoomBy(0.76); else setZoom(ui.map.zoom + 1); };
+  const doZoomOut = () => { if (ui.viewMode === "25d" && ui.geo25d) ui.geo25d.zoomBy(1.32); else setZoom(ui.map.zoom - 1); };
+  const centerMapOn = (col, row, z) => {
+    ui.map.centerOn(col, row, z);
+    if (ui.viewMode === "25d" && ui.geo25d) ui.geo25d.centerOnHex(col, row, 105);
+  };
+  $("zin").onclick = doZoomIn;
+  $("zout").onclick = doZoomOut;
+  if ($("topoUnderlay")) $("topoUnderlay").onchange = (e) => setTopoUnderlay(e.target.checked);
+  $("grid").onchange = (e) => { ui.map.setGrid(e.target.checked); if (ui.geo25d) ui.geo25d.setGrid(e.target.checked); };
   $("debug").onchange = (e) => { ui.map.setDebug(e.target.checked); $("legend").style.display = e.target.checked ? "block" : "none"; };
-  $("units").onchange = (e) => { ui.showUnits = e.target.checked; ui.map.draw(); };
-  $("airport").onclick = () => { const c = squareToHex(63, 25); ui.map.centerOn(c[0], c[1], 15); };
-  $("hostomel").onclick = () => { const c = squareToHex(111, 42); ui.map.centerOn(c[0], c[1], 15); };
-  $("bucha").onclick = () => { const c = squareToHex(77, 84); ui.map.centerOn(c[0], c[1], 15); };
-  $("all").onclick = () => { ui.map.fitAll(); updateStatus(); };
+  $("units").onchange = (e) => { ui.showUnits = e.target.checked; ui.map.draw(); if (ui.geo25d) ui.geo25d.setUnits(e.target.checked); };
+  $("airport").onclick = () => { const c = squareToHex(63, 25); centerMapOn(c[0], c[1], 15); };
+  $("hostomel").onclick = () => { const c = squareToHex(111, 42); centerMapOn(c[0], c[1], 15); };
+  $("bucha").onclick = () => { const c = squareToHex(77, 84); centerMapOn(c[0], c[1], 15); };
+  $("all").onclick = () => { ui.map.fitAll(); if (ui.viewMode === "25d" && ui.geo25d) ui.geo25d.fitAll(); updateStatus(); };
+
+  if ($("btnToggle25d")) $("btnToggle25d").onclick = () => setViewMode(ui.viewMode === "25d" ? "2d" : "25d");
+  if ($("mToggle25d")) $("mToggle25d").onclick = () => setViewMode(ui.viewMode === "25d" ? "2d" : "25d");
+  if ($("g25TopoBtn")) $("g25TopoBtn").onclick = () => { if (ui.geo25d) setTopoUnderlay(!ui.geo25d.getTopoUnderlay()); };
+  if ($("g25Cam25d")) $("g25Cam25d").onclick = () => {
+    if (!ui.geo25d) return;
+    ui.geo25d.setPreset("25d");
+    $("g25Cam25d").classList.add("active");
+    if ($("g25CamTop")) $("g25CamTop").classList.remove("active");
+  };
+  if ($("g25CamTop")) $("g25CamTop").onclick = () => {
+    if (!ui.geo25d) return;
+    ui.geo25d.setPreset("top");
+    $("g25CamTop").classList.add("active");
+    if ($("g25Cam25d")) $("g25Cam25d").classList.remove("active");
+  };
+  if ($("g25LightBtn")) $("g25LightBtn").onclick = () => {
+    if (!ui.geo25d) return;
+    const mode = ui.geo25d.cycleLighting();
+    const labels = { day: "День", dusk: "Сумерки", thermal: "ТПВ" };
+    $("g25LightBtn").textContent = labels[mode] || mode;
+  };
+  if ($("g25DemSlider")) $("g25DemSlider").oninput = (e) => {
+    if (ui.geo25d) ui.geo25d.setExaggeration(parseFloat(e.target.value));
+  };
+  if ($("g25ZoomIn")) $("g25ZoomIn").onclick = doZoomIn;
+  if ($("g25ZoomOut")) $("g25ZoomOut").onclick = doZoomOut;
   $("wprev").onclick = () => { ui.weatherTurn = Math.max(1, ui.weatherTurn - 1); showWeather(ui.data.weather, ui.weatherTurn); };
   $("wnext").onclick = () => { ui.weatherTurn = Math.min(ui.data.scenario.turns || ui.data.weather.turns.length, ui.weatherTurn + 1); showWeather(ui.data.weather, ui.weatherTurn); };
 
@@ -1491,12 +1601,12 @@ function bindInput() {
   $("toMenu").onclick = () => showMenu(true);
   if ($("mToMenu")) $("mToMenu").onclick = () => showMenu(true);
   if ($("mEndTurn")) $("mEndTurn").onclick = endPlanning;
-  if ($("mZoomIn")) $("mZoomIn").onclick = () => setZoom(ui.map.zoom + 1);
-  if ($("mZoomOut")) $("mZoomOut").onclick = () => setZoom(ui.map.zoom - 1);
+  if ($("mZoomIn")) $("mZoomIn").onclick = doZoomIn;
+  if ($("mZoomOut")) $("mZoomOut").onclick = doZoomOut;
   if ($("mCenter")) $("mCenter").onclick = () => {
     const sel = ui.orders.selectedId ? V().units.find((u) => u.id === ui.orders.selectedId) : null;
-    if (sel) ui.map.centerOn(sel.x, sel.y, Math.max(ui.map.zoom, 15));
-    else { const c = squareToHex(66, 26); ui.map.centerOn(c[0], c[1], 14); }
+    if (sel) centerMapOn(sel.x, sel.y, Math.max(ui.map.zoom, 15));
+    else { const c = squareToHex(66, 26); centerMapOn(c[0], c[1], 14); }
   };
   if ($("mWeatherToggle")) $("mWeatherToggle").onclick = () => {
     $("weather").classList.toggle("mobile-open");
@@ -1509,6 +1619,7 @@ function bindInput() {
     ui.orders.select(u.id);
     ui.detTarget = null;
     ui.map.centerOn(u.x, u.y);
+    if (ui.viewMode === "25d" && ui.geo25d) ui.geo25d.centerOnHex(u.x, u.y, 95);
     refresh();
   });
   $("saveExport").onclick = exportSave;
@@ -1663,7 +1774,11 @@ async function main() {
     confirm() { const r = ui.orders.confirm(); refresh(); return r; },
     hold() { const r = ui.orders.hold(); refresh(); return r; },
     endPlanning, continueHandover,
-    centerOn: (c, r, z) => ui.map.centerOn(c, r, z),
+    centerOn: (c, r, z) => { ui.map.centerOn(c, r, z); if (ui.viewMode === "25d" && ui.geo25d) ui.geo25d.centerOnHex(c, r, 105); },
+    setViewMode,
+    getViewMode: () => ui.viewMode || "2d",
+    setTopoUnderlay,
+    geo25d: () => ui.geo25d,
     screenOf(x, y) { return ui.map.center(x, y); },
     save: () => ui.game.save(),
     load: applySave,

@@ -30,7 +30,7 @@ export function createMap(canvas, opts = {}) {
   const ctx = canvas.getContext("2d");
   let zoom = 15, cx = 0, cy = 0;
   let cells = null, groundState = "dry";
-  let showGrid = true, showDebug = false;
+  let showGrid = true, showDebug = false, showTopoUnderlay = true;
   const tiles = new Map();
   let tilesLoaded = 0, tilesFailed = 0;
   let drawOverlay = opts.drawOverlay || null;
@@ -261,11 +261,32 @@ export function createMap(canvas, opts = {}) {
     ctx.strokeRect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]);
   }
 
+  function drawTacticalBase() {
+    if (!cells) return;
+    const colors = {
+      forest: "#98b882",
+      buildings: "#c6bab2",
+      road: "#d8c89e",
+      runway: "#adb4bc",
+      water: "#7cb4dc",
+      marsh: "#a2c6ba",
+      bridge: "#c8b288",
+      railway: "#9e988e",
+      field: "#d9d6c0",
+    };
+    forEachVisible((c, r) => {
+      const cell = cells[r][c];
+      ctx.fillStyle = colors[cell && cell.terrain] || "#d9d6c0";
+      fillHex(ctx, c, r, 1.03);
+    });
+  }
+
   function drawNow() {
     pending = false;
     ctx.fillStyle = "#d8d4c8";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    drawTiles();
+    if (showTopoUnderlay) drawTiles();
+    else drawTacticalBase();
     if (showDebug) drawDebug();
     if (showGrid) drawGrid();
     if (drawOverlay) drawOverlay(ctx);
@@ -289,8 +310,10 @@ export function createMap(canvas, opts = {}) {
     cell(col, row) { return cells && cells[row] ? cells[row][col] : null; },
     setGrid(v) { showGrid = v; draw(); },
     setDebug(v) { showDebug = v; draw(); },
+    setTopoUnderlay(v) { showTopoUnderlay = !!v; draw(); },
     get showGrid() { return showGrid; },
     get showDebug() { return showDebug; },
+    get showTopoUnderlay() { return showTopoUnderlay; },
     setOverlay(fn) { drawOverlay = fn; },
     tileStats: () => window.__tiles || {},
   };
