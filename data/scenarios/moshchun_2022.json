@@ -1,0 +1,664 @@
+{
+  "schema": "hostomel-scenario-v3-hex",
+  "id": "moshchun_2022",
+  "name": "Битва за Мощун: форсирование р. Ирпень (11–14.03.2022)",
+  "shortName": "Битва за Мощун (03.2022)",
+  "category": "historical",
+  "difficulty": "hard",
+  "difficultyLabel": "Высокая сложность",
+  "scale": "battalion",
+  "scaleLabel": "Крупный (сводный батальон vs БТГр, 14 vs 16)",
+  "historicalBasis": "11–14 марта 2022 года: ключевое сражение битвы за Киев. Российская БТГр десанта и морской пехоты при массированной поддержке артиллерии 122/152 мм форсировала р. Ирпень и захватила западную часть леса у Мощуна. Сводный батальон обороны (72 ОМБр, ССО, НГУ) в разрушаемой застройке и полевых укреплениях остановил прорыв к Оболони и выбил противника за реку.",
+  "map": "data/map.json",
+  "terrain": "data/terrain.json",
+  "rules": "data/rules.json",
+  "unitTypes": "data/unit_types.json",
+  "cells": "data/cells.json",
+  "weatherFile": "data/weather.json",
+  "weapons": "data/weapons.json",
+  "grid": {
+    "type": "hex",
+    "orientation": "flat",
+    "offset": "odd-q",
+    "coords": "offset",
+    "metersBetweenCenters": 100,
+    "columns": 185,
+    "rows": 120
+  },
+  "turns": 30,
+  "turnMinutes": 12,
+  "startLocalTime": "07:00",
+  "startLocalTimeTag": "12.03.2022",
+  "defaultCamera": {
+    "x": 164,
+    "y": 24,
+    "zoom": 14
+  },
+  "objectiveLabel": "Село Мощун (плацдарм р. Ирпень)",
+  "objectiveCells": [
+    [
+      166,
+      22
+    ],
+    [
+      167,
+      22
+    ],
+    [
+      168,
+      22
+    ],
+    [
+      166,
+      24
+    ],
+    [
+      167,
+      24
+    ],
+    [
+      168,
+      24
+    ],
+    [
+      169,
+      24
+    ],
+    [
+      167,
+      26
+    ],
+    [
+      168,
+      26
+    ]
+  ],
+  "jfsQuota": {
+    "zsu": 4,
+    "rf": 4
+  },
+  "sides": {
+    "zsu": {
+      "name": "ЗСУ (Сводный батальон Мощуна)",
+      "role": "defenders",
+      "color": "blue",
+      "affiliation": "friendly",
+      "description": "Сводный батальон обороны в Мощуне и восточном лесу. Задача: удержать село Мощун под плотным огнём 122/152 мм, сохранить боеспособность в разрушаемой застройке, сорвать форсирование и отбросить БТГр противника."
+    },
+    "rf": {
+      "name": "РФ (Штурмовая БТГр)",
+      "role": "attackers",
+      "color": "red",
+      "affiliation": "hostile",
+      "description": "Усиленная БТГр на восточном берегу р. Ирпень. Задача: проделать проходы в минных полях, сломить укреплённые узлы ЗСУ артиллерией и захватить село Мощун к концу 30-го хода."
+    }
+  },
+  "keyPoints": [
+    {
+      "id": "moshchun_center",
+      "label": "Мощун (главный узел)",
+      "x": 168,
+      "y": 24,
+      "kind": "objective",
+      "note": "Ключевой узел обороны на подступах к Киеву (Оболонь)."
+    },
+    {
+      "id": "moshchun_crossing",
+      "label": "Переправа р. Ирпень",
+      "x": 148,
+      "y": 32,
+      "kind": "bridge",
+      "note": "Понтонно-мостовой участок форсирования р. Ирпень."
+    },
+    {
+      "id": "moshchun_forest",
+      "label": "Мощунский лес",
+      "x": 158,
+      "y": 24,
+      "kind": "village"
+    }
+  ],
+  "fortifications": [
+    {
+      "x": 166,
+      "y": 24,
+      "level": "fortified",
+      "side": "zsu"
+    },
+    {
+      "x": 168,
+      "y": 22,
+      "level": "prepared",
+      "side": "zsu"
+    },
+    {
+      "x": 168,
+      "y": 26,
+      "level": "prepared",
+      "side": "zsu"
+    },
+    {
+      "x": 164,
+      "y": 20,
+      "level": "hasty",
+      "side": "zsu"
+    },
+    {
+      "x": 164,
+      "y": 28,
+      "level": "hasty",
+      "side": "zsu"
+    },
+    {
+      "x": 152,
+      "y": 24,
+      "level": "hasty",
+      "side": "rf"
+    },
+    {
+      "x": 152,
+      "y": 30,
+      "level": "hasty",
+      "side": "rf"
+    }
+  ],
+  "minefields": [
+    {
+      "x": 162,
+      "y": 22,
+      "type": "anti_tank",
+      "side": "zsu",
+      "controllable": true,
+      "armed": true,
+      "detectedBy": [
+        "zsu"
+      ]
+    },
+    {
+      "x": 162,
+      "y": 24,
+      "type": "mixed",
+      "side": "zsu",
+      "controllable": false,
+      "armed": true,
+      "detectedBy": [
+        "zsu"
+      ]
+    },
+    {
+      "x": 162,
+      "y": 26,
+      "type": "anti_tank",
+      "side": "zsu",
+      "controllable": true,
+      "armed": true,
+      "detectedBy": [
+        "zsu"
+      ]
+    },
+    {
+      "x": 160,
+      "y": 28,
+      "type": "anti_personnel",
+      "side": "zsu",
+      "controllable": false,
+      "armed": true,
+      "detectedBy": [
+        "zsu"
+      ]
+    },
+    {
+      "x": 156,
+      "y": 20,
+      "type": "mixed",
+      "side": "rf",
+      "controllable": false,
+      "armed": true,
+      "detectedBy": [
+        "rf"
+      ]
+    }
+  ],
+  "units": [
+    {
+      "id": "msh_zsu_hq",
+      "side": "zsu",
+      "type": "hq",
+      "name": "КСП батальона (вост. Мощун)",
+      "x": 176,
+      "y": 24,
+      "facing": 270
+    },
+    {
+      "id": "msh_zsu_inf1",
+      "side": "zsu",
+      "type": "infantry",
+      "name": "1-й взвод (северный узел Мощуна)",
+      "x": 168,
+      "y": 22,
+      "facing": 270,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmp",
+            "present": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_zsu_inf2",
+      "side": "zsu",
+      "type": "infantry",
+      "name": "2-й взвод (центр Мощуна — ДОТ)",
+      "x": 166,
+      "y": 24,
+      "facing": 270,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmp",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_zsu_inf3",
+      "side": "zsu",
+      "type": "infantry",
+      "name": "3-й взвод (южная окраина)",
+      "x": 168,
+      "y": 26,
+      "facing": 280,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmp",
+            "present": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_zsu_inf4",
+      "side": "zsu",
+      "type": "infantry",
+      "name": "4-й взвод НГУ (северный лес)",
+      "x": 164,
+      "y": 20,
+      "facing": 260,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmp",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_zsu_inf5",
+      "side": "zsu",
+      "type": "infantry",
+      "name": "5-й взвод ТрО (южная просека)",
+      "x": 164,
+      "y": 28,
+      "facing": 285,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmp",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_zsu_res",
+      "side": "zsu",
+      "type": "mech",
+      "name": "Бронегруппа резерва (контратака)",
+      "x": 174,
+      "y": 20,
+      "facing": 270,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmp",
+            "present": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_zsu_atgm1",
+      "side": "zsu",
+      "type": "atgm",
+      "name": "1-й расчёт ПТРК (север)",
+      "x": 170,
+      "y": 17,
+      "facing": 255,
+      "composition": {
+        "equipment": [
+          {
+            "id": "atgm",
+            "present": 2
+          },
+          {
+            "id": "btr",
+            "present": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_zsu_atgm2",
+      "side": "zsu",
+      "type": "atgm",
+      "name": "2-й расчёт ПТРК (юг)",
+      "x": 170,
+      "y": 28,
+      "facing": 290,
+      "composition": {
+        "equipment": [
+          {
+            "id": "atgm",
+            "present": 2
+          },
+          {
+            "id": "btr",
+            "present": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_zsu_recon1",
+      "side": "zsu",
+      "type": "recon",
+      "name": "Группа ССО (разведка/корректировка)",
+      "x": 164,
+      "y": 24,
+      "facing": 270
+    },
+    {
+      "id": "msh_zsu_eng",
+      "side": "zsu",
+      "type": "recon",
+      "name": "Инженерно-сапёрная группа",
+      "x": 170,
+      "y": 24,
+      "facing": 270,
+      "role": "engineer"
+    },
+    {
+      "id": "msh_zsu_pzrk",
+      "side": "zsu",
+      "type": "manpads",
+      "name": "Отделение ПЗРК",
+      "x": 174,
+      "y": 26,
+      "facing": 270,
+      "composition": {
+        "equipment": [
+          {
+            "id": "igla",
+            "present": 3
+          },
+          {
+            "id": "bmp",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_zsu_mort1",
+      "side": "zsu",
+      "type": "mortar",
+      "name": "1-й миномётный взвод 120 мм",
+      "x": 176,
+      "y": 18,
+      "facing": 265
+    },
+    {
+      "id": "msh_zsu_mort2",
+      "side": "zsu",
+      "type": "mortar",
+      "name": "2-й миномётный взвод 120 мм",
+      "x": 176,
+      "y": 30,
+      "facing": 275
+    },
+    {
+      "id": "msh_rf_hq",
+      "side": "rf",
+      "type": "hq",
+      "name": "КП штурмовой БТГр",
+      "x": 150,
+      "y": 24,
+      "facing": 90
+    },
+    {
+      "id": "msh_rf_bmd1",
+      "side": "rf",
+      "type": "mech",
+      "name": "1-я бронегруппа БМД (север)",
+      "x": 154,
+      "y": 16,
+      "facing": 95,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmd",
+            "present": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_rf_bmd2",
+      "side": "rf",
+      "type": "mech",
+      "name": "2-я бронегруппа БМД (центр)",
+      "x": 154,
+      "y": 22,
+      "facing": 90,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmd",
+            "present": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_rf_bmd3",
+      "side": "rf",
+      "type": "mech",
+      "name": "3-я бронегруппа БМД (юг)",
+      "x": 154,
+      "y": 29,
+      "facing": 80,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmd",
+            "present": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_rf_dsh1",
+      "side": "rf",
+      "type": "airassault",
+      "name": "1-й ДШВ (северный охват)",
+      "x": 156,
+      "y": 16,
+      "facing": 100,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmd",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_rf_dsh2",
+      "side": "rf",
+      "type": "airassault",
+      "name": "2-й ДШВ (просека север)",
+      "x": 156,
+      "y": 22,
+      "facing": 90,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmd",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_rf_dsh3",
+      "side": "rf",
+      "type": "airassault",
+      "name": "3-й ДШВ (главный удар)",
+      "x": 156,
+      "y": 26,
+      "facing": 90,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmd",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_rf_dsh4",
+      "side": "rf",
+      "type": "airassault",
+      "name": "4-й ДШВ (южный лес)",
+      "x": 156,
+      "y": 32,
+      "facing": 75,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmd",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_rf_dsh5",
+      "side": "rf",
+      "type": "airassault",
+      "name": "5-й взвод морской пехоты (2-й эшелон)",
+      "x": 152,
+      "y": 22,
+      "facing": 90,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmd",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_rf_dsh6",
+      "side": "rf",
+      "type": "airassault",
+      "name": "6-й взвод морской пехоты (резерв)",
+      "x": 152,
+      "y": 28,
+      "facing": 85,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmd",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "msh_rf_recon",
+      "side": "rf",
+      "type": "recon",
+      "name": "Разведгруппа БТГр",
+      "x": 158,
+      "y": 24,
+      "facing": 90
+    },
+    {
+      "id": "msh_rf_eng",
+      "side": "rf",
+      "type": "recon",
+      "name": "Штурмовая сапёрная группа (разграждение)",
+      "x": 158,
+      "y": 26,
+      "facing": 90,
+      "role": "engineer"
+    },
+    {
+      "id": "msh_rf_ptrk1",
+      "side": "rf",
+      "type": "atgm",
+      "name": "1-й расчёт ПТРК",
+      "x": 152,
+      "y": 18,
+      "facing": 90
+    },
+    {
+      "id": "msh_rf_ptrk2",
+      "side": "rf",
+      "type": "atgm",
+      "name": "2-й расчёт ПТРК",
+      "x": 152,
+      "y": 32,
+      "facing": 80
+    },
+    {
+      "id": "msh_rf_pzrk",
+      "side": "rf",
+      "type": "manpads",
+      "name": "Отделение ПЗРК переправы",
+      "x": 148,
+      "y": 32,
+      "facing": 90
+    },
+    {
+      "id": "msh_rf_mort",
+      "side": "rf",
+      "type": "mortar",
+      "name": "Миномётная батарея 120 мм",
+      "x": 150,
+      "y": 28,
+      "facing": 90
+    }
+  ],
+  "victory": {
+    "checkAtEndOfTurn": 30,
+    "runwayControl": {
+      "minAttackerUnitsOnRunway": 2,
+      "noDefenderOnRunway": true,
+      "noDefenderAdjacentToRunway": true,
+      "holdTurnsRequired": 3,
+      "text": "РФ побеждает, если захватит и удержит село Мощун к концу 30-го хода (не менее 2 боеспособных отрядов в зоне Мощуна без ЗСУ на соседних гексах). ЗСУ побеждают, удержав Мощун 3 хода без противника в зоне или сорвав наступление."
+    },
+    "otherwise": "При удержании Мощуна побеждает оборона (ЗСУ)."
+  },
+  "events": []
+}

@@ -3,6 +3,7 @@ import { initMainMenu } from "./main_menu.js";
 import { loadCampaignState } from "../engine/campaign.js";
 import { initCampaignScreen } from "./campaign_screen.js";
 import { initMdmpScreen } from "./mdmp_screen.js";
+import { createTutorialCoach } from "./tutorial_coach.js";
 import { renderJfsPanel, drawFireSupportOverlay, renderCausalLog, renderAarModal } from "./jfs_aar_ui.js";
 import { createRadialMenu } from "./radial_menu.js";
 import { hexDistM } from "../engine/hex.js";
@@ -50,13 +51,16 @@ async function loadCampaignAndPlanningData() {
   const fetchJson = async (p) => {
     try { const r = await fetch(p); return r.ok ? await r.json() : null; } catch (_) { return null; }
   };
-  const [campaignData, mdmp, checklists, tlp] = await Promise.all([
+  const [expandedCamp, fallbackCamp, scenariosIndex, mdmp, checklists, tlp] = await Promise.all([
+    fetchJson("data/campaign/kyiv_2022_expanded.json"),
     fetchJson("data/campaign/kyiv_2022_test.json"),
+    fetchJson("data/scenarios/index.json"),
     fetchJson("data/planning/mdmp_simplified.json"),
     fetchJson("data/planning/checklists.json"),
     fetchJson("data/planning/tlp_steps.json"),
   ]);
-  return { campaignData, planningData: { mdmp, checklists, tlp } };
+  const campaignData = expandedCamp || fallbackCamp;
+  return { campaignData, scenariosIndex, planningData: { mdmp, checklists, tlp } };
 }
 
 function estimateBattleStatsForReport() {
@@ -702,6 +706,13 @@ function openUnitListDrawer() {
 }
 
 function handleRadialAction(item, u) {
+  if (ui.tutorialCoach && item && item.id) {
+    if (item.id.startsWith("maneuver_")) ui.tutorialCoach.recordEvent("order_move");
+    else if (item.id === "def_dig") ui.tutorialCoach.recordEvent("order_dig");
+    else if (item.id === "def_mines") ui.tutorialCoach.recordEvent("order_mine");
+    else if (item.id === "def_breach") ui.tutorialCoach.recordEvent("order_breach");
+    else if (item.id === "fire_target" || item.id === "fire_prep") ui.tutorialCoach.recordEvent("order_fire");
+  }
   if (!item || !u) return;
   ui.orders.select(u.id);
   ui.jfsEffectId = null;
@@ -1100,6 +1111,7 @@ function syncGeo25d() {
 }
 
 async function setViewMode(mode) {
+  if (ui.tutorialCoach) ui.tutorialCoach.recordEvent("ui_view_toggle");
   const next = mode === "25d" ? "25d" : "2d";
   if (ui.viewMode === next && (next === "2d" || (ui.geo25d && ui.geo25d.isActive()))) return;
   ui.viewMode = next;
@@ -1215,6 +1227,43 @@ function updateStatus(st) {
 }
 
 // ---------------- ход партии ----------------
+ui.scenariosCache = {};
+ui.activeScenarioId = "hostomel_2022_02_24";
+
+async function loadScenarioById(scenarioId) {
+  const id = scenarioId || "hostomel_2022_02_24";
+  if (id === "hostomel_2022_02_24" && ui.defaultScenario) {
+    ui.data.scenario = ui.defaultScenario;
+    ui.activeScenarioId = id;
+    return ui.defaultScenario;
+  }
+  if (ui.scenariosCache[id]) {
+    ui.data.scenario = ui.scenariosCache[id];
+    ui.activeScenarioId = id;
+    return ui.scenariosCache[id];
+  }
+  const entry = (ui.scenariosIndex && ui.scenariosIndex.missions || []).find((m) => m.id === id);
+  if (!entry || !entry.file) {
+    if (ui.defaultScenario) ui.data.scenario = ui.defaultScenario;
+    ui.activeScenarioId = "hostomel_2022_02_24";
+    return ui.data.scenario;
+  }
+  const sc = await loadJson(entry.file);
+  ui.scenariosCache[id] = sc;
+  ui.data.scenario = sc;
+  ui.activeScenarioId = id;
+  return sc;
+}
+
+async function startScenarioMatch(scenarioId, mode = "zsu", mdmpContext = null) {
+  try {
+    await loadScenarioById(scenarioId);
+  } catch (e) {
+    flash("Не удалось загрузить миссию: " + e.message);
+  }
+  startMatch(mode, mdmpContext);
+}
+
 function startMatch(mode, mdmpContext = null) {
   newGame();
   ui.game.startMatch(mode);
@@ -1234,7 +1283,22 @@ function startMatch(mode, mdmpContext = null) {
   applyMdmpBattleContext(mdmpContext);
   ui.initialBattleSnapshot = ui.game.getState();
   syncWeather();
-  const _c = mode === "zsu" ? squareToHex(96, 40) : squareToHex(66, 26); ui.map.centerOn(_c[0], _c[1], 15);
+  const dc = ui.data.scenario && ui.data.scenario.defaultCamera;
+  if (dc && typeof dc.x === "number" && typeof dc.y === "number") {
+    ui.map.centerOn(dc.x, dc.y, dc.zoom || 15);
+    if (ui.viewMode === "25d" && ui.geo25d) ui.geo25d.centerOnHex(dc.x, dc.y, 110);
+  } else {
+    const _c = mode === "zsu" ? squareToHex(96, 40) : squareToHex(66, 26);
+    ui.map.centerOn(_c[0], _c[1], 15);
+    if (ui.viewMode === "25d" && ui.geo25d) ui.geo25d.centerOnHex(_c[0], _c[1], 110);
+  }
+  if (ui.tutorialCoach) {
+    if (ui.data.scenario && Array.isArray(ui.data.scenario.tutorialSteps) && ui.data.scenario.tutorialSteps.length) {
+      ui.tutorialCoach.start(ui.data.scenario.tutorialSteps);
+    } else {
+      ui.tutorialCoach.stop();
+    }
+  }
   refresh();
 }
 
@@ -1312,6 +1376,7 @@ function endPlanning() {
   const turnNo = s.turn;
   const actingSide = s.planningSide;
   const r = ui.game.endPlanning();
+  if (r.ok && ui.tutorialCoach) ui.tutorialCoach.recordEvent("turn_advanced");
   if (!r.ok) { flash(r.reason); return; }
   ui.orders.select(null);
   if (r.events) {
@@ -1540,6 +1605,7 @@ function handleClick(cell, button, shift) {
       return;
     }
     const side = s.planningSide || ui.viewSide;
+    if (ui.tutorialCoach) ui.tutorialCoach.recordEvent("jfs_request");
     const res = ui.game.requestFireSupport(side, {
       effectId: ui.jfsEffectId,
       fireMode: ui.jfsFireMode || "planned",
@@ -1991,10 +2057,20 @@ async function main() {
     const sel = ui.orders && ui.orders.selectedId ? s.units.find((u) => u.id === ui.orders.selectedId) : null;
     if (sel) drawCardSymbol(sel);
   });
-  const { campaignData, planningData } = await loadCampaignAndPlanningData();
+  ui.defaultScenario = ui.data.scenario;
+  const { campaignData, scenariosIndex, planningData } = await loadCampaignAndPlanningData();
   ui.campaignData = campaignData;
+  ui.scenariosIndex = scenariosIndex;
   ui.planningData = planningData;
   ui.campaignState = campaignData ? loadCampaignState(campaignData) : null;
+
+  ui.tutorialCoach = createTutorialCoach({
+    onFocusHex: (x, y) => {
+      if (ui.map) ui.map.centerOn(x, y, 15);
+      if (ui.viewMode === "25d" && ui.geo25d) ui.geo25d.centerOnHex(x, y, 95);
+    },
+    onOpenRef: () => { if (ui.mdmpCtrl) ui.mdmpCtrl.openPlanningRef("mdmp"); },
+  });
 
   ui.mdmpCtrl = initMdmpScreen({
     container: $("mdmpScreen"),
@@ -2005,7 +2081,9 @@ async function main() {
     onBackToCampaign: () => { if (ui.campaignCtrl) ui.campaignCtrl.open(); },
     onBackToMenu: () => showMenu(hasActiveBattle()),
     onLaunchBattle: (mdmpContext) => {
-      startMatch("zsu", mdmpContext);
+      const sec = (ui.campaignData && ui.campaignData.sectors || []).find((s) => s.id === mdmpContext?.sectorId);
+      const scenId = (sec && sec.scenarioId) || "hostomel_2022_02_24";
+      startScenarioMatch(scenId, "zsu", mdmpContext);
     },
   });
 
@@ -2021,9 +2099,12 @@ async function main() {
     onOpenReference: () => {
       if (ui.mdmpCtrl) ui.mdmpCtrl.openPlanningRef("mdmp");
     },
+    onStartTutorial: () => startScenarioMatch("tutorial_full_mechanics", "zsu"),
+    onLaunchDirectScenario: (scenId, mode) => startScenarioMatch(scenId, mode || "zsu"),
   }) : null;
 
   function openAarModal() {
+    if (ui.tutorialCoach) ui.tutorialCoach.recordEvent("ui_ref_or_aar");
     if (!ui.game || !$("aarModal")) return null;
     return renderAarModal($("aarModal"), ui.game.getState(), ui.initialBattleSnapshot, ui.mdmpContext, {
       viewerSide: ui.viewSide || "zsu",
@@ -2084,12 +2165,14 @@ async function main() {
   ui.menuCtrl = initMainMenu({
     hasActiveBattle,
     hasSavedGame: () => { try { return !!localStorage.getItem(LS_KEY); } catch (_) { return false; } },
-    onStartMatch: startMatch,
+    missions: (scenariosIndex && scenariosIndex.missions) || [],
+    onStartMatch: (mode) => startScenarioMatch("hostomel_2022_02_24", mode),
+    onStartScenario: (scenId, mode) => startScenarioMatch(scenId, mode),
     onResumeBattle: resumeBattle,
     onLoadSaved: () => { loadLocal(); if (ui.menuCtrl) ui.menuCtrl.syncMenuButtons(); },
     onOpenCampaign: () => { $("menu").style.display = "none"; if (ui.campaignCtrl) ui.campaignCtrl.open(); },
     onOpenMdmp: () => { $("menu").style.display = "none"; if (ui.mdmpCtrl) ui.mdmpCtrl.open("hostomel_bucha_irpin", "counterattack"); },
-    onOpenPlanningRef: () => { if (ui.mdmpCtrl) ui.mdmpCtrl.openPlanningRef("mdmp"); },
+    onOpenPlanningRef: () => { if (ui.tutorialCoach) ui.tutorialCoach.recordEvent("ui_ref_or_aar"); if (ui.mdmpCtrl) ui.mdmpCtrl.openPlanningRef("mdmp"); },
   });
 
   ui.radial = createRadialMenu({
@@ -2242,6 +2325,7 @@ async function main() {
     state: () => V(),
     view: (side) => ui.game.viewFor(side),
     start: startMatch,
+    startScenario: startScenarioMatch,
     openCampaign: () => { $("menu").style.display = "none"; if (ui.campaignCtrl) ui.campaignCtrl.open(); },
     openMdmp: (sectorId = "hostomel_bucha_irpin", missionType = "counterattack") => { $("menu").style.display = "none"; if (ui.mdmpCtrl) ui.mdmpCtrl.open(sectorId, missionType); },
     openPlanningRef: (tab = "mdmp") => { if (ui.mdmpCtrl) ui.mdmpCtrl.openPlanningRef(tab); },

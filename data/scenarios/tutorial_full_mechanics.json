@@ -1,0 +1,401 @@
+{
+  "schema": "hostomel-scenario-v3-hex",
+  "id": "tutorial_full_mechanics",
+  "name": "Курс командира: все механики FragO (Обучение)",
+  "shortName": "Обучение: все механики",
+  "category": "tutorial",
+  "difficulty": "easy",
+  "difficultyLabel": "Обучение / Лёгкая",
+  "scale": "platoon",
+  "scaleLabel": "Малый (усиленный взвод, 5 vs 3)",
+  "historicalBasis": "Учебный тактический полигон на западной окраине Бучи и Ворзеля (февраль 2022, учебная постановка для освоения всех боевых и штабных механик FragO).",
+  "map": "data/map.json",
+  "terrain": "data/terrain.json",
+  "rules": "data/rules.json",
+  "unitTypes": "data/unit_types.json",
+  "cells": "data/cells.json",
+  "weatherFile": "data/weather.json",
+  "weapons": "data/weapons.json",
+  "grid": {
+    "type": "hex",
+    "orientation": "flat",
+    "offset": "odd-q",
+    "coords": "offset",
+    "metersBetweenCenters": 100,
+    "columns": 185,
+    "rows": 120
+  },
+  "turns": 18,
+  "turnMinutes": 12,
+  "startLocalTime": "09:00",
+  "startLocalTimeTag": "учебное время",
+  "defaultCamera": {
+    "x": 63,
+    "y": 86,
+    "zoom": 15
+  },
+  "objectiveLabel": "Учебный опорный пункт (трасса Буча — Ворзель)",
+  "objectiveCells": [
+    [
+      60,
+      86
+    ],
+    [
+      61,
+      86
+    ],
+    [
+      62,
+      86
+    ],
+    [
+      62,
+      87
+    ],
+    [
+      63,
+      86
+    ],
+    [
+      63,
+      87
+    ]
+  ],
+  "jfsQuota": {
+    "zsu": 4,
+    "rf": 1
+  },
+  "sides": {
+    "zsu": {
+      "name": "ЗСУ (Курсант)",
+      "role": "defenders",
+      "color": "blue",
+      "affiliation": "friendly",
+      "description": "Усиленная тактическая группа на учебном полигоне. Освойте 2D/2.5D-обзор, радиальное меню, разведку, инженерку (окопы, управляемые мины, проходы), ОВгП, логистику и планирование MDMP/TLP."
+    },
+    "rf": {
+      "name": "Условный противник (РФ)",
+      "role": "attackers",
+      "color": "red",
+      "affiliation": "hostile",
+      "description": "Учебная группа условного противника, удерживающая рубеж у Ворзеля под прикрытием минного заграждения."
+    }
+  },
+  "keyPoints": [
+    {
+      "id": "tut_obj",
+      "label": "Учебный опорный пункт",
+      "x": 62,
+      "y": 86,
+      "kind": "objective",
+      "note": "Цель учебного боя: разведать мины, проделать проход, подавить ОВгП и занять рубеж."
+    },
+    {
+      "id": "tut_bucha",
+      "label": "Исходный рубеж (Буча)",
+      "x": 72,
+      "y": 88,
+      "kind": "town"
+    },
+    {
+      "id": "tut_vorzel",
+      "label": "Рубеж противника (Ворзель)",
+      "x": 52,
+      "y": 84,
+      "kind": "town"
+    }
+  ],
+  "fortifications": [
+    {
+      "x": 68,
+      "y": 86,
+      "level": "hasty",
+      "side": "zsu"
+    },
+    {
+      "x": 54,
+      "y": 84,
+      "level": "prepared",
+      "side": "rf"
+    }
+  ],
+  "minefields": [
+    {
+      "x": 60,
+      "y": 86,
+      "type": "mixed",
+      "side": "rf",
+      "controllable": false,
+      "armed": true,
+      "detectedBy": []
+    },
+    {
+      "x": 66,
+      "y": 88,
+      "type": "anti_tank",
+      "side": "zsu",
+      "controllable": true,
+      "armed": true,
+      "detectedBy": [
+        "zsu"
+      ]
+    }
+  ],
+  "units": [
+    {
+      "id": "tut_zsu_hq",
+      "side": "zsu",
+      "type": "hq",
+      "name": "КСП учебной группы",
+      "x": 74,
+      "y": 88,
+      "facing": 270
+    },
+    {
+      "id": "tut_zsu_inf",
+      "side": "zsu",
+      "type": "infantry",
+      "name": "1-й механизированный взвод (БМП)",
+      "x": 68,
+      "y": 86,
+      "facing": 270,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmp",
+            "present": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "tut_zsu_recon",
+      "side": "zsu",
+      "type": "recon",
+      "name": "Разведывательно-сапёрное отделение",
+      "x": 65,
+      "y": 86,
+      "facing": 270,
+      "role": "engineer",
+      "composition": {
+        "equipment": [
+          {
+            "id": "brm",
+            "present": 0
+          },
+          {
+            "id": "bmp",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "tut_zsu_atgm",
+      "side": "zsu",
+      "type": "atgm",
+      "name": "Расчёт ПТРК (БТР)",
+      "x": 70,
+      "y": 89,
+      "facing": 280,
+      "composition": {
+        "equipment": [
+          {
+            "id": "atgm",
+            "present": 2
+          },
+          {
+            "id": "btr",
+            "present": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "tut_zsu_mortar",
+      "side": "zsu",
+      "type": "mortar",
+      "name": "Миномётный расчёт 120 мм",
+      "x": 74,
+      "y": 84,
+      "facing": 265
+    },
+    {
+      "id": "tut_rf_hq",
+      "side": "rf",
+      "type": "hq",
+      "name": "КП условного противника",
+      "x": 50,
+      "y": 84,
+      "facing": 90
+    },
+    {
+      "id": "tut_rf_dsh",
+      "side": "rf",
+      "type": "airassault",
+      "name": "Учебный десантный взвод",
+      "x": 54,
+      "y": 84,
+      "facing": 95,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmd",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "tut_rf_bmd",
+      "side": "rf",
+      "type": "mech",
+      "name": "Учебное отделение БМД",
+      "x": 56,
+      "y": 86,
+      "facing": 90,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmd",
+            "present": 1
+          }
+        ]
+      }
+    }
+  ],
+  "victory": {
+    "checkAtEndOfTurn": 18,
+    "runwayControl": {
+      "minAttackerUnitsOnRunway": 2,
+      "noDefenderOnRunway": true,
+      "noDefenderAdjacentToRunway": true,
+      "holdTurnsRequired": 2,
+      "text": "Захватите и удержите учебный опорный пункт (трасса Буча — Ворзель) 2 хода подряд или выведите из строя учебную группу противника."
+    },
+    "otherwise": "При удержании опорного пункта ЗСУ побеждает курсант."
+  },
+  "tutorialSteps": [
+    {
+      "id": "tut_view_layers",
+      "order": 1,
+      "title": "Вид карты: 2D / 2.5D и слои",
+      "mechanic": "Geo 2.5D, топоподложка, FOW и проходимость",
+      "hint": "Переключите режим «2.5D / 2D» в верхней панели HUD или откройте меню слоёв карты (топоподложка, туман войны, проходимость).",
+      "focusHex": [
+        65,
+        86
+      ],
+      "checkKind": "ui_view_toggle"
+    },
+    {
+      "id": "tut_radial_move",
+      "order": 2,
+      "title": "Двухкольцевое радиальное меню и манёвр",
+      "mechanic": "Радиальное меню приказов, темпы движения",
+      "hint": "Щёлкните по «Разведывательно-сапёрному отделению» (65,86), откройте радиальное меню и выберите «Манёвр → Скрытно» или «Быстро», указав гекс (62,86) к опорному пункту.",
+      "focusHex": [
+        65,
+        86
+      ],
+      "checkKind": "order_move"
+    },
+    {
+      "id": "tut_recon_fow",
+      "order": 3,
+      "title": "Разведка и туман войны (FOW)",
+      "mechanic": "Обнаружение, контакты, разбор обнаружения",
+      "hint": "Продвиньте разведку к учебному опорному пункту и выполните ход, чтобы обнаружить условного противника и минное заграждение на гексе (60,86).",
+      "focusHex": [
+        60,
+        86
+      ],
+      "checkKind": "contact_or_turn"
+    },
+    {
+      "id": "tut_dig_fort",
+      "order": 4,
+      "title": "Инженерка: окапывание и уровни укрытия",
+      "mechanic": "Фортификация: unprepared → hasty → prepared → fortified",
+      "hint": "Выберите «1-й механизированный взвод» на (68,86) и отдайте через радиальное меню приказ «Оборона → Окоп». Окопы снижают вероятность поражения огнём.",
+      "focusHex": [
+        68,
+        86
+      ],
+      "checkKind": "order_dig"
+    },
+    {
+      "id": "tut_mines_manage",
+      "order": 5,
+      "title": "Инженерка: управляемые минные поля",
+      "mechanic": "Установка и переключение управляемых мин",
+      "hint": "На гексе (66,88) установлено ваше управляемое ПТ-минное поле. Выберите пехоту/сапёров и отдайте приказ «Оборона → Мины» или переключите режим управляемого поля.",
+      "focusHex": [
+        66,
+        88
+      ],
+      "checkKind": "order_mine"
+    },
+    {
+      "id": "tut_mines_breach",
+      "order": 6,
+      "title": "Инженерка: разведка и проход в минах",
+      "mechanic": "Разведка вражеских мин и проделывание прохода",
+      "hint": "Когда вражеское минное поле у (60,86) обнаружено, отдайте сапёрам/пехоте приказ «Оборона → Проход» для безопасного продвижения техники.",
+      "focusHex": [
+        60,
+        86
+      ],
+      "checkKind": "order_breach"
+    },
+    {
+      "id": "tut_direct_fire",
+      "order": 7,
+      "title": "Огонь прямой наводкой и сектор готовности",
+      "mechanic": "Прицельный огонь, сектор готовности, расчёт вероятности",
+      "hint": "Выберите ПТРК (70,89) или 1-й мехвзвод и через радиальное меню «Огонь → Огонь» или «Огонь → Готовн.» назначьте цель или сектор обстрела.",
+      "focusHex": [
+        70,
+        89
+      ],
+      "checkKind": "order_fire"
+    },
+    {
+      "id": "tut_jfs_smoke",
+      "order": 8,
+      "title": "ОВгП: плановый/корректируемый огонь и дым по ветру",
+      "mechanic": "JFS: безопасные дистанции, дымовая завеса, 122/152 мм, КББ",
+      "hint": "Откройте панель ОВгП (кнопка «ОВгП» или «Огонь → Дымы» / «ОВгП»), поставьте дымовую завесу с учётом ветра или закажите огневой налёт 122/152 мм по гексу противника (54,84), проверив безопасную дистанцию до своих.",
+      "focusHex": [
+        54,
+        84
+      ],
+      "checkKind": "jfs_request"
+    },
+    {
+      "id": "tut_turn_logistics",
+      "order": 9,
+      "title": "Завершение хода, логистика и 5 шкал состояния",
+      "mechanic": "Расход БК/топлива, усталость/мораль, причинный журнал",
+      "hint": "Нажмите «Конец планирования» (выполните минимум 1 ход), откройте карточку отряда и «Журнал», чтобы увидеть расход БК, состояние бойцов и причинную ленту событий.",
+      "focusHex": [
+        68,
+        86
+      ],
+      "checkKind": "turn_advanced"
+    },
+    {
+      "id": "tut_planning_aar",
+      "order": 10,
+      "title": "Планирование (MDMP / TLP / 5W) и разбор боя (AAR)",
+      "mechanic": "WARNO/OPORD/FRAGO, METT-TC, «що, якщо», AAR",
+      "hint": "Откройте «Справочник планирования» (или кнопку «AAR» в верхней панели), чтобы изучить цикл MDMP/TLP, чек-листы 5W/OAKOC и таблицу «що, якщо».",
+      "focusHex": [
+        62,
+        86
+      ],
+      "checkKind": "ui_ref_or_aar"
+    }
+  ],
+  "events": []
+}

@@ -1,0 +1,97 @@
+{
+  "schema": "frago-scenarios-index-v1",
+  "defaultScenarioId": "hostomel_2022_02_24",
+  "missions": [
+    {
+      "id": "tutorial_full_mechanics",
+      "file": "data/scenarios/tutorial_full_mechanics.json",
+      "title": "Курс командира: все механики FragO",
+      "shortTitle": "Обучение (все механики)",
+      "category": "tutorial",
+      "difficulty": "easy",
+      "difficultyLabel": "Обучение / Лёгкая",
+      "scale": "platoon",
+      "scaleLabel": "Малый (5 vs 3, 18 ходов)",
+      "date": "Февраль 2022 (полигон Буча — Ворзель)",
+      "sectorId": "hostomel_bucha_irpin",
+      "defaultMode": "zsu",
+      "summary": "Интерактивный пошаговый курс по всем механикам игры: 2D/2.5D и слои, 2-кольцевое радиальное меню, разведка и FOW, окапывание, управляемые мины и проходы, огонь прямой наводкой, ОВгП и дым по ветру, логистика, планирование MDMP/TLP и AAR.",
+      "mechanics": [
+        "2D/2.5D + слои",
+        "Радиальное меню",
+        "Разведка / FOW",
+        "Окопы (4 уровня)",
+        "Управляемые мины",
+        "Разминирование",
+        "ОВгП + дым",
+        "Логистика / 5 шкал",
+        "MDMP / TLP / AAR"
+      ]
+    },
+    {
+      "id": "hostomel_2022_02_24",
+      "file": "data/scenario.json",
+      "title": "Гостомель, 24.02.2022 (Аэродром «Антонов»)",
+      "shortTitle": "Гостомель (24.02.2022)",
+      "category": "historical",
+      "difficulty": "medium",
+      "difficultyLabel": "Средняя сложность",
+      "scale": "company",
+      "scaleLabel": "Средний (6 vs 6, 33 хода)",
+      "date": "24.02.2022 · 11:00",
+      "sectorId": "hostomel_bucha_irpin",
+      "defaultMode": "zsu",
+      "summary": "Классический сценарий первого дня: высадка вертолётного десанта РФ на ВПП «Антонов» и контратака сил обороны ЗСУ.",
+      "mechanics": [
+        "Бой за ВПП",
+        "Погода VWTF",
+        "Туман войны",
+        "Огонь и мораль"
+      ]
+    },
+    {
+      "id": "irpin_m07_bridge_2022",
+      "file": "data/scenarios/irpin_m07_bridge_2022.json",
+      "title": "Рубеж на р. Ирпень: мост М-07 (27.02.2022)",
+      "shortTitle": "Мост М-07 (27.02.2022)",
+      "category": "historical",
+      "difficulty": "medium",
+      "difficultyLabel": "Средняя сложность",
+      "scale": "company",
+      "scaleLabel": "Средний (9 vs 10, 24 хода)",
+      "date": "27.02.2022 · 08:30",
+      "sectorId": "vyshhorod_kyiv",
+      "defaultMode": "zsu",
+      "summary": "Оборона переправы через р. Ирпень на Варшавской трассе М-07: засады ПТРК, управляемые противотанковые минные поля, подготовленные позиции и ОВгП против наступающего авангарда колонны РФ.",
+      "mechanics": [
+        "Оборона переправы",
+        "Управляемые ПТ-мины",
+        "Засады ПТРК",
+        "ОВгП (3 заявки)"
+      ]
+    },
+    {
+      "id": "moshchun_2022",
+      "file": "data/scenarios/moshchun_2022.json",
+      "title": "Битва за Мощун: форсирование р. Ирпень (11–14.03.2022)",
+      "shortTitle": "Битва за Мощун (03.2022)",
+      "category": "historical",
+      "difficulty": "hard",
+      "difficultyLabel": "Высокая сложность",
+      "scale": "battalion",
+      "scaleLabel": "Крупный (14 vs 16, 30 ходов)",
+      "date": "12.03.2022 · 07:00",
+      "sectorId": "vyshhorod_kyiv",
+      "defaultMode": "zsu",
+      "summary": "Крупномасштабное общевойсковое сражение батальонного уровня: оборона укреплённого Мощуна и леса под плотным огнём 122/152 мм, разрушение укрытий, плотные минные поля, разграждение, контратаки резерва и планирование MDMP.",
+      "mechanics": [
+        "Масштаб батальона",
+        "Укрепления (4 ур.)",
+        "Разрушение 122/152 мм",
+        "Минная война",
+        "ОВгП (4 заявки)",
+        "MDMP"
+      ]
+    }
+  ]
+}

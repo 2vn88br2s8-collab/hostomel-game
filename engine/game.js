@@ -228,6 +228,9 @@ export function createGame(data, opts = {}) {
   }
 
   function runwayCells() {
+    if (data && data.scenario && Array.isArray(data.scenario.objectiveCells) && data.scenario.objectiveCells.length) {
+      return data.scenario.objectiveCells;
+    }
     if (nd.map.runwayCells && nd.map.runwayCells.length) return nd.map.runwayCells;
     const out = [];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -285,9 +288,35 @@ export function createGame(data, opts = {}) {
     S.minefields = {};
     S.buildingDamage = {};
     initEngineering(S);
+    if (data && data.scenario && Array.isArray(data.scenario.fortifications)) {
+      for (const f of data.scenario.fortifications) {
+        if (!f || typeof f.x !== "number" || typeof f.y !== "number") continue;
+        setHexFortification(S, f.x, f.y, f.level || "hasty", f.side || null);
+      }
+      for (const u of S.units) {
+        const fort = getFortification(S, u.x, u.y);
+        if (fort && fort.level && fort.level !== "unprepared" && (!fort.side || fort.side === u.side)) {
+          u.dugIn = true;
+        }
+      }
+    }
+    if (data && data.scenario && Array.isArray(data.scenario.minefields)) {
+      const mfTypeAlias = { anti_tank: "at", anti_personnel: "ap", mixed: "mixed", controllable: "controllable" };
+      for (const m of data.scenario.minefields) {
+        const q = typeof m?.q === "number" ? m.q : m?.x;
+        const r = typeof m?.r === "number" ? m.r : m?.y;
+        if (typeof q !== "number" || typeof r !== "number") continue;
+        const mfType = m.controllable ? "controllable" : (mfTypeAlias[m.type] || m.type || "mixed");
+        placeMinefieldInternal(S, { ...m, q, r, type: mfType });
+        if (Array.isArray(m.detectedBy)) {
+          for (const detSide of m.detectedBy) detectMinefield(S, q, r, detSide);
+        }
+      }
+    }
+    const scenQuota = data && data.scenario && data.scenario.jfsQuota !== undefined ? data.scenario.jfsQuota : undefined;
     initFireSupport(S, {
       rules: (data && data.jfsRules) || DEFAULT_JFS_RULES,
-      quota: opts.jfsQuota,
+      quota: opts.jfsQuota !== undefined ? opts.jfsQuota : scenQuota,
       fscmZones: opts.fscmZones,
     });
     for (const u of S.units) {
@@ -1598,7 +1627,10 @@ export function createGame(data, opts = {}) {
     const rc = S.phase === "execute" ? updateRunwayControl(S.turn)
       : (S.runwayControl || freshRunwayControl(runwayControlRule()));
     if (atk.length === 0) {
-      return { winner: "zsu", code: "landingForceDestroyed", reason: "Десант выбыл из боя.", details: runwayDetails(rc) };
+      return { winner: "zsu", code: "landingForceDestroyed", reason: "Атакующая группировка выбыла из боя.", details: runwayDetails(rc) };
+    }
+    if (sideUnits("zsu").length === 0 && initialUnits.some((u) => u.side === "zsu")) {
+      return { winner: "rf", code: "defenseDestroyed", reason: "Силы обороны выбыли из боя.", details: runwayDetails(rc) };
     }
     if (rc.holder === "zsu" && rc.streak >= rc.holdTurnsRequired) {
       return {
@@ -2677,7 +2709,7 @@ export function createGame(data, opts = {}) {
     visibleCellsFor, visibleCellsMaskFor,
     getVisibilityParams() { return clone(VP); },
     getDataInfo() {
-      return { turns: maxTurns, ground: nd.ground, turnMinutes: nd.turnMinutes, metersPerTile: nd.metersPerTile, movement: clone(nd.movement), warnings: nd.warnings.slice(), versions: clone(nd.versions), hasCells: !!nd.cells, hasWeapons: !!nd.weapons };
+      return { turns: maxTurns, ground: nd.ground, turnMinutes: nd.turnMinutes, metersPerTile: nd.metersPerTile, movement: clone(nd.movement), warnings: nd.warnings.slice(), versions: clone(nd.versions), hasCells: !!nd.cells, hasWeapons: !!nd.weapons, scenarioId: (data && data.scenario && data.scenario.id) || null, objectiveLabel: (data && data.scenario && data.scenario.objectiveLabel) || null, objectiveCells: clone(runwayCells()) };
     },
     getEventLog() { return clone(S.log); },
     getEventLogFor(side) {

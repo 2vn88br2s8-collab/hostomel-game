@@ -1,0 +1,464 @@
+{
+  "schema": "hostomel-scenario-v3-hex",
+  "id": "irpin_m07_bridge_2022",
+  "name": "Рубеж на р. Ирпень: мост М-07 (27.02.2022)",
+  "shortName": "Мост М-07 (27.02.2022)",
+  "category": "historical",
+  "difficulty": "medium",
+  "difficultyLabel": "Средняя сложность",
+  "scale": "company",
+  "scaleLabel": "Средний (ротная тактическая группа, 9 vs 10)",
+  "historicalBasis": "27 февраля 2022 года: бои на Варшавской трассе М-07 у переправы через р. Ирпень между Бучей/Гостомелем и Горенкой. Усиленная ротная группа ЗСУ при поддержке ПТРК, сапёров и артиллерии сорвала попытку прорыва механизированной колонны РФ к Киеву.",
+  "map": "data/map.json",
+  "terrain": "data/terrain.json",
+  "rules": "data/rules.json",
+  "unitTypes": "data/unit_types.json",
+  "cells": "data/cells.json",
+  "weatherFile": "data/weather.json",
+  "weapons": "data/weapons.json",
+  "grid": {
+    "type": "hex",
+    "orientation": "flat",
+    "offset": "odd-q",
+    "coords": "offset",
+    "metersBetweenCenters": 100,
+    "columns": 185,
+    "rows": 120
+  },
+  "turns": 24,
+  "turnMinutes": 12,
+  "startLocalTime": "08:30",
+  "startLocalTimeTag": "27.02.2022",
+  "defaultCamera": {
+    "x": 149,
+    "y": 79,
+    "zoom": 14
+  },
+  "objectiveLabel": "Мост М-07 через р. Ирпень",
+  "objectiveCells": [
+    [
+      148,
+      78
+    ],
+    [
+      148,
+      79
+    ],
+    [
+      148,
+      80
+    ],
+    [
+      149,
+      79
+    ],
+    [
+      149,
+      80
+    ],
+    [
+      150,
+      79
+    ],
+    [
+      150,
+      80
+    ],
+    [
+      151,
+      80
+    ]
+  ],
+  "jfsQuota": {
+    "zsu": 3,
+    "rf": 2
+  },
+  "sides": {
+    "zsu": {
+      "name": "ЗСУ (Оборона переправы)",
+      "role": "defenders",
+      "color": "blue",
+      "affiliation": "friendly",
+      "description": "Усиленная ротная тактическая группа на восточном берегу р. Ирпень. Задача: не допустить захвата моста М-07 и прорыва колонны РФ на Горенку, используя ПТ-засады, управляемые мины и ОВгП."
+    },
+    "rf": {
+      "name": "РФ (Авангард колонны)",
+      "role": "attackers",
+      "color": "red",
+      "affiliation": "hostile",
+      "description": "Усиленная ротно-тактическая группа, наступающая по трассе М-07 от Бучи. Задача: прорвать заслон, захватить и удержать переправу М-07 к концу 24-го хода."
+    }
+  },
+  "keyPoints": [
+    {
+      "id": "m07_bridge",
+      "label": "Мост М-07 (р. Ирпень)",
+      "x": 149,
+      "y": 79,
+      "kind": "objective",
+      "note": "Ключевая переправа трассы М-07 через пойму р. Ирпень."
+    },
+    {
+      "id": "horenka",
+      "label": "Горенка (тыл ЗСУ)",
+      "x": 172,
+      "y": 74,
+      "kind": "village"
+    },
+    {
+      "id": "bucha_east",
+      "label": "Вост. окраина Бучи",
+      "x": 132,
+      "y": 78,
+      "kind": "town"
+    }
+  ],
+  "fortifications": [
+    {
+      "x": 154,
+      "y": 78,
+      "level": "prepared",
+      "side": "zsu"
+    },
+    {
+      "x": 154,
+      "y": 80,
+      "level": "prepared",
+      "side": "zsu"
+    },
+    {
+      "x": 156,
+      "y": 82,
+      "level": "hasty",
+      "side": "zsu"
+    },
+    {
+      "x": 158,
+      "y": 76,
+      "level": "hasty",
+      "side": "zsu"
+    }
+  ],
+  "minefields": [
+    {
+      "x": 147,
+      "y": 79,
+      "type": "anti_tank",
+      "side": "zsu",
+      "controllable": true,
+      "armed": true,
+      "detectedBy": [
+        "zsu"
+      ]
+    },
+    {
+      "x": 148,
+      "y": 80,
+      "type": "anti_tank",
+      "side": "zsu",
+      "controllable": true,
+      "armed": true,
+      "detectedBy": [
+        "zsu"
+      ]
+    },
+    {
+      "x": 151,
+      "y": 78,
+      "type": "mixed",
+      "side": "zsu",
+      "controllable": false,
+      "armed": true,
+      "detectedBy": [
+        "zsu"
+      ]
+    }
+  ],
+  "units": [
+    {
+      "id": "m07_zsu_hq",
+      "side": "zsu",
+      "type": "hq",
+      "name": "КСП ротной группы (Горенка)",
+      "x": 164,
+      "y": 78,
+      "facing": 270
+    },
+    {
+      "id": "m07_zsu_inf1",
+      "side": "zsu",
+      "type": "infantry",
+      "name": "1-й мехвзвод (севернее М-07)",
+      "x": 154,
+      "y": 78,
+      "facing": 270,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmp",
+            "present": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "m07_zsu_inf2",
+      "side": "zsu",
+      "type": "infantry",
+      "name": "2-й мехвзвод (опорный пункт М-07)",
+      "x": 154,
+      "y": 80,
+      "facing": 270,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmp",
+            "present": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "m07_zsu_inf3",
+      "side": "zsu",
+      "type": "infantry",
+      "name": "3-й стрелковый взвод (южный фланг)",
+      "x": 156,
+      "y": 82,
+      "facing": 280,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmp",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "m07_zsu_atgm1",
+      "side": "zsu",
+      "type": "atgm",
+      "name": "Засада ПТРК «Север»",
+      "x": 158,
+      "y": 76,
+      "facing": 260,
+      "composition": {
+        "equipment": [
+          {
+            "id": "atgm",
+            "present": 2
+          },
+          {
+            "id": "btr",
+            "present": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "m07_zsu_atgm2",
+      "side": "zsu",
+      "type": "atgm",
+      "name": "Засада ПТРК «Юг»",
+      "x": 158,
+      "y": 84,
+      "facing": 285,
+      "composition": {
+        "equipment": [
+          {
+            "id": "atgm",
+            "present": 2
+          },
+          {
+            "id": "btr",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "m07_zsu_recon",
+      "side": "zsu",
+      "type": "recon",
+      "name": "Разведгруппа / сапёры переправы",
+      "x": 152,
+      "y": 79,
+      "facing": 270,
+      "role": "engineer"
+    },
+    {
+      "id": "m07_zsu_pzrk",
+      "side": "zsu",
+      "type": "manpads",
+      "name": "Отделение ПЗРК",
+      "x": 162,
+      "y": 76,
+      "facing": 270,
+      "composition": {
+        "equipment": [
+          {
+            "id": "igla",
+            "present": 3
+          },
+          {
+            "id": "bmp",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "m07_zsu_mortar",
+      "side": "zsu",
+      "type": "mortar",
+      "name": "Миномётный взвод 120 мм",
+      "x": 166,
+      "y": 82,
+      "facing": 270
+    },
+    {
+      "id": "m07_rf_hq",
+      "side": "rf",
+      "type": "hq",
+      "name": "КП авангарда колонны",
+      "x": 132,
+      "y": 78,
+      "facing": 90
+    },
+    {
+      "id": "m07_rf_bmd1",
+      "side": "rf",
+      "type": "mech",
+      "name": "1-й броневзвод БМД (головной)",
+      "x": 142,
+      "y": 78,
+      "facing": 90,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmd",
+            "present": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "m07_rf_bmd2",
+      "side": "rf",
+      "type": "mech",
+      "name": "2-й броневзвод БМД (ударный)",
+      "x": 140,
+      "y": 80,
+      "facing": 90,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmd",
+            "present": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "m07_rf_dsh1",
+      "side": "rf",
+      "type": "airassault",
+      "name": "1-й ДШВ (север трассы)",
+      "x": 142,
+      "y": 76,
+      "facing": 95,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmd",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "m07_rf_dsh2",
+      "side": "rf",
+      "type": "airassault",
+      "name": "2-й ДШВ (штурм переправы)",
+      "x": 144,
+      "y": 80,
+      "facing": 90,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmd",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "m07_rf_dsh3",
+      "side": "rf",
+      "type": "airassault",
+      "name": "3-й ДШВ (южный обход)",
+      "x": 140,
+      "y": 84,
+      "facing": 80,
+      "composition": {
+        "equipment": [
+          {
+            "id": "bmd",
+            "present": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "m07_rf_recon",
+      "side": "rf",
+      "type": "recon",
+      "name": "Разведывательный дозор",
+      "x": 144,
+      "y": 78,
+      "facing": 90,
+      "role": "engineer"
+    },
+    {
+      "id": "m07_rf_ptrk",
+      "side": "rf",
+      "type": "atgm",
+      "name": "Расчёт ПТРК поддержки",
+      "x": 138,
+      "y": 78,
+      "facing": 90
+    },
+    {
+      "id": "m07_rf_pzrk",
+      "side": "rf",
+      "type": "manpads",
+      "name": "Отделение ПЗРК прикрытия",
+      "x": 136,
+      "y": 82,
+      "facing": 90
+    },
+    {
+      "id": "m07_rf_mortar",
+      "side": "rf",
+      "type": "mortar",
+      "name": "Миномётная секция 120 мм",
+      "x": 132,
+      "y": 82,
+      "facing": 90
+    }
+  ],
+  "victory": {
+    "checkAtEndOfTurn": 24,
+    "runwayControl": {
+      "minAttackerUnitsOnRunway": 2,
+      "noDefenderOnRunway": true,
+      "noDefenderAdjacentToRunway": true,
+      "holdTurnsRequired": 3,
+      "text": "Атакующие (РФ) побеждают, если к концу 24-го хода контролируют мост М-07 (не менее 2 боеспособных отрядов в зоне переправы без ЗСУ на соседних гексах). ЗСУ побеждают, удержав переправу или уничтожив авангард."
+    },
+    "otherwise": "При срыве захвата переправы побеждает оборона (ЗСУ)."
+  },
+  "events": []
+}

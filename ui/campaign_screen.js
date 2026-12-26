@@ -92,6 +92,8 @@ export function initCampaignScreen({
   onBackToMenu,
   onOpenMdmp,
   onOpenReference,
+  onStartTutorial,
+  onLaunchDirectScenario,
 }) {
   let selectedSectorId = "hostomel_bucha_irpin";
   let statusNotice = "";
@@ -798,9 +800,14 @@ export function initCampaignScreen({
         <span class="stat-pill">Ход кампании: <b>${state.turn}</b></span>
         <span class="stat-pill">Очки победы (ОП): <b>${state.vp}</b></span>
         <span class="stat-pill ${trustClass}">Доверие: <b>${state.trust}/100</b> (${esc(tier.label)})</span>
+        ${onStartTutorial ? '<button id="campOpenTut" class="stage-btn dark" type="button">🎓 Обучение</button>' : ""}
         <button id="campOpenRef" class="stage-btn dark" type="button">Справочник MDMP/TLP</button>
         <button id="campReset" class="stage-btn dark" type="button" title="Сбросить тестовую кампанию">Сброс</button>
       `;
+      statStrip.querySelector("#campOpenTut")?.addEventListener("click", () => {
+        close();
+        if (onStartTutorial) onStartTutorial();
+      });
       statStrip.querySelector("#campOpenRef")?.addEventListener("click", () => {
         if (onOpenReference) onOpenReference();
       });
@@ -863,6 +870,8 @@ export function initCampaignScreen({
           </div>
         </div>
 
+        ${selSector && (selSector.historicalNote || selSector.scenarioId) ? `<div class="paper-card"><h3>Оперативная сводка сектора${selSector.phase ? " · Фаза " + selSector.phase : ""}</h3>${selSector.historicalNote ? "<p style=\"margin:0 0 6px;font-size:12px;line-height:1.4\">" + esc(selSector.historicalNote) + "</p>" : ""}${selSector.enemyRole ? "<div style=\"font-size:11.5px;color:#7f1d1d;margin-bottom:6px\"><b>Противник:</b> " + esc(selSector.enemyRole) + "</div>" : ""}${selSector.scenarioId && onLaunchDirectScenario ? "<button id=\"campDirectScen\" class=\"stage-btn\" type=\"button\" style=\"width:100%\">▶ Тактический бой в секторе</button>" : ""}</div>` : ""}
+
         <div class="paper-card">
           <h3>Состояние батальона (перенос между боями)</h3>
           <div class="carryover-grid">
@@ -876,6 +885,12 @@ export function initCampaignScreen({
         </div>
       `;
 
+      side.querySelector("#campDirectScen")?.addEventListener("click", () => {
+        if (selSector && selSector.scenarioId && onLaunchDirectScenario) {
+          close();
+          onLaunchDirectScenario(selSector.scenarioId, "zsu");
+        }
+      });
       side.querySelectorAll("[data-action]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const actId = btn.getAttribute("data-action");
@@ -904,7 +919,7 @@ export function initCampaignScreen({
       <header class="stage-topbar">
         <button id="campBackMenu" class="stage-btn dark" type="button">← На доску</button>
         <div class="title-block">
-          <h2>Уровень 1 · Кампания / ЛБЗ (Північ, березень 2022)</h2>
+          <h2>Уровень 1 · ${esc(campaignData.title || "Кампания / ЛБЗ (Северный ТВД, 2022)")}</h2>
           <small>Житомирська · Київська · Чернігівська обл. · ${esc(campaignData.source?.status || "")}</small>
         </div>
         <div class="stage-stat-strip" id="campStatStrip"></div>

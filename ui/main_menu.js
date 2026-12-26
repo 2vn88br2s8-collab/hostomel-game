@@ -5,7 +5,9 @@ const $ = (id) => document.getElementById(id);
 export function initMainMenu({
   hasActiveBattle,
   hasSavedGame,
+  missions = [],
   onStartMatch,
+  onStartScenario,
   onResumeBattle,
   onLoadSaved,
   onOpenCampaign,
@@ -171,6 +173,32 @@ export function initMainMenu({
     handleEl.addEventListener("click", () => {
       if (!toolsEl) return;
       setSheetCollapsed(!toolsEl.classList.contains("sheet-collapsed"));
+    });
+  }
+
+  // Карточки миссий расширенной кампании и обучения
+  const missionBox = $("missionSelector");
+  if (missionBox && Array.isArray(missions) && missions.length) {
+    const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    missionBox.innerHTML = missions.map((m) => {
+      const isTut = m.category === "tutorial";
+      const diffCls = isTut ? "tutorial" : (m.difficulty === "hard" ? "hard" : "medium");
+      const btns = isTut
+        ? `<button type="button" class="btn-tut" data-scen="${esc(m.id)}" data-scen-mode="zsu">🎓 Начать обучение</button>`
+        : `<button type="button" class="btn-zsu" data-scen="${esc(m.id)}" data-scen-mode="zsu">ЗСУ</button><button type="button" class="btn-rf" data-scen="${esc(m.id)}" data-scen-mode="rf">РФ</button>`;
+      return `<article class="mission-card ${isTut ? "tutorial" : ""}">` +
+        `<h4>${esc(m.shortTitle || m.title)}</h4>` +
+        `<div class="mission-badges"><span class="mission-badge ${diffCls}">${esc(m.difficultyLabel)}</span><span class="mission-badge">${esc(m.scaleLabel)}</span></div>` +
+        `<p class="mission-desc">${esc(m.summary)}</p>` +
+        `<div class="mission-actions">${btns}</div></article>`;
+    }).join("");
+    missionBox.querySelectorAll("[data-scen]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sid = btn.getAttribute("data-scen");
+        const mode = btn.getAttribute("data-scen-mode") || "zsu";
+        if (onStartScenario) onStartScenario(sid, mode);
+        else if (onStartMatch) onStartMatch(mode);
+      });
     });
   }
 
